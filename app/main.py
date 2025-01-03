@@ -4,6 +4,7 @@ import pytz
 import re
 import pickle
 import os
+from crontab import CronTab
 from datetime import datetime, timedelta
 from geopy.geocoders import Nominatim
 from timezonefinder import TimezoneFinder
@@ -67,6 +68,13 @@ def get_timezone(address: str, month: int, year: int) -> pytz.timezone:
     # print(f"\t>> Got {timezone}")
     return timezone
 
+def schedule_one_time_job(script_path: str, run_date: datetime, log_file="/var/log/cron.log"):
+    at_time = run_date.strftime('%H:%M %Y-%m-%d')
+    command = f'echo "/usr/local/bin/python {script_path} >> /var/log/at.log 2>&1" | at {at_time}'
+
+    subprocess.run(command, shell=True, check=True)
+    print(f">> Scheduled job to run at {run_date} with command={command}")
+
 class InvalidDateException(Exception):
     def __init__(self, message):
         self.message = message
@@ -113,13 +121,18 @@ def transform_data(data: dict) -> dict:
     result = {}
     for date_info in data["TournamentDates"]:
         year = int(date_info["DisplayDate"].split(", ")[1])
+
         if year not in result:
             result[year] = []
 
         for tournament in date_info["Tournaments"]:
             print(f">> Transforming - {tournament["Name"]}")
+
             cities, country = parse_location(tournament["Location"])
             start_timestamp, end_timestamp = convert_to_utc(tournament["FormattedDate"], tournament["Location"])
+
+            results_date = datetime.fromtimestamp(end_timestamp) + timedelta(hours=12)
+            schedule_one_time_job(f"results.py {tournament["Id"]}", results_date)
 
             tournament_data = {
                 "id": tournament["Id"],
@@ -133,6 +146,9 @@ def transform_data(data: dict) -> dict:
                 "start": start_timestamp,
                 "end": end_timestamp
             }
+
+            # TODO: update year if end year is not equal to display date year
+
             result[year].append(tournament_data)
     
     return result
