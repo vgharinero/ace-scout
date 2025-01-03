@@ -4,7 +4,7 @@ import pytz
 import re
 import pickle
 import os
-from crontab import CronTab
+import subprocess
 from datetime import datetime, timedelta
 from geopy.geocoders import Nominatim
 from timezonefinder import TimezoneFinder
@@ -126,13 +126,13 @@ def transform_data(data: dict) -> dict:
             result[year] = []
 
         for tournament in date_info["Tournaments"]:
-            print(f">> Transforming - {tournament["Name"]}")
+            print(f'>> Transforming - {tournament["Name"]}')
 
             cities, country = parse_location(tournament["Location"])
             start_timestamp, end_timestamp = convert_to_utc(tournament["FormattedDate"], tournament["Location"])
 
             results_date = datetime.fromtimestamp(end_timestamp) + timedelta(hours=12)
-            schedule_one_time_job(f"results.py {tournament["Id"]}", results_date)
+            schedule_one_time_job(f'results.py {tournament["Id"]}', results_date)
 
             tournament_data = {
                 "id": tournament["Id"],
@@ -142,7 +142,7 @@ def transform_data(data: dict) -> dict:
                 "outdoor": tournament["IndoorOutdoor"].lower() == "outdoor",
                 "surface": tournament["Surface"],
                 "type": tournament["Type"],
-                "flag": f"https://{BASE_URL}{tournament["CountryFlagUrl"]}",
+                "flag": f'https://{BASE_URL}{tournament["CountryFlagUrl"]}',
                 "start": start_timestamp,
                 "end": end_timestamp
             }
@@ -159,7 +159,7 @@ def set_to_firestore(data: dict):
         year_ref.set({}, merge=True)
 
         for tournament in tournaments:
-            print(f">> Setting in Firestore - {tournament["name"]}")
+            print(f'>> Setting in Firestore - {tournament["name"]}')
             tournament_id = tournament["id"]
             tour_ref = year_ref.collection("tour").document(tournament_id)
             tour_ref.set(tournament)
@@ -167,5 +167,5 @@ def set_to_firestore(data: dict):
 if __name__ == '__main__':
     data = get_data()
     transformed_data = transform_data(data)
-    set_to_firestore(transformed_data)
+    #set_to_firestore(transformed_data)
     save_cache()
