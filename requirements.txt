@@ -4,3 +4,4 @@ datetime
 geopy
 timezonefinder
 cachetools
+bs4

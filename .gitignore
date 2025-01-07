@@ -1,2 +1,3 @@
 app/service-account-key.json
+app/__pycache__
 venv/
