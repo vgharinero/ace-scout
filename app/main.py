@@ -142,6 +142,11 @@ def extract_code_name(path: str) -> str:
     return ''
 
 
+def extract_country(flag_str: str) -> str:
+    match = re.compile(r"/-/media/images/flags/(.*?).svg").match(flag_str)
+    return match.group(1) if match else flag_str
+
+
 def transform_data(data: dict) -> dict:
     result = {}
     for date_info in data['TournamentDates']:

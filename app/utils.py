@@ -36,7 +36,7 @@ def convert_flag_url(href: str):
     try:
         if sep in href:
             country_code = href.split(sep)[-1]
-            return f'https://{BASE_URL}/-/media/images/flags/{country_code}.svg'
+            return country_code
         else:
             raise ValueError(f'Invalid URL format: Missing {sep}')
     except Exception as e:
@@ -81,7 +81,7 @@ def process_item(item: Tag) -> Optional[List[Player]]:
 
 def extract_player_data(stat_item: Tag) -> Optional[Player]:
     flag_element = stat_item.find('use')
-    flag_url: Optional[str]
+    flag_url = 'not-found'
     if flag_element and type(flag_element) is Tag and 'href' in flag_element.attrs:
         href = get_first_href(flag_element['href'])
         flag_url = convert_flag_url(href)
@@ -96,18 +96,14 @@ def extract_player_data(stat_item: Tag) -> Optional[Player]:
         draw_name = name_link.text.strip()
         print(f'>> Transforming - {draw_name}')
 
-        href = get_first_href(name_link['href'])
-        code_name, player_id = extract_id_and_code_name(href)
+        # href = get_first_href(name_link['href'])
+        # code_name, player_id = extract_id_and_code_name(href)
 
-        player_overview_page = get_player_overview_page(player_id, code_name)
-        first_name, last_name = scrape_player_overview(player_overview_page)
+        # player_overview_page = get_player_overview_page(player_id, code_name)
+        # first_name, last_name = scrape_player_overview(player_overview_page)
 
         return {
-            'id': player_id,
-            'first_name': first_name,
-            'last_name': last_name,
             'draw_name': draw_name,
-            'code_name': code_name,
             'flag': flag_url,
         }
 
@@ -120,8 +116,8 @@ def extract_player_data(stat_item: Tag) -> Optional[Player]:
 
         elif other_name == 'Qualifier':
             return {
-                'id': 'other',
                 'draw_name': 'Other',
+                'flag': flag_url,
             }
 
         else:

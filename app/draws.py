@@ -13,7 +13,7 @@ db = firestore.client()
 
 
 def get_draws_page(tid: str, name: str):
-    return get_page(f'/en/scores/current/{name}/{tid}/draws')
+    return get_page(f'/en/scores/archive/{name}/{tid}/2025/draws')
 
 
 def has_been_redirected(soup: BeautifulSoup) -> bool:
@@ -58,13 +58,13 @@ def scrape_draws(tid: str, name: str):
 
     try:
         if has_been_redirected(soup):
-            return players
+            return None
         if only_qualifying(soup):
-            return players
+            return None
 
         draw_content = extract_draw_content(soup)
         if not draw_content:
-            return players
+            return None
 
         for draw_item in draw_content.find_all('div', recursive=False):
             draw_players = process_item(draw_item)
@@ -89,6 +89,7 @@ if __name__ == '__main__':
     season = sys.argv[3]
 
     players = scrape_draws(tid, code_name)
+    if not players:
+        exit(-1)
 
-    if len(players) > 0:
-        set_to_firestore(tid, season, players)
+    set_to_firestore(tid, season, players)
