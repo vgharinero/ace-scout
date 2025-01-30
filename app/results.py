@@ -106,18 +106,14 @@ def scrape_results(tid: str, name: str, season: str):
 
 
 def calculate_points(votes: Dict[str, Any], results: Dict[str, Any], tournament_type: str):
-    points = 0
-
-    if votes['winner']['draw_name'] == results['winner']:
-        points += 3
-    if votes['finalist']['draw_name'] == results['finalist']:
-        points += 2
-
     semifinalists_matches = set([votes['semifinalists']['draw_name_1'],
                                 votes['semifinalists']['draw_name_2']]) & set(results['semifinalists'])
-    points += len(semifinalists_matches)
 
-    return points * TOURNAMENT_MULTIPLIERS[tournament_type]
+    return [p * TOURNAMENT_MULTIPLIERS[tournament_type] for p in [
+        3 if votes['winner']['draw_name'] == results['winner'] else 0,
+        2 if votes['finalist']['draw_name'] == results['finalist'] else 0,
+        len(semifinalists_matches)
+    ]]
 
 
 def update_groups(tid: str, season: str, results: Dict[str, Any], tournament_type: str):
@@ -141,19 +137,24 @@ def update_groups(tid: str, season: str, results: Dict[str, Any], tournament_typ
         user_vote_ref = user_votes_season_ref.collection('tour').document(tid)
         user_vote = user_vote_ref.get()
 
-        if user_vote.exists:
+        if user_vote.exists and 'draw_name' in user_vote.to_dict()['winner']:
             user_points = calculate_points(
                 user_vote.to_dict(), results, tournament_type)
+            total_user_points = sum(user_points)
             batch.update(user_vote_ref, {
-                'points': user_points,
+                'points': total_user_points,
                 'winner.actual': results['winner'],
+                'winner.points': user_points[0],
                 'finalist.actual': results['finalist'],
+                'finalist.points': user_points[1],
                 'semifinalists.actual_1': results['semifinalists'][0],
-                'semifinalists.actual_2': results['semifinalists'][1]
+                'semifinalists.actual_2': results['semifinalists'][1],
+                'semifinalists.points': user_points[2],
             })
 
             operation_count += 1
-            print(f'>> Updating user {user.id} with points={user_points}')
+            print(f'>> Updating user {
+                  user.id} with points={total_user_points}')
 
             user_dict = user.to_dict()
             if 'groups' in user_dict:
@@ -162,7 +163,10 @@ def update_groups(tid: str, season: str, results: Dict[str, Any], tournament_typ
 
                     group_ref = db.collection('groups').document(group)
                     member = f'members.{user.id}'
-                    batch.update(group_ref, {member: Increment(user_points)})
+                    batch.update(
+                        group_ref, {member: Increment(total_user_points)})
+                    # batch.update(
+                    #     group_ref, {member: total_user_points})
 
                     operation_count += 1
                     print(f'\t>> Updating group {group}')
