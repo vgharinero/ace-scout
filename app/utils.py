@@ -73,7 +73,7 @@ def process_item(item: Tag) -> Optional[List[Player]]:
     players: List[Player] = []
     for stat_item in stats_items:
         player = extract_player_data(stat_item)
-        if player and any(p["draw_name"] == player["draw_name"] for p in players):
+        if player and not any(p["draw_name"] == player["draw_name"] for p in players):
             players.append(player)
 
     return players
@@ -114,7 +114,7 @@ def extract_player_data(stat_item: Tag) -> Optional[Player]:
         if other_name == 'Bye':
             return None
 
-        elif other_name == 'Qualifier':
+        elif 'Qualifier' in other_name:
             return {
                 'draw_name': 'Qualifier',
                 'flag': 'other',
