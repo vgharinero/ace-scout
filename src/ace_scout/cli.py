@@ -1,0 +1,233 @@
+"""Command line interface: ``ace-scout --help``."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from . import __version__
+from .consensus import weight
+from .http import HttpClient
+from .models import Draw, Results, to_jsonable
+from .scout import DEFAULT_DISABLED, SOURCES, Edition, Scout
+from .sinks import firestore
+from .sinks.json_sink import calendar_csv, draw_csv, edition_dict
+
+STATUS_MARK = {"confirmed": "✓", "provisional": "~", "disputed": "!", "unknown": "?"}
+
+
+def _table(rows: list[list[str]], headers: list[str]) -> str:
+    widths = [max(len(str(x)) for x in column) for column in zip(headers, *rows, strict=False)]
+    line = lambda cells: "  ".join(str(c).ljust(w) for c, w in zip(cells, widths, strict=False)).rstrip()  # noqa: E731
+    return "\n".join([line(headers), line(["-" * w for w in widths]), *(line(r) for r in rows)])
+
+
+def _local(edition: Edition, moment: datetime | None, fmt: str = "%a %d %b %H:%M") -> str:
+    if moment is None:
+        return "-"
+    return moment.astimezone(ZoneInfo(edition.tournament.timezone)).strftime(fmt)
+
+
+def _emit(data: Any) -> None:
+    print(json.dumps(to_jsonable(data), indent=2, ensure_ascii=False))
+
+
+def _scout(args: argparse.Namespace) -> Scout:
+    client = HttpClient(cache_dir=None if args.no_cache else (Path(args.cache_dir) if args.cache_dir else HttpClient().cache_dir), offline=args.offline)
+    return Scout(client=client, disabled=tuple(args.disable or ()), enabled=tuple(args.enable or ()))
+
+
+# -- commands -----------------------------------------------------------------------------------
+
+
+def cmd_calendar(args: argparse.Namespace) -> None:
+    editions = _scout(args).calendar(args.season, args.tour)
+    if args.format == "json":
+        return _emit([edition_dict(e, with_draw=False) for e in editions])
+    if args.format == "csv":
+        return print(calendar_csv(editions), end="")
+    rows = []
+    for e in editions:
+        champion = e.results.champion.short_name if e.results else ""
+        rows.append([_local(e, e.starts_at, "%d %b"), e.key, e["name"] or e.tournament.name, e["category"] or "", e["surface"] or "", e.phase(), champion])
+    print(_table(rows, ["start", "key", "name", "cat", "surface", "phase", "champion"]))
+
+
+def cmd_show(args: argparse.Namespace) -> None:
+    edition = _scout(args).edition(args.key, args.season, args.tour)
+    if args.format == "json":
+        return _emit(edition_dict(edition))
+    t = edition.tournament
+    print(f"{edition['name'] or t.name} {edition.season} · {t.city}, {t.country}")
+    print(f"phase: {edition.phase()} · draw: {edition.draw_state}")
+    closes = edition.facts["starts_at"]
+    print(f"voting closes: {_local(edition, closes.value)} local ({closes.status}, {', '.join(closes.sources) or '-'})\n")
+    rows = []
+    for name in ("category", "surface", "indoor", "starts_at", "ends_at", "draw", "results"):
+        fact = edition.facts[name]
+        rows.append([name, STATUS_MARK[fact.status] + " " + fact.status, _summary(fact.value), ", ".join(fact.sources), ", ".join(sorted(fact.dissent))])
+    print(_table(rows, ["field", "status", "value", "sources", "disagreeing"]))
+    if edition.errors:
+        print("\nunavailable sources: " + "; ".join(f"{k}: {v}" for k, v in edition.errors.items()))
+
+
+def cmd_draw(args: argparse.Namespace) -> None:
+    edition = _scout(args).edition(args.key, args.season, args.tour)
+    if args.format == "json":
+        return _emit(edition_dict(edition)["draw"] if edition.draw else None)
+    if args.format == "csv":
+        return print(draw_csv(edition), end="")
+    if not edition.draw:
+        return print(f"No main draw yet for {edition.key} {edition.season}.")
+    rows = [
+        [str(i), e.seed or "", e.player.short_name if e.player else f"({e.placeholder})", (e.player.country or "") if e.player else "", e.player.key if e.player else ""]
+        for i, e in enumerate(edition.draw.entries, start=1)
+        if e.placeholder != "bye"
+    ]
+    print(_table(rows, ["#", "seed", "player", "ctry", "id"]))
+
+
+def cmd_explain(args: argparse.Namespace) -> None:
+    edition = _scout(args).edition(args.key, args.season, args.tour)
+    fields = [args.field] if args.field else ["category", "surface", "starts_at", "draw", "results"]
+    for name in fields:
+        fact = edition.facts.get(name)
+        if fact is None:
+            raise SystemExit(f"Unknown field {name!r}")
+        print(f"{name}: {STATUS_MARK[fact.status]} {fact.status} → {_summary(fact.value)}")
+        for obs in sorted(edition.explain(name), key=lambda o: -weight(o.source, name)):
+            agrees = "agrees" if obs.source in fact.sources else "differs"
+            print(f"   {obs.source:10} weight {weight(obs.source, name):.1f}  {agrees:7}  {_summary(obs.value)}")
+            if obs.url:
+                print(f"   {'':10} {obs.url}")
+        if "estimate" in fact.sources:
+            print("   estimate   no order of play yet: local midnight of the first main draw day (or the day before the tournament week)")
+        print()
+
+
+def cmd_sources(args: argparse.Namespace) -> None:
+    for name, cls in SOURCES.items():
+        info = cls.info
+        state = " (opt-in: --enable " + name + ")" if name in DEFAULT_DISABLED else ""
+        print(f"{info.name}{state} · {info.title}\n   {info.notes}\n   fields: {', '.join(info.fields)}\n   {info.license}\n   {info.homepage}\n")
+    print("wikidata · Wikidata Query Service\n   Official ATP/WTA player ids for players linked from Wikipedia draws.\n   CC0\n   https://www.wikidata.org/\n")
+
+
+def cmd_sync(args: argparse.Namespace) -> None:
+    scout = _scout(args)
+    now = datetime.now(UTC)
+    calendar = scout.calendar(args.season, args.tour)
+    # Tournaments around now get the detailed, multi-source treatment; the rest stay at calendar level
+    editions: list[Edition] = []
+    detailed: set[str] = set()
+    for edition in calendar:
+        start, end = edition.starts_at, edition.ends_at or edition.starts_at
+        around_now = start is not None and start - timedelta(days=args.days_before) <= now <= end + timedelta(days=args.days_after)
+        if args.all or around_now:
+            edition = scout.edition(edition.key, args.season, args.tour)
+            detailed.add(edition.key)
+        editions.append(edition)
+
+    if args.sink == "firestore":
+        written = firestore.write(editions, dry_run=args.dry_run)
+        report = [
+            {
+                "key": w["document"]["code_name"],
+                "id": w["document"]["id"],
+                "season": args.season,
+                "detailed": w["document"]["code_name"] in detailed,
+                "players": "players" in w["document"],
+                "results": "results" in w["document"],
+            }
+            for w in written
+        ]
+        verb = "Would write" if args.dry_run else "Wrote"
+        print(f"{verb} {len(written)} documents ({sum(r['players'] for r in report)} with players, {sum(r['results'] for r in report)} with results)", file=sys.stderr)
+        if args.dry_run:
+            _emit(written)
+    else:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        for edition in editions:
+            (out / f"{edition.season}-{edition.key}.json").write_text(json.dumps(edition_dict(edition, now), indent=2, ensure_ascii=False))
+        report = [{"key": e.key, "season": args.season, "detailed": e.key in detailed, "phase": e.phase(now)} for e in editions]
+        print(f"Wrote {len(editions)} files to {out}", file=sys.stderr)
+    if args.report:
+        Path(args.report).write_text(json.dumps(report, indent=2))
+
+
+def _summary(value: Any) -> str:
+    if value is None:
+        return "-"
+    if isinstance(value, Draw):
+        seeds = [e for e in value.entries if e.player and e.seed and e.seed.isdigit()]
+        top = ", ".join(f"[{e.seed}] {e.player.short_name}" for e in sorted(seeds, key=lambda e: int(e.seed))[:2])
+        pending = f", {value.open_slots} open" if value.open_slots else ""
+        return f"{len(value.players)} players{pending}" + (f" ({top}…)" if top else "")
+    if isinstance(value, Results):
+        return f"{value.champion.short_name} d. {value.runner_up.short_name} · SF {value.semifinalists[0].short_name}, {value.semifinalists[1].short_name}"
+    if isinstance(value, datetime):
+        return value.strftime("%Y-%m-%d %H:%M UTC")
+    return str(value)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="ace-scout", description="Tennis calendar, draws and results from several public sources, reconciled by consensus.")
+    parser.add_argument("--version", action="version", version=f"ace-scout {__version__}")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--season", type=int, default=datetime.now(UTC).year, help="season (default: current year)")
+    common.add_argument("--tour", choices=["atp"], default="atp", help="tour (WTA support is on the roadmap)")
+    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (espn, wikipedia, wikidata); repeatable")
+    common.add_argument("--enable", action="append", metavar="SOURCE", help="enable an opt-in source (slams); repeatable")
+    common.add_argument("--offline", action="store_true", help="only use cached responses")
+    common.add_argument("--no-cache", action="store_true", help="do not read or write the response cache")
+    common.add_argument("--cache-dir", help="cache directory (default: ~/.cache/ace-scout)")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("calendar", parents=[common], help="every tournament of a season")
+    p.add_argument("--format", choices=["table", "json", "csv"], default="table")
+    p.set_defaults(func=cmd_calendar)
+
+    p = sub.add_parser("show", parents=[common], help="one tournament: every field, its status and sources")
+    p.add_argument("key", help="tournament key, as listed by `calendar` (wimbledon, indian-wells...)")
+    p.add_argument("--format", choices=["table", "json"], default="table")
+    p.set_defaults(func=cmd_show)
+
+    p = sub.add_parser("draw", parents=[common], help="main draw of a tournament")
+    p.add_argument("key")
+    p.add_argument("--format", choices=["table", "json", "csv"], default="table")
+    p.set_defaults(func=cmd_draw)
+
+    p = sub.add_parser("explain", parents=[common], help="how each source voted for a field, and why a value won")
+    p.add_argument("key")
+    p.add_argument("field", nargs="?", help="category, surface, starts_at, draw, results... (default: the main ones)")
+    p.set_defaults(func=cmd_explain)
+
+    p = sub.add_parser("sources", help="the sources ace-scout reads, with their licenses")
+    p.set_defaults(func=cmd_sources)
+
+    p = sub.add_parser("sync", parents=[common], help="write a season to a sink (JSON files or Ace Masters' Firestore)")
+    p.add_argument("--sink", choices=["json", "firestore"], default="json")
+    p.add_argument("--out", default="ace-scout-data", help="output directory for the json sink")
+    p.add_argument("--dry-run", action="store_true", help="firestore: print what would be written")
+    p.add_argument("--all", action="store_true", help="detailed data for every tournament, not only the ones around now")
+    p.add_argument("--days-before", type=int, default=10, help="detail tournaments starting within N days (default 10)")
+    p.add_argument("--days-after", type=int, default=7, help="detail tournaments that ended within N days (default 7)")
+    p.add_argument("--report", help="write a JSON report of what was written (used to trigger scoring)")
+    p.set_defaults(func=cmd_sync)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+    try:
+        args.func(args)
+    except KeyError as error:
+        raise SystemExit(str(error).strip("'\"")) from None
+    except BrokenPipeError:  # piping into head and similar
+        sys.exit(0)

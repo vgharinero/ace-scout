@@ -1,0 +1,46 @@
+# Keeps an Ace Masters database up to date, and scores tournaments when their results land.
+#
+# Copy it to .github/workflows/ in the Ace Masters repository and add three secrets:
+# FIREBASE_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL and FIREBASE_ADMIN_PRIVATE_KEY.
+# Scoring is idempotent, so scoring the same tournament on every run is safe.
+name: Sync tournaments
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly: draws come out and voting closes at any time of day
+  workflow_dispatch:
+
+concurrency: sync-tournaments
+
+env:
+  FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+  FIREBASE_ADMIN_CLIENT_EMAIL: ${{ secrets.FIREBASE_ADMIN_CLIENT_EMAIL }}
+  FIREBASE_ADMIN_PRIVATE_KEY: ${{ secrets.FIREBASE_ADMIN_PRIVATE_KEY }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ace-scout
+          key: ace-scout-${{ github.run_id }}
+          restore-keys: ace-scout-
+      - run: pip install "ace-scout[firestore]"
+      - run: ace-scout sync --sink firestore --report report.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Score finished tournaments
+        run: |
+          jq -r '.[] | select(.detailed and .results) | "\(.season) \(.id)"' report.json |
+          while read -r season id; do
+            npm run score -- "$season" "$id"
+          done
