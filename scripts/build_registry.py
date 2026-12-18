@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from ace_scout.http import HttpClient  # noqa: E402
 from ace_scout.identity import strip_accents  # noqa: E402
+from ace_scout.registry import slug, words  # noqa: E402
 from ace_scout.sources.espn import BASE_URL, parse_time  # noqa: E402
 from ace_scout.sources.wikipedia import API_POLICY, API_URL, api_params, parse_season  # noqa: E402
 
@@ -105,15 +106,6 @@ KEYS = {
     "Monte-Carlo Masters": "monte-carlo",
 }
 SLAM_FEEDS = {"US Open": "usopen", "Wimbledon Championships": "wimbledon"}
-
-
-def words(text: str) -> set[str]:
-    return set(re.findall(r"[a-z]{3,}", strip_accents(text).lower())) - {"open", "the", "tennis", "championships", "presented", "international"}
-
-
-def slug(text: str) -> str:
-    text = re.sub(r"\s*\(.*?\)", "", strip_accents(text)).lower().replace("'", "")
-    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
 def series_title(edition: str) -> str:
@@ -225,6 +217,7 @@ def main() -> None:
             print(f"# WARNING: no ATP id for {series}", file=sys.stderr)
         if event:
             out.append(f'espn = "{event["id"].split("-")[0]}"')
+            out.append(f'espn_name = "{event["name"]}"')
         else:
             print(f"# WARNING: no ESPN event for {row['edition']}", file=sys.stderr)
         out.append(f'wikipedia = "{series}"')

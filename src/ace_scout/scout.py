@@ -18,10 +18,8 @@ from .sources.slams import GrandSlamFeeds
 from .sources.wikidata import official_ids
 from .sources.wikipedia import Wikipedia
 
-SOURCES: dict[str, type[Source]] = {"espn": Espn, "wikipedia": Wikipedia, "slams": GrandSlamFeeds}
-# The Grand Slam feeds currently stall or redirect clients that identify themselves as bots.
-# ace-scout does not disguise itself, so the source is opt-in: Scout(enabled=("slams",)).
-DEFAULT_DISABLED = {"slams"}
+# Wikipedia goes first: its season table is where tournaments missing from the registry are discovered
+SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds}
 FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results")
 
 
@@ -83,11 +81,10 @@ class Scout:
         client: HttpClient | None = None,
         registry: Registry | None = None,
         disabled: tuple[str, ...] = (),
-        enabled: tuple[str, ...] = (),
     ) -> None:
         self.client = client or HttpClient()
         self.registry = registry or Registry.load()
-        self.disabled = (DEFAULT_DISABLED | set(disabled)) - set(enabled)
+        self.disabled = set(disabled)
         self.sources = [cls(self.client, self.registry) for name, cls in SOURCES.items() if name not in self.disabled]
 
     # -- public API ---------------------------------------------------------------------------
@@ -149,6 +146,8 @@ class Scout:
 
     def _assemble(self, tournament: TournamentInfo, season: int, tour: Tour, observations: list[Observation], errors: dict[str, str]) -> Edition:
         subj = subject(tour, season, tournament.key)
+        # A discovered tournament's registry entry was built from the sources: it is no extra vote
+        curated = ("name", "category", "surface", "indoor") if tournament.registered else ()
         registry = [
             Observation(subject=subj, field=name, value=value, source="registry")
             for name, value in (
@@ -160,6 +159,7 @@ class Scout:
                 ("country", tournament.country),
                 ("timezone", tournament.timezone),
             )
+            if name in curated or name in ("city", "country", "timezone")
         ]
         # A source reports each field once: detail pages (read later) replace season-wide data
         latest: dict[tuple[str, str], Observation] = {}

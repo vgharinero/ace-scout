@@ -35,6 +35,7 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
         "country_code": t.country_code,
         "timezone": t.timezone,
         "ids": t.ids,
+        "registered": t.registered,
         "phase": phase,
         "draw_state": edition.draw_state,
         "voting": {"open": phase == "voting", "closes_at": to_jsonable(edition.starts_at)},

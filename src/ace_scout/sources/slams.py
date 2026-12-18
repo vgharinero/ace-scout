@@ -5,16 +5,17 @@ authority on their own events, and every player comes with an official ATP or WT
 anchors player identity for everyone else. When a feed is unavailable or refused, the source
 simply reports nothing.
 
-As of December 2026 both feeds refuse clients that identify themselves as bots (Wimbledon
-redirects to robots.txt, the US Open stalls the connection). ace-scout never disguises its
-User-Agent, so this source is off by default and kept for when the feeds open up again.
+The feeds do not always answer automated clients (in December 2026 Wimbledon redirected
+ace-scout to its robots.txt and the US Open left the connection hanging). The source fails
+fast, remembers a failure for a few hours, and reports it; the other sources carry on.
+Disable it with ``--disable slams``.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from ..http import SourceBlocked, SourceError
+from ..http import SourceNotFound
 from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
 from .base import Source, SourceInfo, subject
@@ -24,6 +25,7 @@ FEEDS = {
     "wimbledon": "https://www.wimbledon.com/en_GB/scores/feeds/{season}/draws/{event}.json",
 }
 EVENTS = {"atp": "MS", "wta": "LS"}
+FAILURE_TTL = 6 * 3600
 _FIXED_ROUNDS = {"Q": "QF", "S": "SF", "F": "F"}
 _ENTRY = {"WC": "WC", "Q": "Q", "LL": "LL", "PR": "PR", "SE": "SE", "ALT": "ALT"}
 
@@ -116,11 +118,10 @@ class GrandSlamFeeds(Source):
             return []
         url = FEEDS[feed].format(season=season, event=EVENTS[tour])
         try:
-            data = self.client.get_json(url, ttl=900)
-        except SourceBlocked:
-            return []
-        except SourceError:
+            data = self.client.get_json(url, ttl=900, timeout=10, retries=0, failure_ttl=FAILURE_TTL)
+        except SourceNotFound:
             return []  # not published yet
+        # Any other failure propagates: the edition reports the source as unavailable
         draw, results = parse_feed(data, tour)
         subj = subject(tour, season, tournament.key)
         return [

@@ -184,28 +184,31 @@ class Espn(Source):
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
         # A date inside the event returns it with fresher data than the season-wide request
-        espn_id = tournament.ids.get("espn")
-        if not espn_id:
-            return []
         season_events = self.client.get_json(BASE_URL.format(tour=tour), {"dates": season}, ttl=6 * 3600)
-        event = next((e for e in season_events.get("events", []) if e["id"].split("-")[0] == espn_id), None)
-        if event is None:
-            return []
-        start = parse_time(event["date"])
-        end = parse_time(event["endDate"])
+        mine = [obs for obs in self.parse(season_events, season, tour) if obs.subject.endswith(f"/{tournament.key}")]
+        start = next((obs.value for obs in mine if obs.field == "event_start"), None)
+        end = next((obs.value for obs in mine if obs.field == "ends_at"), None)
         now = datetime.now(UTC)
         if start and end and start <= now <= end:
             fresh = self.client.get_json(BASE_URL.format(tour=tour), {"dates": now.strftime("%Y%m%d")}, ttl=600)
             return [obs for obs in self.parse(fresh, season, tour) if obs.subject.endswith(f"/{tournament.key}")]
-        return [obs for obs in self.parse(season_events, season, tour) if obs.subject.endswith(f"/{tournament.key}")]
+        return mine
 
     def parse(self, data: dict[str, Any], season: int, tour: Tour) -> list[Observation]:
         observations: list[Observation] = []
+        # ESPN changes some event ids between seasons and lists a few events twice, once empty:
+        # match by id, then by name and venue, and keep the most complete event per tournament
+        events: dict[str, tuple[TournamentInfo, dict[str, Any]]] = {}
         for event in data.get("events", []):
-            espn_id = event["id"].split("-")[0]
-            tournament = self.registry.find(tour, espn=espn_id)
+            venue = (event.get("venue") or {}).get("displayName", "")
+            tournament = self.registry.find(tour, espn=event["id"].split("-")[0], name=event.get("name", ""), city=venue.split(",")[0] or None)
             if tournament is None:
                 continue
+            known = events.get(tournament.key)
+            if known is None or len(event.get("groupings", [])) > len(known[1].get("groupings", [])):
+                events[tournament.key] = (tournament, event)
+
+        for tournament, event in events.values():
             grouping = next((g for g in event.get("groupings", []) if g["grouping"]["displayName"] == SINGLES[tour]), None)
             subj = subject(tour, season, tournament.key)
             url = f"https://www.espn.com/tennis/scoreboard/tournament/_/eventId/{event['id']}"

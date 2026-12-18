@@ -50,6 +50,10 @@ CATEGORY_LABELS = {
 }
 
 
+# Categories worth tracking when the registry does not know the tournament yet
+DISCOVERABLE = {"250", "500", "1000", "GS", "WC", "NG", "OS"}
+
+
 def api_params(page: str) -> dict[str, Any]:
     return {"action": "parse", "page": page, "prop": "wikitext", "format": "json", "formatversion": 2, "redirects": 1}
 
@@ -143,7 +147,8 @@ def parse_week(cell: str, season: int) -> date | None:
 
 
 def parse_tournament_cell(cell: str) -> dict[str, Any] | None:
-    lines = _BR.split(cell)
+    # Finished seasons separate the lines with <br />, seasons being written with plain newlines
+    lines = [line for line in re.split(r"<br\s*/?>|\n", cell, flags=re.IGNORECASE) if line.strip()]
     if len(lines) < 4:
         return None
     link = _LINK.search(lines[0])
@@ -172,6 +177,7 @@ def parse_tournament_cell(cell: str) -> dict[str, Any] | None:
         "edition": link.group(1).strip(),
         "name": (link.group(2) or link.group(1)).strip(),
         "city": location.rsplit(",", 1)[0].strip() if "," in location else location,
+        "country": location.rsplit(",", 1)[1].strip() if "," in location else "",
         "category": category,
         "surface": surface,
         "indoor": indoor,
@@ -215,11 +221,13 @@ def parse_season(wikitext: str, season: int) -> list[dict[str, Any]]:
 
 _TEAM = re.compile(r"\|\s*RD(\d+)-team(\d+)\s*=([^\n]*)")
 _SEED = re.compile(r"\|\s*RD(\d+)-seed(\d+)\s*=([^\n]*)")
+_RR_TEAM = re.compile(r"\|\s*team-(\d+)\s*=([^\n]*)")
+_RR_SEED = re.compile(r"\|\s*seed-(\d+)\s*=([^\n|]*)")
 _ROUND_LABEL = re.compile(r"\|\s*RD(\d+)\s*=\s*([^\n|]+)")
 
 
-def _brackets(wikitext: str) -> list[str]:
-    """Top-level ``{{...Bracket...}}`` templates of a draw page."""
+def _brackets(wikitext: str, kind: str = "Bracket") -> list[str]:
+    """Top-level ``{{NTeamBracket...}}`` (or ``{{NTeamRR...}}``) templates of a draw page."""
     blocks, index = [], 0
     while (start := wikitext.find("{{", index)) >= 0:
         depth, cursor = 0, start
@@ -235,7 +243,7 @@ def _brackets(wikitext: str) -> list[str]:
             else:
                 cursor += 1
         block = wikitext[start:cursor]
-        if re.match(r"\{\{\s*\d+TeamBracket", block):
+        if re.match(r"\{\{\s*\d+Team" + kind, block):
             blocks.append(block)
         index = cursor
     return blocks
@@ -279,6 +287,15 @@ def parse_draw_page(wikitext: str) -> tuple[Draw | None, Results | None]:
                 first_round.add(player.ids["wikipedia"])
                 entries.append(Entry(player=player, seed=seed))
                 entries.append(Entry(player=None, placeholder="bye"))
+
+    if not entries:
+        # Round robin events (ATP Finals, Next Gen Finals): the players are in the group tables
+        for block in _brackets(wikitext, kind="RR"):
+            seeds = {int(t): plain(v) for t, v in _RR_SEED.findall(block)}
+            for team, value in _RR_TEAM.findall(block):
+                player = parse_player(value)
+                if player:
+                    entries.append(Entry(player=player, seed=seeds.get(int(team)) or None))
 
     draw = Draw(size=len(entries), entries=entries) if any(e.player for e in entries) else None
 
@@ -328,13 +345,15 @@ class Wikipedia(Source):
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
         row = next((r for r in self.season_rows(season, tour) if self._match(tour, r) == tournament), None)
-        if row is None or not row.get("singles_page"):
-            return []
-        wikitext = self._page(row["singles_page"], ttl=1800)
-        if not wikitext:
+        wikitext = page = None
+        for page in self._draw_pages(season, tour, tournament, row):
+            wikitext = self._page(page, ttl=1800)
+            if wikitext:
+                break
+        if not wikitext or page is None:
             return []
         draw, results = parse_draw_page(wikitext)
-        url = f"https://en.wikipedia.org/wiki/{row['singles_page'].replace(' ', '_')}"
+        url = f"https://en.wikipedia.org/wiki/{page.replace(' ', '_')}"
         subj = subject(tour, season, tournament.key)
         return [
             Observation(subject=subj, field=field, value=value, source=self.name, url=url)
@@ -342,6 +361,31 @@ class Wikipedia(Source):
             if value is not None
         ]
 
+    @staticmethod
+    def _draw_pages(season: int, tour: Tour, tournament: TournamentInfo, row: dict[str, Any] | None) -> list[str]:
+        """Candidate titles of the singles draw page, best first.
+
+        The season table links the draw page once it exists. Until then, or when the table is
+        not filled in yet, the title follows the usual naming of the edition page.
+        """
+        if row and row.get("singles_page"):
+            return [row["singles_page"]]
+        edition = row["edition"] if row else f"{season} {tournament.ids.get('wikipedia') or tournament.name}"
+        event = "Men's singles" if tour == "atp" else "Women's singles"
+        return [f"{edition} – {event}", f"{edition} – Singles"]
+
     def _match(self, tour: Tour, row: dict[str, Any]) -> TournamentInfo | None:
         edition = re.sub(r"^\d{4}\s+", "", row["edition"])
-        return self.registry.find(tour, wikipedia=edition) or self.registry.find(tour, city=row["city"], category=row["category"])
+        found = self.registry.find(tour, wikipedia=edition, city=row["city"], category=row["category"])
+        if found or row["category"] not in DISCOVERABLE:
+            return found
+        return self.registry.discover(
+            tour,
+            name=row["name"],
+            city=row["city"],
+            country=row["country"],
+            category=row["category"],
+            surface=row["surface"],
+            indoor=row["indoor"],
+            wikipedia=edition,
+        )

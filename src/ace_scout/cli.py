@@ -14,7 +14,7 @@ from . import __version__
 from .consensus import weight
 from .http import HttpClient
 from .models import Draw, Results, to_jsonable
-from .scout import DEFAULT_DISABLED, SOURCES, Edition, Scout
+from .scout import SOURCES, Edition, Scout
 from .sinks import firestore
 from .sinks.json_sink import calendar_csv, draw_csv, edition_dict
 
@@ -39,7 +39,9 @@ def _emit(data: Any) -> None:
 
 def _scout(args: argparse.Namespace) -> Scout:
     client = HttpClient(cache_dir=None if args.no_cache else (Path(args.cache_dir) if args.cache_dir else HttpClient().cache_dir), offline=args.offline)
-    return Scout(client=client, disabled=tuple(args.disable or ()), enabled=tuple(args.enable or ()))
+    if args.user_agent:
+        client.user_agent = args.user_agent
+    return Scout(client=client, disabled=tuple(args.disable or ()))
 
 
 # -- commands -----------------------------------------------------------------------------------
@@ -54,8 +56,20 @@ def cmd_calendar(args: argparse.Namespace) -> None:
     rows = []
     for e in editions:
         champion = e.results.champion.short_name if e.results else ""
-        rows.append([_local(e, e.starts_at, "%d %b"), e.key, e["name"] or e.tournament.name, e["category"] or "", e["surface"] or "", e.phase(), champion])
+        key = e.key if e.tournament.registered else e.key + " *"
+        rows.append([_local(e, e.starts_at, "%d %b"), key, e["name"] or e.tournament.name, e["category"] or "", e["surface"] or "", e.phase(), champion])
     print(_table(rows, ["start", "key", "name", "cat", "surface", "phase", "champion"]))
+    _warn_discovered(editions)
+
+
+def _warn_discovered(editions: list[Edition]) -> None:
+    discovered = [e.key for e in editions if not e.tournament.registered]
+    if discovered:
+        print(
+            f"\n* not in the registry yet: {', '.join(discovered)}. Their timezone is unknown, so estimated"
+            " times are early. Run scripts/build_registry.py or open an issue.",
+            file=sys.stderr,
+        )
 
 
 def cmd_show(args: argparse.Namespace) -> None:
@@ -111,10 +125,9 @@ def cmd_explain(args: argparse.Namespace) -> None:
 
 
 def cmd_sources(args: argparse.Namespace) -> None:
-    for name, cls in SOURCES.items():
+    for cls in SOURCES.values():
         info = cls.info
-        state = " (opt-in: --enable " + name + ")" if name in DEFAULT_DISABLED else ""
-        print(f"{info.name}{state} · {info.title}\n   {info.notes}\n   fields: {', '.join(info.fields)}\n   {info.license}\n   {info.homepage}\n")
+        print(f"{info.name} · {info.title}\n   {info.notes}\n   fields: {', '.join(info.fields)}\n   {info.license}\n   {info.homepage}\n")
     print("wikidata · Wikidata Query Service\n   Official ATP/WTA player ids for players linked from Wikipedia draws.\n   CC0\n   https://www.wikidata.org/\n")
 
 
@@ -157,6 +170,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
             (out / f"{edition.season}-{edition.key}.json").write_text(json.dumps(edition_dict(edition, now), indent=2, ensure_ascii=False))
         report = [{"key": e.key, "season": args.season, "detailed": e.key in detailed, "phase": e.phase(now)} for e in editions]
         print(f"Wrote {len(editions)} files to {out}", file=sys.stderr)
+    _warn_discovered(editions)
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))
 
@@ -182,8 +196,8 @@ def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--season", type=int, default=datetime.now(UTC).year, help="season (default: current year)")
     common.add_argument("--tour", choices=["atp"], default="atp", help="tour (WTA support is on the roadmap)")
-    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (espn, wikipedia, wikidata); repeatable")
-    common.add_argument("--enable", action="append", metavar="SOURCE", help="enable an opt-in source (slams); repeatable")
+    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (wikipedia, espn, slams, wikidata); repeatable")
+    common.add_argument("--user-agent", help="User-Agent to send, e.g. with your own contact (default: $ACE_SCOUT_USER_AGENT or ace-scout's)")
     common.add_argument("--offline", action="store_true", help="only use cached responses")
     common.add_argument("--no-cache", action="store_true", help="do not read or write the response cache")
     common.add_argument("--cache-dir", help="cache directory (default: ~/.cache/ace-scout)")

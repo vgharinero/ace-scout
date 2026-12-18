@@ -19,6 +19,8 @@ starts_at  ✓ confirmed    2026-06-29 10:05 UTC                              es
 ends_at    ~ provisional  2026-07-13 03:59 UTC                              espn
 draw       ✓ confirmed    128 players ([1] J. Sinner, [2] A. Zverev…)       espn, wikipedia
 results    ✓ confirmed    J. Sinner d. A. Zverev · SF A. Fery, N. Djokovic  espn, wikipedia
+
+unavailable sources: slams: www.wimbledon.com redirected the request to robots.txt: https://...
 ```
 
 - **Multi-source with voting.** Every value is an observation from a source. Observations are weighted per source and per field, then grouped by equivalence: a draw matches another draw when 90% of the players match. The result is `confirmed`, `provisional`, `disputed` or `unknown`, and you can always see why: `ace-scout explain`.
@@ -48,7 +50,7 @@ ace-scout sources                             # what is read, and under which li
 ace-scout sync --out data/                    # one JSON file per tournament
 ```
 
-Common options: `--season`, `--disable SOURCE` (repeatable), `--offline` (cached responses only), `--no-cache`, `--cache-dir`.
+Common options: `--season`, `--disable SOURCE` (repeatable), `--offline` (cached responses only), `--no-cache`, `--cache-dir`, `--user-agent`.
 
 `calendar` makes only season-wide requests (two in total). `show`, `draw` and `explain` add the singles draw page and a Wikidata lookup for that tournament.
 
@@ -77,18 +79,24 @@ wimbledon.results.champion.key          # 'atp:S0AG'
 | [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, indoor, week, qualifying size and finals; singles draw pages with seeds | category/surface 1.0, draw 0.7, results 0.8 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0, draw 0.9, results 0.9 | Undocumented public API, see below |
 | [Wikidata](https://www.wikidata.org/) Query Service | Official ATP/WTA player ids for players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Opt-in (`--enable slams`), see below |
-| Built-in registry | City, country, time zone and official ids of the 60 tournaments | category/surface 0.6 | MIT, part of this project |
+| Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites, see below |
+| Built-in registry | City, country, time zone and the ids each source uses for the 60 tour-level tournaments | category/surface 0.6 | MIT, part of this project |
 
 A value with a single source is `confirmed` only when that source is the authority for the field (ESPN's order of play for start times, for example). Otherwise it needs two sources. When the sources split and the losing side carries at least half of the winning weight, the fact is `disputed`.
 
 **About ESPN.** ESPN's API is public but undocumented. ace-scout reads facts from it (who plays, when, who won) for personal and non-commercial use. If that does not fit your project, run with `--disable espn`: calendar and draws still come from Wikipedia.
 
-**About the Grand Slam feeds.** They are the best source for their own events, but at the time of writing both refuse clients that identify as bots. ace-scout does not disguise itself, so the source is off by default.
+**About the Grand Slam feeds.** They are the best source for their own events, but they do not always answer automated clients: at the time of writing Wimbledon redirects ace-scout to its robots.txt and the US Open leaves the connection hanging. The source gives up after 10 seconds, remembers the failure for six hours, and shows it under "unavailable sources"; everything else carries on. Skip it altogether with `--disable slams`.
+
+**About the User-Agent.** ace-scout introduces itself as `ace-scout/<version> (+https://github.com/vgharinero/ace-scout)`. If you run it on a schedule, add your own contact with `--user-agent` or `ACE_SCOUT_USER_AGENT`, as the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks. Keep it honest: passing ace-scout off as a web browser to get past a site that refuses it goes against everything this project stands for.
 
 **Not used:** sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs, and betting sites.
 
 Derived data from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
+
+### Tournaments
+
+The registry ties the sources together: ESPN calls Brisbane `970`, the ATP `339`, Wikipedia "Brisbane International". Identifiers drift from one season to the next (sponsors come and go, ESPN renumbers some events, the Paris Masters moves to Nanterre in 2027), so lookups fall back from ids to names to cities. A tour-level tournament that Wikipedia lists but the registry does not know is not dropped: it shows up marked with `*`, with a conservative time zone, until the registry is updated.
 
 ## The tournament lifecycle
 

@@ -12,6 +12,7 @@ surface = "Hard"
 [hong-kong.ids]
 atp = "336"
 espn = "971"
+espn_name = "Bank of China Hong Kong Tennis Open"
 wikipedia = "ATP Hong Kong Tennis Open"
 
 [brisbane]
@@ -25,6 +26,7 @@ surface = "Hard"
 [brisbane.ids]
 atp = "339"
 espn = "970"
+espn_name = "Brisbane International presented by ANZ"
 wikipedia = "Brisbane International"
 
 [adelaide]
@@ -38,6 +40,7 @@ surface = "Hard"
 [adelaide.ids]
 atp = "7308"
 espn = "611"
+espn_name = "Adelaide International"
 wikipedia = "Adelaide International"
 
 [auckland]
@@ -51,6 +54,7 @@ surface = "Hard"
 [auckland.ids]
 atp = "301"
 espn = "925"
+espn_name = "ASB Classic"
 wikipedia = "ASB Classic"
 
 [australian-open]
@@ -64,6 +68,7 @@ surface = "Hard"
 [australian-open.ids]
 atp = "580"
 espn = "154"
+espn_name = "Australian Open"
 wikipedia = "Australian Open"
 
 [montpellier]
@@ -78,6 +83,7 @@ indoor = true
 [montpellier.ids]
 atp = "375"
 espn = "29"
+espn_name = "Open Occitanie"
 wikipedia = "Open Occitanie"
 
 [dallas]
@@ -92,6 +98,7 @@ indoor = true
 [dallas.ids]
 atp = "424"
 espn = "836"
+espn_name = "Nexo Dallas Open"
 wikipedia = "Dallas Open"
 
 [rotterdam]
@@ -106,6 +113,7 @@ indoor = true
 [rotterdam.ids]
 atp = "407"
 espn = "4"
+espn_name = "ABN Amro Open"
 wikipedia = "ABN AMRO Open"
 
 [buenos-aires]
@@ -119,6 +127,7 @@ surface = "Clay"
 [buenos-aires.ids]
 atp = "506"
 espn = "299"
+espn_name = "IEB+ Argentina Open"
 wikipedia = "Argentina Open"
 
 [doha]
@@ -132,6 +141,7 @@ surface = "Hard"
 [doha.ids]
 atp = "451"
 espn = "119"
+espn_name = "Qatar ExxonMobil Open"
 wikipedia = "Qatar ExxonMobil Open"
 
 [rio-de-janeiro]
@@ -145,6 +155,7 @@ surface = "Clay"
 [rio-de-janeiro.ids]
 atp = "6932"
 espn = "375"
+espn_name = "Rio Open presented by Claro"
 wikipedia = "Rio Open"
 
 [delray-beach]
@@ -158,6 +169,7 @@ surface = "Hard"
 [delray-beach.ids]
 atp = "499"
 espn = "296"
+espn_name = "Delray Beach Open"
 wikipedia = "Delray Beach Open"
 
 [dubai]
@@ -171,6 +183,7 @@ surface = "Hard"
 [dubai.ids]
 atp = "495"
 espn = "25"
+espn_name = "Dubai Duty Free Tennis Championships"
 wikipedia = "Dubai Tennis Championships"
 
 [acapulco]
@@ -184,6 +197,7 @@ surface = "Hard"
 [acapulco.ids]
 atp = "807"
 espn = "711"
+espn_name = "Abierto Mexicano Telcel presentado por HSBC"
 wikipedia = "Abierto Mexicano Telcel"
 
 [santiago]
@@ -197,6 +211,7 @@ surface = "Clay"
 [santiago.ids]
 atp = "361"
 espn = "620"
+espn_name = "BCI Seguros Chile Open"
 wikipedia = "Chile Open"
 
 [indian-wells]
@@ -210,6 +225,7 @@ surface = "Hard"
 [indian-wells.ids]
 atp = "404"
 espn = "411"
+espn_name = "BNP Paribas Open"
 wikipedia = "BNP Paribas Open"
 
 [miami]
@@ -223,6 +239,7 @@ surface = "Hard"
 [miami.ids]
 atp = "403"
 espn = "713"
+espn_name = "Miami Open presented by Itau"
 wikipedia = "Miami Open"
 
 [houston]
@@ -236,6 +253,7 @@ surface = "Clay"
 [houston.ids]
 atp = "717"
 espn = "145"
+espn_name = "Fayez Sarofim & Co. U.S. Men's Clay Court Championship"
 wikipedia = "U.S. Men's Clay Court Championships"
 
 [marrakesh]
@@ -249,6 +267,7 @@ surface = "Clay"
 [marrakesh.ids]
 atp = "360"
 espn = "28"
+espn_name = "Grand Prix Hassan II"
 wikipedia = "Grand Prix Hassan II"
 
 [bucharest]
@@ -261,6 +280,7 @@ category = "250"
 surface = "Clay"
 [bucharest.ids]
 espn = "974"
+espn_name = "Tiriac Open"
 wikipedia = "Țiriac Open"
 
 [monte-carlo]
@@ -274,6 +294,7 @@ surface = "Clay"
 [monte-carlo.ids]
 atp = "410"
 espn = "42"
+espn_name = "Rolex Monte-Carlo Masters"
 wikipedia = "Monte-Carlo Masters"
 
 [barcelona]
@@ -287,6 +308,7 @@ surface = "Clay"
 [barcelona.ids]
 atp = "425"
 espn = "338"
+espn_name = "Barcelona Open Banc Sabadell"
 wikipedia = "Barcelona Open Banc Sabadell"
 
 [munich]
@@ -300,6 +322,7 @@ surface = "Clay"
 [munich.ids]
 atp = "308"
 espn = "12"
+espn_name = "BMW Open by Bitpanda"
 wikipedia = "BMW Open"
 
 [madrid]
@@ -313,6 +336,7 @@ surface = "Clay"
 [madrid.ids]
 atp = "1536"
 espn = "413"
+espn_name = "Mutua Madrid Open"
 wikipedia = "Mutua Madrid Open"
 
 [rome]
@@ -326,6 +350,7 @@ surface = "Clay"
 [rome.ids]
 atp = "416"
 espn = "414"
+espn_name = "Internazionali BNL d'Italia"
 wikipedia = "Italian Open"
 
 [hamburg]
@@ -339,6 +364,7 @@ surface = "Clay"
 [hamburg.ids]
 atp = "414"
 espn = "942"
+espn_name = "Hamburg Open"
 wikipedia = "Hamburg Open"
 
 [geneva]
@@ -352,6 +378,7 @@ surface = "Clay"
 [geneva.ids]
 atp = "322"
 espn = "396"
+espn_name = "Gonet Geneva Open"
 wikipedia = "Geneva Open"
 
 [roland-garros]
@@ -365,6 +392,7 @@ surface = "Clay"
 [roland-garros.ids]
 atp = "520"
 espn = "172"
+espn_name = "Roland Garros"
 wikipedia = "French Open"
 
 [stuttgart]
@@ -378,6 +406,7 @@ surface = "Grass"
 [stuttgart.ids]
 atp = "321"
 espn = "49"
+espn_name = "Boss Open"
 wikipedia = "BOSS Open"
 
 [s-hertogenbosch]
@@ -391,6 +420,7 @@ surface = "Grass"
 [s-hertogenbosch.ids]
 atp = "440"
 espn = "415"
+espn_name = "Libéma Open"
 wikipedia = "Libéma Open"
 
 [halle]
@@ -404,6 +434,7 @@ surface = "Grass"
 [halle.ids]
 atp = "500"
 espn = "27"
+espn_name = "Terra Wortmann Open"
 wikipedia = "Halle Open"
 
 [queens]
@@ -417,6 +448,7 @@ surface = "Grass"
 [queens.ids]
 atp = "311"
 espn = "129"
+espn_name = "HSBC Championships"
 wikipedia = "Queen's Club Championships"
 
 [mallorca]
@@ -430,6 +462,7 @@ surface = "Grass"
 [mallorca.ids]
 atp = "8994"
 espn = "637"
+espn_name = "Vanda Pharmaceuticals Mallorca Championships"
 wikipedia = "Mallorca Championships"
 
 [eastbourne]
@@ -443,6 +476,7 @@ surface = "Grass"
 [eastbourne.ids]
 atp = "741"
 espn = "444"
+espn_name = "Lexus Eastbourne Open"
 wikipedia = "Eastbourne Open"
 
 [wimbledon]
@@ -456,6 +490,7 @@ surface = "Grass"
 [wimbledon.ids]
 atp = "540"
 espn = "188"
+espn_name = "Wimbledon"
 wikipedia = "Wimbledon Championships"
 feed = "wimbledon"
 
@@ -470,6 +505,7 @@ surface = "Clay"
 [bastad.ids]
 atp = "316"
 espn = "306"
+espn_name = "Nordea Open"
 wikipedia = "Swedish Open"
 
 [gstaad]
@@ -483,6 +519,7 @@ surface = "Clay"
 [gstaad.ids]
 atp = "314"
 espn = "7"
+espn_name = "EFG Swiss Open Gstaad"
 wikipedia = "Swiss Open Gstaad"
 
 [umag]
@@ -496,6 +533,7 @@ surface = "Clay"
 [umag.ids]
 atp = "439"
 espn = "22"
+espn_name = "Plava Laguna Croatia Open Umag"
 wikipedia = "Croatia Open Umag"
 
 [kitzbuhel]
@@ -509,6 +547,7 @@ surface = "Clay"
 [kitzbuhel.ids]
 atp = "319"
 espn = "304"
+espn_name = "Generali Open"
 wikipedia = "Generali Open Kitzbühel"
 
 [estoril]
@@ -522,6 +561,7 @@ surface = "Clay"
 [estoril.ids]
 atp = "7290"
 espn = "400"
+espn_name = "Millennium Estoril Open"
 wikipedia = "Estoril Open"
 
 [washington]
@@ -535,6 +575,7 @@ surface = "Hard"
 [washington.ids]
 atp = "418"
 espn = "888"
+espn_name = "Mubadala Citi DC Open"
 wikipedia = "Mubadala Citi DC Open"
 
 [los-cabos]
@@ -548,6 +589,7 @@ surface = "Hard"
 [los-cabos.ids]
 atp = "7480"
 espn = "424"
+espn_name = "Mifel Tennis Open by Telcel Oppo"
 wikipedia = "Los Cabos Open"
 
 [canada]
@@ -562,6 +604,7 @@ surface = "Hard"
 [canada.ids]
 atp = "421"
 espn = "421"
+espn_name = "Omnium Banque Nationale présenté par Rogers"
 wikipedia = "National Bank Open"
 
 [cincinnati]
@@ -575,6 +618,7 @@ surface = "Hard"
 [cincinnati.ids]
 atp = "422"
 espn = "718"
+espn_name = "Cincinnati Open"
 wikipedia = "Cincinnati Open"
 
 [winston-salem]
@@ -588,6 +632,7 @@ surface = "Hard"
 [winston-salem.ids]
 atp = "6242"
 espn = "363"
+espn_name = "Winston-Salem Open"
 wikipedia = "Winston-Salem Open"
 
 [us-open]
@@ -601,6 +646,7 @@ surface = "Hard"
 [us-open.ids]
 atp = "560"
 espn = "189"
+espn_name = "US Open"
 wikipedia = "US Open (tennis)"
 feed = "usopen"
 
@@ -615,6 +661,7 @@ surface = "Hard"
 [chengdu.ids]
 atp = "7581"
 espn = "441"
+espn_name = "Chengdu Open"
 wikipedia = "Chengdu Open"
 
 [hangzhou]
@@ -627,6 +674,7 @@ category = "250"
 surface = "Hard"
 [hangzhou.ids]
 espn = "1001"
+espn_name = "Hangzhou Open"
 wikipedia = "Hangzhou Open"
 
 [beijing]
@@ -640,6 +688,7 @@ surface = "Hard"
 [beijing.ids]
 atp = "747"
 espn = "959"
+espn_name = "China Open"
 wikipedia = "China Open (tennis)"
 
 [tokyo]
@@ -653,6 +702,7 @@ surface = "Hard"
 [tokyo.ids]
 atp = "329"
 espn = "5"
+espn_name = "Kinoshita Group Japan Open Tennis Championships"
 wikipedia = "Japan Open Tennis Championships"
 
 [shanghai]
@@ -666,6 +716,7 @@ surface = "Hard"
 [shanghai.ids]
 atp = "5014"
 espn = "315"
+espn_name = "Rolex Shanghai Masters"
 wikipedia = "Rolex Shanghai Masters"
 
 [almaty]
@@ -680,6 +731,7 @@ indoor = true
 [almaty.ids]
 atp = "9410"
 espn = "708"
+espn_name = "Almaty Open"
 wikipedia = "Almaty Open"
 
 [lyon]
@@ -694,6 +746,7 @@ indoor = true
 [lyon.ids]
 atp = "7694"
 espn = "110"
+espn_name = "Grand Prix Auvergne-Rhône-Alpes"
 wikipedia = "Grand Prix Auvergne-Rhône-Alpes"
 
 [brussels]
@@ -708,6 +761,7 @@ indoor = true
 [brussels.ids]
 atp = "7485"
 espn = "440"
+espn_name = "BNP Paribas Fortis European Open"
 wikipedia = "European Open"
 
 [basel]
@@ -722,6 +776,7 @@ indoor = true
 [basel.ids]
 atp = "328"
 espn = "23"
+espn_name = "Swiss Indoors Basel"
 wikipedia = "Swiss Indoors"
 
 [vienna]
@@ -736,6 +791,7 @@ indoor = true
 [vienna.ids]
 atp = "337"
 espn = "10"
+espn_name = "Erste Bank Open"
 wikipedia = "Erste Bank Open"
 
 [paris-masters]
@@ -750,6 +806,7 @@ indoor = true
 [paris-masters.ids]
 atp = "352"
 espn = "13"
+espn_name = "Rolex Paris Masters"
 wikipedia = "Rolex Paris Masters"
 
 [stockholm]
@@ -764,6 +821,7 @@ indoor = true
 [stockholm.ids]
 atp = "429"
 espn = "148"
+espn_name = "Bybit Stockholm Open"
 wikipedia = "Stockholm Open"
 
 [atp-finals]
@@ -778,6 +836,7 @@ indoor = true
 [atp-finals.ids]
 atp = "605"
 espn = "339"
+espn_name = "Nitto ATP Finals"
 wikipedia = "ATP Finals"
 
 [next-gen-finals]
@@ -792,5 +851,6 @@ indoor = true
 [next-gen-finals.ids]
 atp = "7696"
 espn = "865"
+espn_name = "Next Gen ATP Finals"
 wikipedia = "Next Gen ATP Finals"
 

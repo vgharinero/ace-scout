@@ -19,7 +19,7 @@ class FixtureClient:
     def __init__(self) -> None:
         self.requests: list[tuple[str, dict[str, Any] | None]] = []
 
-    def get_json(self, url: str, params: dict[str, Any] | None = None, ttl: float = 0, api_policy: str | None = None) -> Any:
+    def get_json(self, url: str, params: dict[str, Any] | None = None, ttl: float = 0, api_policy: str | None = None, **options: Any) -> Any:
         self.requests.append((url, params))
         params = params or {}
         if "site.api.espn.com" in url:
@@ -27,8 +27,10 @@ class FixtureClient:
         if "wikipedia.org" in url:
             page = {
                 "2026 ATP Tour": "wikipedia_2026_atp_tour.json",
+                "2027 ATP Tour": "wikipedia_2027_atp_tour.json",
                 "2026 Brisbane International – Men's singles": "wikipedia_2026_brisbane_ms.json",
                 "2026 BNP Paribas Open – Men's singles": "wikipedia_2026_indian_wells_ms.json",
+                "2026 ATP Finals – Singles": "wikipedia_2026_atp_finals_singles.json",
             }.get(params.get("page"))
             return load(page) if page else {"error": {"code": "missingtitle"}}
         if "wikidata.org" in url:

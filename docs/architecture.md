@@ -53,4 +53,8 @@ Sources disagree on names: accents, middle names, family name first, hyphens. `s
 4. Give it weights in `consensus.WEIGHTS`, field by field, and register it in `scout.SOURCES`.
 5. Save one real response in `tests/fixtures` and test the parser against it.
 
-Rules for any source: public and free, an honest User-Agent, robots.txt honoured unless the operator publishes an API policy for bots (the `api_policy` argument of `HttpClient`), and no bypassing of bot protection. If a source blocks ace-scout, it reports nothing and the others carry on.
+Rules for any source: public and free, an honest User-Agent, robots.txt honoured unless the operator publishes an API policy for bots (the `api_policy` argument of `HttpClient`), and no bypassing of bot protection. If a source blocks ace-scout or does not answer, the edition lists it in `errors` and the others carry on. For a source that is often slow or unavailable, pass `timeout`, `retries=0` and `failure_ttl` to `HttpClient.get_json`, so a failure is remembered instead of paid for on every run.
+
+## Tournaments the registry does not know
+
+Wikipedia's season table is read first. A row whose category is tour-level and that matches no registry entry by id, name or city is *discovered*: `Registry.discover()` keeps it for the run with `registered=False` and a timezone of UTC+14, the earliest on Earth, so that estimated voting closes can only be early. The other sources then match it by name and city like any other tournament. The CLI marks discovered tournaments with `*`; the fix is a registry entry.

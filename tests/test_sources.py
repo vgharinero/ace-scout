@@ -32,6 +32,13 @@ class WikipediaTest(unittest.TestCase):
         self.assertEqual(sum(1 for e in draw.entries if e.player and e.seed and e.seed.isdigit()), 32)
 
 
+    def test_round_robin_page(self) -> None:
+        draw, results = parse_draw_page(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"])
+        self.assertEqual(len(draw.players), 8)
+        self.assertEqual({e.seed for e in draw.entries}, {str(n) for n in range(1, 9)})
+        self.assertEqual((results.champion.name, results.runner_up.name), ("Carlos Alcaraz", "Alexander Zverev"))
+
+
 class EspnTest(unittest.TestCase):
     def test_season_scoreboard(self) -> None:
         espn = Espn(FixtureClient(), Registry.load())
