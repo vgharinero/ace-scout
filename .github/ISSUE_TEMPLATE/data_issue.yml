@@ -1,0 +1,33 @@
+name: Wrong or missing data
+description: ace-scout reports something that is not right (a draw, a result, a date, a player, a tournament).
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! Wrong data is the most useful report there is. The output of `ace-scout explain` tells us which source said what.
+  - type: input
+    id: tournament
+    attributes:
+      label: Tournament and season
+      placeholder: wimbledon 2026
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Field
+      description: category, surface, starts_at, ends_at, draw, results, a player, or a missing tournament
+    validations:
+      required: true
+  - type: textarea
+    id: explain
+    attributes:
+      label: Output of `ace-scout explain KEY FIELD --season YEAR`
+      render: console
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is right, and where it says so
+      description: A link to an official page or another source.
+    validations:
+      required: true

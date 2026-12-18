@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import os
+import re
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -19,6 +22,42 @@ from .sinks import firestore
 from .sinks.json_sink import calendar_csv, draw_csv, edition_dict
 
 STATUS_MARK = {"confirmed": "✓", "provisional": "~", "disputed": "!", "unknown": "?"}
+
+# Colours for terminals. Applied to finished lines, so table alignment is never affected.
+_STYLES = [
+    (re.compile(r"^[a-z_]+: (?=[✓~!?] )", re.M), "1"),
+    (re.compile(r"✓ confirmed|\bagrees\b"), "32"),
+    (re.compile(r"~ provisional|\bestimate\b"), "33"),
+    (re.compile(r"! disputed|\bdiffers\b|^unavailable sources:", re.M), "31"),
+    (re.compile(r"\? unknown"), "2"),
+    (re.compile(r"^-[- ]+$", re.M), "2"),
+    (re.compile(r"https?://\S+"), "2;4"),
+    (re.compile(r"\batp:[A-Z0-9]{4}\b"), "36"),
+]
+
+
+def use_colour(stream: io.TextIOBase) -> bool:
+    if os.environ.get("NO_COLOR") or os.environ.get("TERM") == "dumb":
+        return False
+    return bool(os.environ.get("FORCE_COLOR")) or stream.isatty()
+
+
+def paint(text: str) -> str:
+    for pattern, code in _STYLES:
+        text = pattern.sub(lambda m, code=code: f"\033[{code}m{m.group(0)}\033[0m", text)
+    return text
+
+
+class _Painter(io.TextIOBase):
+    def __init__(self, stream: io.TextIOBase) -> None:
+        self.stream = stream
+
+    def write(self, text: str) -> int:
+        self.stream.write(paint(text))
+        return len(text)
+
+    def flush(self) -> None:
+        self.stream.flush()
 
 
 def _table(rows: list[list[str]], headers: list[str]) -> str:
@@ -114,9 +153,13 @@ def cmd_explain(args: argparse.Namespace) -> None:
         if fact is None:
             raise SystemExit(f"Unknown field {name!r}")
         print(f"{name}: {STATUS_MARK[fact.status]} {fact.status} → {_summary(fact.value)}")
-        for obs in sorted(edition.explain(name), key=lambda o: -weight(o.source, name)):
+        observations = edition.explain(name)
+        if name == "starts_at" and "estimate" in fact.sources:
+            observations += edition.explain("first_day")
+        for obs in sorted(observations, key=lambda o: -weight(o.source, o.field)):
             agrees = "agrees" if obs.source in fact.sources else "differs"
-            print(f"   {obs.source:10} weight {weight(obs.source, name):.1f}  {agrees:7}  {_summary(obs.value)}")
+            value = _summary(obs.value) + (" (first main draw day)" if obs.field == "first_day" else "")
+            print(f"   {obs.source:10} weight {weight(obs.source, obs.field):.1f}  {agrees:7}  {value}")
             if obs.url:
                 print(f"   {'':10} {obs.url}")
         if "estimate" in fact.sources:
@@ -239,6 +282,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
+    if getattr(args, "format", "table") == "table" and use_colour(sys.stdout):
+        sys.stdout = _Painter(sys.stdout)  # type: ignore[assignment]
     try:
         args.func(args)
     except KeyError as error:

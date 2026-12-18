@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 358" width="716" height="358" role="img" aria-label="Output of ace-scout show brisbane --season 2027">
+<rect width="716" height="358" rx="10" fill="#10223a"/>
+<rect width="716" height="40" rx="10" fill="#0b1726"/><rect y="30" width="716" height="10" fill="#0b1726"/>
+<circle cx="22" cy="20.0" r="6" fill="#ff5f57"/>
+<circle cx="42" cy="20.0" r="6" fill="#febc2e"/>
+<circle cx="62" cy="20.0" r="6" fill="#28c840"/>
+<text x="358.0" y="25.0" fill="#8b98a9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" text-anchor="middle">ace-scout</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#e6edf3">
+<text x="22" y="74" fill="#ff7a1a">$</text>
+<text x="38.8" y="74" font-weight="bold" textLength="310.8" lengthAdjust="spacingAndGlyphs">ace-scout show brisbane --season 2027</text>
+<text x="22.0" y="94" textLength="67.2" lengthAdjust="spacingAndGlyphs">Brisbane</text>
+<text x="97.6" y="94" textLength="109.2" lengthAdjust="spacingAndGlyphs">International</text>
+<text x="215.2" y="94" textLength="33.6" lengthAdjust="spacingAndGlyphs">2027</text>
+<text x="257.2" y="94" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="274.0" y="94" textLength="75.6" lengthAdjust="spacingAndGlyphs">Brisbane,</text>
+<text x="358.0" y="94" textLength="75.6" lengthAdjust="spacingAndGlyphs">Australia</text>
+<text x="22.0" y="114" textLength="50.4" lengthAdjust="spacingAndGlyphs">phase:</text>
+<text x="80.8" y="114" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="164.8" y="114" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="181.6" y="114" textLength="42.0" lengthAdjust="spacingAndGlyphs">draw:</text>
+<text x="232.0" y="114" textLength="33.6" lengthAdjust="spacingAndGlyphs">none</text>
+<text x="22.0" y="134" textLength="50.4" lengthAdjust="spacingAndGlyphs">voting</text>
+<text x="80.8" y="134" textLength="58.8" lengthAdjust="spacingAndGlyphs">closes:</text>
+<text x="148.0" y="134" textLength="25.2" lengthAdjust="spacingAndGlyphs">Mon</text>
+<text x="181.6" y="134" textLength="16.8" lengthAdjust="spacingAndGlyphs">04</text>
+<text x="206.8" y="134" textLength="25.2" lengthAdjust="spacingAndGlyphs">Jan</text>
+<text x="240.4" y="134" textLength="42.0" lengthAdjust="spacingAndGlyphs">00:00</text>
+<text x="290.8" y="134" textLength="42.0" lengthAdjust="spacingAndGlyphs">local</text>
+<text x="341.2" y="134" textLength="109.2" lengthAdjust="spacingAndGlyphs">(provisional,</text>
+<text x="458.8" y="134" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn,</text>
+<text x="509.2" y="134" fill="#e3b341" textLength="67.2" lengthAdjust="spacingAndGlyphs">estimate</text>
+<text x="576.4" y="134" textLength="8.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="22.0" y="174" textLength="42.0" lengthAdjust="spacingAndGlyphs">field</text>
+<text x="114.4" y="174" textLength="50.4" lengthAdjust="spacingAndGlyphs">status</text>
+<text x="240.4" y="174" textLength="42.0" lengthAdjust="spacingAndGlyphs">value</text>
+<text x="425.2" y="174" textLength="58.8" lengthAdjust="spacingAndGlyphs">sources</text>
+<text x="601.6" y="174" textLength="92.4" lengthAdjust="spacingAndGlyphs">disagreeing</text>
+<text x="22.0" y="194" fill="#8b98a9" textLength="75.6" lengthAdjust="spacingAndGlyphs">---------</text>
+<text x="114.4" y="194" fill="#8b98a9" textLength="109.2" lengthAdjust="spacingAndGlyphs">-------------</text>
+<text x="240.4" y="194" fill="#8b98a9" textLength="168.0" lengthAdjust="spacingAndGlyphs">--------------------</text>
+<text x="425.2" y="194" fill="#8b98a9" textLength="159.6" lengthAdjust="spacingAndGlyphs">-------------------</text>
+<text x="601.6" y="194" fill="#8b98a9" textLength="92.4" lengthAdjust="spacingAndGlyphs">-----------</text>
+<text x="22.0" y="214" textLength="67.2" lengthAdjust="spacingAndGlyphs">category</text>
+<text x="114.4" y="214" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="131.2" y="214" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="240.4" y="214" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="425.2" y="214" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
+<text x="509.2" y="214" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="22.0" y="234" textLength="58.8" lengthAdjust="spacingAndGlyphs">surface</text>
+<text x="114.4" y="234" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="131.2" y="234" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="240.4" y="234" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="425.2" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
+<text x="509.2" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="22.0" y="254" textLength="50.4" lengthAdjust="spacingAndGlyphs">indoor</text>
+<text x="114.4" y="254" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="131.2" y="254" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="240.4" y="254" textLength="42.0" lengthAdjust="spacingAndGlyphs">False</text>
+<text x="425.2" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
+<text x="509.2" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="22.0" y="274" textLength="75.6" lengthAdjust="spacingAndGlyphs">starts_at</text>
+<text x="114.4" y="274" fill="#e3b341" textLength="8.4" lengthAdjust="spacingAndGlyphs">~</text>
+<text x="131.2" y="274" fill="#e3b341" textLength="92.4" lengthAdjust="spacingAndGlyphs">provisional</text>
+<text x="240.4" y="274" textLength="84.0" lengthAdjust="spacingAndGlyphs">2027-01-03</text>
+<text x="332.8" y="274" textLength="42.0" lengthAdjust="spacingAndGlyphs">14:00</text>
+<text x="383.2" y="274" textLength="25.2" lengthAdjust="spacingAndGlyphs">UTC</text>
+<text x="425.2" y="274" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn,</text>
+<text x="475.6" y="274" fill="#e3b341" textLength="67.2" lengthAdjust="spacingAndGlyphs">estimate</text>
+<text x="22.0" y="294" textLength="58.8" lengthAdjust="spacingAndGlyphs">ends_at</text>
+<text x="114.4" y="294" fill="#e3b341" textLength="8.4" lengthAdjust="spacingAndGlyphs">~</text>
+<text x="131.2" y="294" fill="#e3b341" textLength="92.4" lengthAdjust="spacingAndGlyphs">provisional</text>
+<text x="240.4" y="294" textLength="84.0" lengthAdjust="spacingAndGlyphs">2027-01-11</text>
+<text x="332.8" y="294" textLength="42.0" lengthAdjust="spacingAndGlyphs">04:59</text>
+<text x="383.2" y="294" textLength="25.2" lengthAdjust="spacingAndGlyphs">UTC</text>
+<text x="425.2" y="294" textLength="33.6" lengthAdjust="spacingAndGlyphs">espn</text>
+<text x="22.0" y="314" textLength="33.6" lengthAdjust="spacingAndGlyphs">draw</text>
+<text x="114.4" y="314" fill="#8b98a9" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="131.2" y="314" fill="#8b98a9" textLength="58.8" lengthAdjust="spacingAndGlyphs">unknown</text>
+<text x="240.4" y="314" textLength="8.4" lengthAdjust="spacingAndGlyphs">-</text>
+<text x="22.0" y="334" textLength="58.8" lengthAdjust="spacingAndGlyphs">results</text>
+<text x="114.4" y="334" fill="#8b98a9" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="131.2" y="334" fill="#8b98a9" textLength="58.8" lengthAdjust="spacingAndGlyphs">unknown</text>
+<text x="240.4" y="334" textLength="8.4" lengthAdjust="spacingAndGlyphs">-</text>
+</g>
+</svg>

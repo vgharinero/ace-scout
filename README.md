@@ -1,150 +1,168 @@
+<div align="center">
+
 # ace-scout
 
-**Tennis calendar, draws and results from several free public sources, reconciled by consensus.**
+**Tennis calendar, draws and results from free public sources, reconciled by consensus.**
 
-No single free source gets tennis data right all the time. A draw page is edited late, a feed lists the wrong seed, an API spells a name without its accents. ace-scout asks several sources the same question, compares their answers field by field, and tells you what it settled on, how sure it is, and who agreed.
+[![PyPI](https://img.shields.io/pypi/v/ace-scout?color=4fb3e8)](https://pypi.org/project/ace-scout/)
+[![Python](https://img.shields.io/pypi/pyversions/ace-scout?color=4fb3e8)](https://pypi.org/project/ace-scout/)
+[![CI](https://github.com/vgharinero/ace-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/vgharinero/ace-scout/actions/workflows/ci.yml)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-3fb950)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ff7a1a)](LICENSE)
 
-```console
-$ ace-scout show wimbledon --season 2026
-Wimbledon 2026 · London, United Kingdom
-phase: completed · draw: complete
-voting closes: Mon 29 Jun 11:05 local (confirmed, espn)
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/show.svg" alt="ace-scout show wimbledon: every field of Wimbledon 2026 with its status, the sources that agree and the one that was unavailable" width="100%">
 
-field      status         value                                             sources              disagreeing
----------  -------------  ------------------------------------------------  -------------------  -----------
-category   ✓ confirmed    GS                                                registry, wikipedia
-surface    ✓ confirmed    Grass                                             registry, wikipedia
-indoor     ✓ confirmed    False                                             registry, wikipedia
-starts_at  ✓ confirmed    2026-06-29 10:05 UTC                              espn
-ends_at    ~ provisional  2026-07-13 03:59 UTC                              espn
-draw       ✓ confirmed    128 players ([1] J. Sinner, [2] A. Zverev…)       espn, wikipedia
-results    ✓ confirmed    J. Sinner d. A. Zverev · SF A. Fery, N. Djokovic  espn, wikipedia
+</div>
 
-unavailable sources: slams: www.wimbledon.com redirected the request to robots.txt: https://...
-```
+No single free source gets tennis data right all the time. A draw page is edited late, a feed lists the wrong seed, an API spells a name without its accents, a site stops answering. **ace-scout asks several sources the same question, compares their answers field by field, and tells you what it settled on, how sure it is, and who agreed.**
 
-- **Multi-source with voting.** Every value is an observation from a source. Observations are weighted per source and per field, then grouped by equivalence: a draw matches another draw when 90% of the players match. The result is `confirmed`, `provisional`, `disputed` or `unknown`, and you can always see why: `ace-scout explain`.
-- **One identity per player.** "Jiri Lehecka" on ESPN, "Jiří Lehečka" on Wikipedia and `atp:L0BV` are the same player. Names are matched without accents, word order or middle names, then anchored to the official ATP id through Wikidata.
-- **Built around the tournament lifecycle.** A tournament goes from `scheduled` to `voting` (the draw is out) to `live` (the first main-draw match started) to `completed` (the results are confirmed). That is what a prediction game, a newsletter or a bot needs to know, and ace-scout computes it for you.
-- **Zero dependencies.** The standard library only, Python 3.11+. Responses are cached on disk and requests are rate limited per host.
-- **Polite by design.** It uses official APIs where they exist, sends an honest User-Agent, honours robots.txt and never tries to get past bot protection.
+- **Multi-source, with voting.** Every value is an observation from a source, weighted per source and per field. Each field comes out `confirmed`, `provisional`, `disputed` or `unknown`, and `explain` shows why.
+- **One identity per player.** "Jiri Lehecka" on ESPN, "Jiří Lehečka" on Wikipedia and the ATP's `L0BV` are the same player. Names are matched across accents, word order and middle names, then anchored to the official ATP id through Wikidata.
+- **Built around the tournament lifecycle.** `scheduled` → `voting` (the draw is out) → `live` (the first main-draw match started) → `completed` (results confirmed). That's what a prediction game, a newsletter or a bot needs to know.
+- **No dependencies.** Standard library only, Python 3.11+. Responses are cached on disk, requests are rate limited per host, and a failing source is remembered instead of retried on every run.
+- **Polite by design.** Official APIs where they exist, an honest User-Agent, robots.txt honoured, bot protection never bypassed.
 
 ## Install
 
-```bash
-pipx install ace-scout          # or: pip install ace-scout
-pip install "ace-scout[firestore]"   # to write to Firestore
+```console
+$ pipx install ace-scout
 ```
 
-From a checkout: `pip install -e .`, or `python -m ace_scout` from `src/` with no install at all.
+Or `pip install ace-scout`. To write to Firestore, add the extra: `pip install "ace-scout[firestore]"`.
 
-## Command line
+## Tour
 
-```bash
-ace-scout calendar --season 2027              # every ATP tournament of the season
-ace-scout calendar --format csv > 2027.csv
-ace-scout show indian-wells                   # one tournament, field by field
-ace-scout draw us-open --season 2026          # the main draw, with seeds and player ids
-ace-scout explain brisbane results            # how each source voted
-ace-scout sources                             # what is read, and under which license
-ace-scout sync --out data/                    # one JSON file per tournament
+### A whole season, from two requests
+
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/calendar.svg" alt="ace-scout calendar --season 2027: every ATP tournament of 2027 with start date, category, surface and phase" width="100%">
+
+Start times are local to each tournament. Add `--format csv` or `--format json` to feed a spreadsheet or another program.
+
+### A tournament before its draw is out
+
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/upcoming.svg" alt="ace-scout show brisbane --season 2027: category and surface confirmed, no draw yet, and the voting close estimated and marked provisional" width="100%">
+
+Until the order of play is published, the start of the main draw is estimated conservatively (local midnight of the first main-draw day) and marked `provisional`. When ESPN publishes the real time, it becomes `confirmed`.
+
+### Why a value won
+
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/explain.svg" alt="ace-scout explain brisbane results: ESPN and Wikipedia agree on the champion, runner-up and semifinalists, each with its weight and source link" width="100%">
+
+Every observation links back to the page it came from.
+
+### The draw, with official ids
+
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/draw.svg" alt="ace-scout draw atp-finals: the eight players of the 2026 ATP Finals with seeds, countries and ATP ids" width="100%">
+
+`--format csv` and `--format json` give one row per draw slot, byes and qualifier slots included.
+
+### Keep a database up to date
+
+```console
+$ ace-scout sync --season 2027 --out data/ --report report.json
+Wrote 60 files to data
+
+$ ace-scout sync --sink firestore --dry-run --season 2026
+Would write 59 documents (0 with players, 59 with results)
+[ { "path": "tournaments/2026/tour/339", "document": { "name": "Brisbane International", … } }, … ]
 ```
 
-Common options: `--season`, `--disable SOURCE` (repeatable), `--offline` (cached responses only), `--no-cache`, `--cache-dir`, `--user-agent`.
+`sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml).
 
-`calendar` makes only season-wide requests (two in total). `show`, `draw` and `explain` add the singles draw page and a Wikidata lookup for that tournament.
+| Command | What it does |
+| --- | --- |
+| `ace-scout calendar` | Every tournament of a season |
+| `ace-scout show KEY` | One tournament, field by field, with status and sources |
+| `ace-scout draw KEY` | The main draw, with seeds and player ids |
+| `ace-scout explain KEY [FIELD]` | How each source voted, and why a value won |
+| `ace-scout sources` | What is read, and under which license |
+| `ace-scout sync` | Write a season to JSON files or to Firestore |
+
+Common options: `--season`, `--disable SOURCE` (repeatable), `--offline` (cached responses only), `--no-cache`, `--cache-dir`, `--user-agent`. Colours turn off with `NO_COLOR=1`.
 
 ## Library
 
 ```python
 from ace_scout import Scout
 
-scout = Scout()
+scout = Scout()                         # Scout(disabled=("espn",)) to skip a source
+
 for edition in scout.calendar(2027):
     print(edition.key, edition["category"], edition.starts_at, edition.phase())
 
-wimbledon = scout.edition("wimbledon", 2026)
-wimbledon.facts["draw"].status          # 'confirmed'
-wimbledon.facts["draw"].sources         # ['espn', 'wikipedia']
-wimbledon.results.champion.key          # 'atp:S0AG'
-[p.short_name for p in wimbledon.draw.players][:3]
+us_open = scout.edition("us-open", 2026)
+us_open.facts["draw"].status            # 'confirmed'
+us_open.facts["draw"].sources           # ['espn', 'wikipedia']
+us_open.results.champion.key            # 'atp:Z355'
+[p.short_name for p in us_open.draw.players][:3]
+us_open.explain("results")              # the raw observations behind a field
+us_open.errors                          # sources that could not be read this time
 ```
 
-`Edition` exposes every field as a `Fact` (`value`, `status`, `sources`, `dissent`) and keeps the raw observations for `explain()`.
+Each field of an `Edition` is a `Fact` with `value`, `status`, `sources` and `dissent`. The package is typed (`py.typed`).
+
+## How it works
+
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/pipeline.svg" alt="Sources report observations; consensus weighs them per field; identity merges players into official ids; each edition gets a phase and goes to JSON, CSV or Firestore" width="100%">
+
+1. **Sources report, they never decide.** Each one turns what it reads into observations: "ESPN says the Brisbane draw has these 32 players", with a link.
+2. **Consensus.** Observations of a field are grouped by equivalence (two draws match when 90% of their players do) and each group scores the weights of its sources. The best group wins. It is `confirmed` with two sources, or one that is the authority for that field; `provisional` with a single weaker source; `disputed` when the losing side has at least half the winning weight.
+3. **Identity.** Players from every source are merged and keyed by official ATP id (`atp:S0AG`), or by name when no id is known yet.
+4. **Lifecycle.** The draw state and the start of the main draw give each edition its phase.
+
+Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that ties each source's identifiers together. Identifiers drift (sponsors come and go, ESPN renumbers events, the Paris Masters moves to Nanterre in 2027), so lookups fall back from ids to names to cities. A tour-level tournament the registry does not know shows up marked `*` instead of being dropped. More in [docs/architecture.md](docs/architecture.md).
 
 ## Sources
 
-| Source | What it gives | Weight | License / terms |
+| Source | Gives | Weight | Terms |
 | --- | --- | --- | --- |
-| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, indoor, week, qualifying size and finals; singles draw pages with seeds | category/surface 1.0, draw 0.7, results 0.8 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0, draw 0.9, results 0.9 | Undocumented public API, see below |
-| [Wikidata](https://www.wikidata.org/) Query Service | Official ATP/WTA player ids for players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites, see below |
-| Built-in registry | City, country, time zone and the ids each source uses for the 60 tour-level tournaments | category/surface 0.6 | MIT, part of this project |
+| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, week and finals; draw pages with seeds | category, surface 1.0 · draw 0.7 · results 0.8 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results 0.9 | Undocumented public API |
+| [Wikidata](https://www.wikidata.org/) Query Service | Official ATP and WTA ids of the players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites |
+| Built-in registry | City, country, time zone and each source's ids for 60 tournaments | category, surface 0.6 | MIT, this project |
 
-A value with a single source is `confirmed` only when that source is the authority for the field (ESPN's order of play for start times, for example). Otherwise it needs two sources. When the sources split and the losing side carries at least half of the winning weight, the fact is `disputed`.
+> [!NOTE]
+> ESPN's API is public but undocumented. ace-scout reads facts from it (who plays, when, who won) for personal and non-commercial use. If that does not fit your project, run with `--disable espn`: the calendar and the draws still come from Wikipedia.
 
-**About ESPN.** ESPN's API is public but undocumented. ace-scout reads facts from it (who plays, when, who won) for personal and non-commercial use. If that does not fit your project, run with `--disable espn`: calendar and draws still come from Wikipedia.
+> [!NOTE]
+> The Grand Slam feeds do not always answer automated clients. At the time of writing Wimbledon redirects ace-scout to its robots.txt and the US Open does not respond. The source gives up after 10 seconds, remembers the failure for six hours and reports it under "unavailable sources", and everything else carries on. Skip it with `--disable slams`.
 
-**About the Grand Slam feeds.** They are the best source for their own events, but they do not always answer automated clients: at the time of writing Wimbledon redirects ace-scout to its robots.txt and the US Open leaves the connection hanging. The source gives up after 10 seconds, remembers the failure for six hours, and shows it under "unavailable sources"; everything else carries on. Skip it altogether with `--disable slams`.
+> [!TIP]
+> Running ace-scout on a schedule? Put your own contact in the User-Agent with `--user-agent` or `ACE_SCOUT_USER_AGENT`, as the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks. Keep it honest: never pass ace-scout off as a web browser.
 
-**About the User-Agent.** ace-scout introduces itself as `ace-scout/<version> (+https://github.com/vgharinero/ace-scout)`. If you run it on a schedule, add your own contact with `--user-agent` or `ACE_SCOUT_USER_AGENT`, as the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks. Keep it honest: passing ace-scout off as a web browser to get past a site that refuses it goes against everything this project stands for.
+Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
 
-**Not used:** sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs, and betting sites.
-
-Derived data from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
-
-### Tournaments
-
-The registry ties the sources together: ESPN calls Brisbane `970`, the ATP `339`, Wikipedia "Brisbane International". Identifiers drift from one season to the next (sponsors come and go, ESPN renumbers some events, the Paris Masters moves to Nanterre in 2027), so lookups fall back from ids to names to cities. A tour-level tournament that Wikipedia lists but the registry does not know is not dropped: it shows up marked with `*`, with a conservative time zone, until the registry is updated.
-
-## The tournament lifecycle
+## Tournament lifecycle
 
 | Phase | When | What an app can do |
 | --- | --- | --- |
-| `scheduled` | On the calendar, the main draw is not out | Show it as coming up |
-| `voting` | The main draw is confirmed (qualifier slots may still be open) and play has not started | Accept predictions |
+| `scheduled` | On the calendar, no main draw yet | Show it as coming up |
+| `voting` | Main draw confirmed (qualifier slots may be open), play not started | Accept predictions |
 | `live` | The first main-draw match has started | Lock predictions |
-| `completed` | Champion, runner-up and semifinalists are confirmed | Score predictions |
+| `completed` | Champion, runner-up and semifinalists confirmed | Score predictions |
 
-Voting closes with the **first main-draw match**, not with the start of the event. Wimbledon 2026 began on June 22 with qualifying, but the main draw started on June 29 at 10:05 UTC. Until the order of play is out, the close is estimated conservatively and marked `provisional`: local midnight of the first main-draw day if ESPN lists it, or else of the day before the tournament week.
+Voting closes with the **first main-draw match**, not the start of the event: Wimbledon 2026 began on June 22 with qualifying, but its main draw started on June 29 at 10:05 UTC.
 
-## Ace Masters
+## Built for Ace Masters
 
-ace-scout started as the data pipeline of [Ace Masters](https://github.com/vgharinero/ace-masters), a prediction game for friends: before each tournament you pick the champion, the finalist and the semifinalists, and points depend on the tournament category. The Firestore sink writes the game's schema and follows the phases above:
+ace-scout started as the data pipeline of [Ace Masters](https://github.com/vgharinero/ace-masters), a prediction game for friends: before each tournament you pick the champion, the finalist and the semifinalists, and the points depend on the category. The Firestore sink writes the game's schema and follows the lifecycle above:
 
-```bash
-export FIREBASE_PROJECT_ID=... FIREBASE_ADMIN_CLIENT_EMAIL=... FIREBASE_ADMIN_PRIVATE_KEY=...
-ace-scout sync --sink firestore --dry-run     # print what would be written
-ace-scout sync --sink firestore               # tournaments around now get draws and results
-```
+- **Calendar fields** are written always.
+- **`players`** is written once the draw is confirmed, which opens voting in the app.
+- **`results`** is written once confirmed, which is what the game's scoring reads.
 
-- The calendar fields are always written.
-- `players` is written only once the draw is confirmed, which opens voting in the app.
-- `results` is written only once they are confirmed, which is what the game's scoring script reads.
+Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development.
 
-Writes are merged, so fields the app writes are never touched. [`examples/github-actions/ace-masters-sync.yml`](examples/github-actions/ace-masters-sync.yml) runs this every hour on GitHub Actions and triggers scoring when results land.
+## Contributing
 
-`FIRESTORE_EMULATOR_HOST` is honoured for local development.
+Wrong data is the most useful bug report: [open a data issue](https://github.com/vgharinero/ace-scout/issues/new?template=data_issue.yml) with the tournament, the field and a link to the right value. To add a source, fix the registry or run the tests, see [CONTRIBUTING.md](CONTRIBUTING.md). Tests run offline against real responses saved in `tests/fixtures`.
 
-## Development
-
-```bash
-python -m unittest discover -s tests -t .     # or: pytest
-python scripts/build_registry.py --season 2026 > src/ace_scout/data/tournaments.toml
-```
-
-Tests run offline, against real responses saved in `tests/fixtures`. The registry builder joins the Wikipedia calendar, ESPN's events and Wikidata's tournament ids; run it once per season and review the diff. [docs/architecture.md](docs/architecture.md) explains how the pieces fit together and how to add a source.
-
-## Roadmap
-
-- WTA (the model and the sources already handle it, the registry does not yet)
-- More sources: TheSportsDB, Tennis Abstract Elo forecasts, more official draw feeds
-- Doubles, qualifying draws and live scores
+**Roadmap:** WTA (the model and the sources handle it, the registry does not yet), more sources (TheSportsDB, Tennis Abstract Elo forecasts, more official draw feeds), doubles and qualifying draws.
 
 ## History
 
-The first version (2024) scraped the ATP website once a day from a Docker container to feed Ace Masters. When that site put its pages behind bot protection, the scraper stopped working, and the rewrite became this: several open sources instead of one closed one, reconciled instead of trusted.
+The first version (2024) scraped the ATP website once a day from a Docker container. When that site put its pages behind bot protection, the scraper stopped working, and the rewrite became this: several open sources instead of one closed one, reconciled instead of trusted.
 
 ## License
 
