@@ -4,6 +4,8 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
 ### Added
 
 - Tennis Abstract as a source: the results page of each ATP tournament, addressed by its ATP id, with every main-draw match played. It votes on results and on rounds.
@@ -45,6 +47,7 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
-[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/vgharinero/ace-scout/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/vgharinero/ace-scout/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/vgharinero/ace-scout/releases/tag/v0.1.0
