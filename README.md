@@ -103,7 +103,7 @@ Each field of an `Edition` is a `Fact` with `value`, `status`, `sources` and `di
 
 ## How it works
 
-<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/pipeline.svg" alt="Sources report observations; consensus weighs them per field; identity merges players into official ids; each edition gets a phase and goes to JSON, CSV or Firestore" width="100%">
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/pipeline.svg" alt="The Brisbane International 2026 draw through ace-scout: Wikipedia and ESPN report it, consensus adds their weights (0.9 + 0.7) and confirms it, players from every source get one ATP id, and the edition gets its phase before going to JSON files or Firestore" width="100%">
 
 1. **Sources report, they never decide.** Each one turns what it reads into observations: "ESPN says the Brisbane draw has these 32 players", with a link.
 2. **Consensus.** Observations of a field are grouped by equivalence (two draws match when 90% of their players do) and each group scores the weights of its sources. The best group wins. It is `confirmed` with two sources, or one that is the authority for that field; `provisional` with a single weaker source; `disputed` when the losing side has at least half the winning weight.
