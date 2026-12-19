@@ -6,7 +6,7 @@ from ace_scout.sources.espn import Espn
 from ace_scout.sources.slams import parse_feed
 from ace_scout.models import Draw, Entry, Match, Player
 from ace_scout.sources.base import draw_round_losers, parse_score, round_losers
-from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from
+from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from, stat_leaders
 from ace_scout.sources.wikipedia import parse_bracket, parse_draw_page, parse_season
 
 from .helpers import FIXTURES, FixtureClient, load
@@ -107,6 +107,19 @@ class TennisAbstractTest(unittest.TestCase):
         # Players who start in the second round had a bye, if their number is one ATP draws use
         with_byes = [m for m in matches if m not in [m for m in matches if m.round == "R32"][:4]]
         self.assertEqual(len(round_losers(size, with_byes, players, lists_all=False)["R32"]), 12)
+
+    def test_stat_leaders(self) -> None:
+        page = (FIXTURES / "tennisabstract_2026_brisbane.html").read_text()
+        _, matches, _ = parse_tourney(page)
+        leaders = stat_leaders(page, matches)
+        self.assertEqual((leaders["most_aces"].player.name, leaders["most_aces"].value), ("Giovanni Mpetshi Perricard", 77))
+        self.assertEqual((leaders["most_double_faults"].player.name, leaders["most_double_faults"].value), ("Daniil Medvedev", 21))
+        # Not before the final, and not while the table misses a match played
+        self.assertEqual(stat_leaders(page, [m for m in matches if m.round != "F"]), {})
+        self.assertEqual(stat_leaders(page.replace(">All main-draw players<", ">x<"), matches), {})
+        # A tie has no leader
+        tied = page.replace('<td class="num">77</td>', '<td class="num">65</td>', 1)
+        self.assertNotIn("most_aces", stat_leaders(tied, matches))
 
 
 class ScoreTest(unittest.TestCase):

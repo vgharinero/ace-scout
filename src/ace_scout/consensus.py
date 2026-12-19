@@ -27,7 +27,7 @@ from datetime import datetime
 from typing import Any
 
 from .identity import same_name
-from .models import Draw, Fact, Observation, Player, Results
+from .models import Draw, Fact, Observation, Player, Results, StatLeader
 
 AUTHORITY = 1.0
 DISPUTE_RATIO = 0.5
@@ -41,7 +41,9 @@ WEIGHTS: dict[str, dict[str, float]] = {
     "espn": {"name": 0.5, "first_day": 1.0, "starts_at": 1.0, "ends_at": 0.8, "draw": 0.9, "results": 0.9, "round_losers": 0.9, "matches": 0.9, "event_start": 1.0},
     "usopen": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "matches": 1.0, "starts_at": 1.0},
     "wimbledon": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "matches": 1.0, "starts_at": 1.0},
-    "tennisabstract": {"results": 0.8, "round_losers": 0.8, "matches": 0.8},
+    # The only open source of tournament statistics: the authority for them, under the checks of
+    # its source module and of Scout (finished tournament, whole table, results that agree)
+    "tennisabstract": {"results": 0.8, "round_losers": 0.8, "matches": 0.8, "most_aces": 1.0, "most_double_faults": 1.0},
 }
 
 
@@ -71,6 +73,8 @@ def equivalent(a: Any, b: Any) -> bool:
             and same_name(a.runner_up.name, b.runner_up.name)
             and all(any(same_name(x.name, y.name) for y in b.semifinalists) for x in a.semifinalists)
         )
+    if isinstance(a, StatLeader) and isinstance(b, StatLeader):
+        return a.value == b.value and same_name(a.player.name, b.player.name)
     if _players(a) and _players(b):
         return _same_players(a, b)
     return _normalize(a) == _normalize(b)

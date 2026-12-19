@@ -4,6 +4,11 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Tournament statistics: `most_aces` and `most_double_faults`, the leaders of the main draw (`Edition.most_aces`, a `StatLeader` with the player and the total), from Tennis Abstract's statistics table. They are reported only for a finished tournament whose table covers every match, never for a tie, and stay provisional unless the same page backs the confirmed results.
+- The Firestore sink writes them to `results.most_aces` and `results.most_double_faults` once confirmed; `show`, `explain` and the JSON output include them.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

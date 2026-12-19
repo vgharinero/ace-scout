@@ -10,7 +10,7 @@ from typing import Any
 from ..models import ROUNDS, Player, SettledMatch, to_jsonable
 from ..scout import Edition
 
-FACT_FIELDS = ("name", "category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers", *(f"losers_{r}" for r in ROUNDS))
+FACT_FIELDS = ("name", "category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers", "most_aces", "most_double_faults", *(f"losers_{r}" for r in ROUNDS))
 
 
 def player_dict(player: Player | None) -> dict[str, Any] | None:
@@ -57,6 +57,7 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
         "results": None,
         "first_round_losers": None,
         "rounds": {},
+        "stats": {},
         "provenance": {
             name: {"status": fact.status, "sources": fact.sources, **({"dissent": sorted(fact.dissent)} if fact.dissent else {})}
             for name, fact in edition.facts.items()
@@ -72,6 +73,10 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
         }
     if edition.first_round_losers:
         document["first_round_losers"] = [player_dict(p) for p in edition.first_round_losers]
+    # Tournament leaders: most aces, most double faults
+    document["stats"] = {
+        field: {"player": player_dict(leader.player), "value": leader.value} for field in ("most_aces", "most_double_faults") if (leader := edition[field])
+    }
     # The losers of each round settled so far
     document["rounds"] = {r: [player_dict(p) for p in losers] for r in ROUNDS if (losers := edition.losers(r))}
     exits = edition.exits

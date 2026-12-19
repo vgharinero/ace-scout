@@ -1,18 +1,23 @@
-"""Tennis Abstract: the results table of each tournament, with every main draw match played.
+"""Tennis Abstract: the results and the statistics of each tournament's main draw.
 
 Tennis Abstract (Jeff Sackmann) publishes one page per tournament and season, addressed by the
 ATP tournament id: ``tourney.cgi?t=2026-0339/...`` for Brisbane 2026 (Grand Slams keep their
 three digit id: ``2026-580/...``). Its robots.txt allows these pages. The results table lists
 finished matches only, so a round counts once all of its matches are in it.
+
+The statistics table adds up each player's main draw matches: aces and double faults among
+them. Its leaders are reported only for a finished tournament whose every played match is in
+the table, and only when one player leads alone.
 """
 
 from __future__ import annotations
 
 import html
 import re
+
 from ..http import SourceNotFound
 from ..identity import short_name
-from ..models import ROUNDS, Match, Observation, Player, Results, Tour
+from ..models import ROUNDS, Match, Observation, Player, Results, StatLeader, Tour
 from ..registry import TournamentInfo
 from .base import Source, SourceInfo, match_observation, parse_score, round_losers, round_observations, subject
 
@@ -71,6 +76,59 @@ def parse_tourney(page: str) -> tuple[int | None, list[Match], dict[str, Player]
     return 2 ** (len(ROUNDS) - first), matches, players
 
 
+_LINK = re.compile(r'player\.cgi\?p=(\d+)/[^"]*">([^<]+)</a>')
+_TOTALS = "All main-draw players"
+STATS = {"most_aces": "A", "most_double_faults": "DF"}
+
+
+def parse_stats(page: str) -> tuple[dict[str, tuple[Player, dict[str, int]]], int | None]:
+    """Each player's main draw totals by column ("M", "A", "DF"...), and the number of matches
+    the table covers (its "All main-draw players" row)."""
+    table = _table(page, "stat-summaries")
+    headers = [html.unescape(re.sub(r"<[^>]+>", "", h)).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", table, re.S)]
+    if not {"Player", "Cty", "M", *STATS.values()} <= set(headers):
+        return {}, None
+    column = {name: headers.index(name) for name in ("Player", "Cty", "M", *STATS.values())}
+    players: dict[str, tuple[Player, dict[str, int]]] = {}
+    covered = None
+    for row in _ROW.findall(table):
+        cells = _CELL.findall(row)
+        if len(cells) < len(headers):
+            continue
+        text = [html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in cells]
+        if text[column["Player"]] == _TOTALS:
+            covered = int(text[column["M"]]) if text[column["M"]].isdigit() else None
+            continue
+        link = _LINK.search(cells[column["Player"]])
+        values = {name: text[column[name]] for name in ("M", *STATS.values())}
+        if not link or not all(v.isdigit() for v in values.values()):
+            continue
+        name = html.unescape(link.group(2)).strip()
+        player = Player(key="", name=name, short_name=short_name(name), country=text[column["Cty"]] or None, ids={"tennisabstract": link.group(1)})
+        players[link.group(1)] = (player, {k: int(v) for k, v in values.items()})
+    return players, covered
+
+
+def stat_leaders(page: str, matches: list[Match]) -> dict[str, StatLeader]:
+    """The leaders of each statistic, once the tournament is over and its statistics are whole.
+
+    Whole means the table covers every row of the results table (round robin matches and
+    walkovers included, as the table counts them) and its players add up to two per match.
+    A tie has no leader.
+    """
+    players, covered = parse_stats(page)
+    played = sum(1 for row in _ROW.findall(_table(page, "singles-results")) if len(cells := _CELL.findall(row)) >= 6 and _player(cells[2]) and _player(cells[5]))
+    if not players or not any(m.round == "F" for m in matches) or covered != played or sum(v["M"] for _, v in players.values()) != 2 * played:
+        return {}
+    leaders = {}
+    for field, column in STATS.items():
+        ranked = sorted(players.values(), key=lambda item: -item[1][column])
+        if len(ranked) > 1 and ranked[0][1][column] == ranked[1][1][column]:
+            continue
+        leaders[field] = StatLeader(player=ranked[0][0], value=ranked[0][1][column])
+    return leaders
+
+
 def results_from(matches: list[Match], players: dict[str, Player]) -> Results | None:
     final = [m for m in matches if m.round == "F"]
     semis = [m for m in matches if m.round == "SF"]
@@ -86,8 +144,8 @@ class TennisAbstract(Source):
         title="Tennis Abstract (tournament results)",
         homepage="https://www.tennisabstract.com/",
         license="Facts only. Its data comes from Jeff Sackmann's projects, published under CC BY-NC-SA 4.0: credit Tennis Abstract, non-commercial use.",
-        notes="Every main draw match played in a tournament, with the winner, for ATP tour-level events.",
-        fields=("results", "round_losers", "matches"),
+        notes="Every main draw match played in a tournament, with the winner and the score, and each player's totals (aces, double faults) for ATP tour-level events.",
+        fields=("results", "round_losers", "matches", "most_aces", "most_double_faults"),
     )
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
@@ -110,6 +168,8 @@ class TennisAbstract(Source):
         results = results_from(matches, players)
         if results:
             observations.append(Observation(subject=subj, field="results", value=results, source=self.name, url=url))
+        for field, leader in stat_leaders(page, matches).items():
+            observations.append(Observation(subject=subj, field=field, value=leader, source=self.name, url=url))
         return (
             observations
             + round_observations(subj, self.name, url, round_losers(size, matches, players, lists_all=False))

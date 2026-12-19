@@ -100,6 +100,15 @@ class SettledMatch:
 
 
 @dataclass
+class StatLeader:
+    """The player with the highest total of a statistic in a tournament: most aces, most double
+    faults. Ties have no leader."""
+
+    player: Player
+    value: int
+
+
+@dataclass
 class Results:
     champion: Player
     runner_up: Player

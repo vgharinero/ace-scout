@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 from . import __version__
 from .consensus import weight
 from .http import HttpClient
-from .models import Draw, Player, Results, to_jsonable
+from .models import Draw, Player, Results, StatLeader, to_jsonable
 from .scout import SOURCES, Edition, Scout
 from .sinks import firestore
 from .sinks.json_sink import calendar_csv, draw_csv, edition_dict, match_dict
@@ -121,7 +121,7 @@ def cmd_show(args: argparse.Namespace) -> None:
     closes = edition.facts["starts_at"]
     print(f"voting closes: {_local(edition, closes.value)} local ({closes.status}, {', '.join(closes.sources) or '-'})\n")
     rows = []
-    for name in ("category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers"):
+    for name in ("category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers", "most_aces", "most_double_faults"):
         fact = edition.facts[name]
         rows.append([name, STATUS_MARK[fact.status] + " " + fact.status, _summary(fact.value), ", ".join(fact.sources), ", ".join(sorted(fact.dissent))])
     headers = ["field", "status", "value", "sources", "disagreeing"]
@@ -181,7 +181,7 @@ def cmd_matches(args: argparse.Namespace) -> None:
 
 def cmd_explain(args: argparse.Namespace) -> None:
     edition = _scout(args).edition(args.key, args.season, args.tour)
-    fields = [args.field] if args.field else ["category", "surface", "starts_at", "draw", "results", "first_round_losers"]
+    fields = [args.field] if args.field else ["category", "surface", "starts_at", "draw", "results", "first_round_losers", "most_aces", "most_double_faults"]
     for name in fields:
         fact = edition.facts.get(name)
         if fact is None:
@@ -263,6 +263,8 @@ def _summary(value: Any) -> str:
         return f"{len(value.players)} players{pending}" + (f" ({top}…)" if top else "")
     if isinstance(value, Results):
         return f"{value.champion.short_name} d. {value.runner_up.short_name} · SF {value.semifinalists[0].short_name}, {value.semifinalists[1].short_name}"
+    if isinstance(value, StatLeader):
+        return f"{value.player.short_name} ({value.value})"
     if isinstance(value, datetime):
         return value.strftime("%Y-%m-%d %H:%M UTC")
     if isinstance(value, list) and all(isinstance(p, Player) for p in value):

@@ -10,7 +10,7 @@ from typing import Any
 from . import consensus, lifecycle
 from .http import HttpClient, SourceError
 from .identity import PlayerIndex
-from .models import ROUNDS, Draw, Entry, Fact, MatchReport, Observation, Player, Results, SettledMatch, Tour
+from .models import ROUNDS, Draw, Entry, Fact, MatchReport, Observation, Player, Results, SettledMatch, StatLeader, Tour
 from .registry import Registry, TournamentInfo
 from .sources.base import Source, first_round, subject
 from .sources.espn import Espn
@@ -22,6 +22,7 @@ from .sources.wikipedia import Wikipedia
 # Wikipedia goes first: its season table is where tournaments missing from the registry are discovered
 SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds, "tennisabstract": TennisAbstract}
 FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results")
+STAT_FIELDS = ("most_aces", "most_double_faults")
 ROUND_FIELDS = tuple(f"losers_{name}" for name in ROUNDS)
 
 
@@ -71,6 +72,14 @@ class Edition:
             if self["category"] in ("WC", "NG") and self.draw:
                 out.update({p.key: "RR" for p in self.draw.players if p.key not in out})
         return out
+
+    @property
+    def most_aces(self) -> StatLeader | None:
+        return self["most_aces"]
+
+    @property
+    def most_double_faults(self) -> StatLeader | None:
+        return self["most_double_faults"]
 
     @property
     def starts_at(self) -> datetime | None:
@@ -192,10 +201,12 @@ class Scout:
             latest[(obs.source, obs.field)] = obs
         observations = list(latest.values())
 
-        facts = {name: consensus.resolve(name, observations) for name in FIELDS + ROUND_FIELDS}
+        facts = {name: consensus.resolve(name, observations) for name in FIELDS + ROUND_FIELDS + STAT_FIELDS}
         index = _player_index(observations, tour)
         facts["draw"] = replace(facts["draw"], value=_canonical_draw(facts["draw"].value, index))
         facts["results"] = replace(facts["results"], value=_canonical_results(facts["results"].value, index))
+        for name in STAT_FIELDS:
+            facts[name] = _checked_stat(facts[name], facts["results"], index)
         for name in ROUND_FIELDS:
             losers = facts[name].value
             facts[name] = replace(facts[name], value=[_canonical(p, index) for p in losers] if losers else None)
@@ -238,6 +249,8 @@ def _players_in(value: Any) -> list[Player]:
         return [value.champion, value.runner_up, *value.semifinalists]
     if isinstance(value, list) and all(isinstance(p, Player) for p in value):
         return value
+    if isinstance(value, StatLeader):
+        return [value.player]
     if isinstance(value, list) and all(isinstance(m, MatchReport) for m in value):
         return [p for m in value for p in m.players]
     return []
@@ -254,6 +267,17 @@ def _player_index(observations: list[Observation], tour: Tour) -> PlayerIndex:
 
 def _canonical(player: Player, index: PlayerIndex) -> Player:
     return index.resolve(Player(key="", name=player.name, short_name=player.short_name, country=player.country, ids=dict(player.ids)))
+
+
+def _checked_stat(fact: Fact, results: Fact, index: PlayerIndex) -> Fact:
+    """A statistic counts only for the tournament the other sources finished: the page it comes
+    from must also back the confirmed results, or the statistic stays provisional."""
+    if fact.value is None:
+        return fact
+    leader = StatLeader(player=_canonical(fact.value.player, index), value=fact.value.value)
+    if fact.confirmed and not (results.confirmed and set(fact.sources) <= set(results.sources)):
+        return replace(fact, value=leader, status="provisional")
+    return replace(fact, value=leader)
 
 
 def _settle_matches(observations: list[Observation], index: PlayerIndex) -> list[SettledMatch]:

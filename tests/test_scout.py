@@ -75,7 +75,9 @@ class SinksTest(unittest.TestCase):
         losers = doc["results"]["first_round_losers"]
         self.assertEqual(len(losers), 16)
         self.assertTrue(set(losers) <= {p["draw_name"] for p in doc["players"]})
-        self.assertNotIn("most_aces", doc["results"])
+        # Tournament leaders, spelled like the players of the draw
+        self.assertEqual((doc["results"]["most_aces"], doc["results"]["most_double_faults"]), ("G. Mpetshi Perricard", "D. Medvedev"))
+        self.assertTrue({doc["results"]["most_aces"], doc["results"]["most_double_faults"]} <= {p["draw_name"] for p in doc["players"]})
 
     def test_matches(self) -> None:
         edition = Scout(client=FixtureClient()).edition("brisbane", 2026)
@@ -113,6 +115,13 @@ class SinksTest(unittest.TestCase):
     def test_unconfirmed_draw_is_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026)
         self.assertNotIn("players", ace_masters_document(edition))
+
+    def test_stats_need_results_from_the_same_page(self) -> None:
+        edition = Scout(client=FixtureClient()).edition("brisbane", 2026)
+        self.assertEqual((edition.facts["most_aces"].status, edition.most_aces.value), ("confirmed", 77))
+        # Without the other sources the results are not confirmed, so neither are the statistics
+        alone = Scout(client=FixtureClient(), disabled=("wikipedia", "espn")).edition("brisbane", 2026)
+        self.assertEqual(alone.facts["most_aces"].status, "provisional")
 
     def test_unconfirmed_first_round_losers_are_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia", "tennisabstract")).edition("brisbane", 2026)

@@ -108,6 +108,7 @@ us_open.results.champion.key            # 'atp:Z355'
 us_open.losers("QF")                    # who lost in the quarterfinals, once all four are played
 us_open.exits["atp:Z355"]               # 'W': the round each player went out in
 us_open.matches[-1].score               # the final, from the winner's side: '6-3 7-6(2) 5-7 6-2'
+us_open.most_aces                       # StatLeader(player=..., value=...): the tournament's leader
 us_open.explain("results")              # the raw observations behind a field
 us_open.errors                          # sources that could not be read this time
 ```
@@ -133,7 +134,7 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 | [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results, rounds, matches 0.9 | Undocumented public API |
 | [Wikidata](https://www.wikidata.org/) Query Service | Official ATP and WTA ids of the players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites |
-| [Tennis Abstract](https://www.tennisabstract.com/) | Every main-draw match played in a tournament, with the winner and the score | results, rounds, matches 0.8 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
+| [Tennis Abstract](https://www.tennisabstract.com/) | Every main-draw match played in a tournament, with the winner and the score; each player's aces and double faults | results, rounds, matches 0.8 · statistics 1.0 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
 | Built-in registry | City, country, time zone and each source's ids for 60 tournaments | category, surface 0.6 | MIT, this project |
 
 > [!NOTE]
@@ -145,7 +146,7 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 > [!TIP]
 > Running ace-scout on a schedule? Put your own contact in the User-Agent with `--user-agent` or `ACE_SCOUT_USER_AGENT`, as the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks. Keep it honest: never pass ace-scout off as a web browser.
 
-Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. Match statistics are scarce: ESPN publishes none for tennis, the Grand Slam statistics feeds refuse automated clients and atptour.com's robots.txt disallows its match stats pages. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
+Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. Match statistics are scarce: ESPN publishes none for tennis, the Grand Slam statistics feeds refuse automated clients and atptour.com's robots.txt disallows its match stats pages. Tennis Abstract's tournament totals are the one open source left, so it is the authority for them. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
 
 ## Tournament lifecycle
 
@@ -165,7 +166,7 @@ ace-scout started as the data pipeline of [Ace Masters](https://github.com/vghar
 - **Calendar fields** are written always.
 - **`players`** is written once the draw is confirmed, which opens voting in the app.
 - **`results`** is written once confirmed, which is what the game's scoring reads. It includes `first_round_losers` once the sources agree on every first-round match, spelled like `players[].draw_name`.
-- **`most_aces`** and **`most_double_faults`** are not written yet. The only open source found for them is Tennis Abstract's tournament statistics, and ace-scout does not confirm a value from a single source that is not the authority for it. The game scores without them.
+- **`results.most_aces`** and **`results.most_double_faults`** are written once confirmed, which can be after the rest of `results` (merges add them later). They come from Tennis Abstract's tournament statistics, the only open source for them, read only for a finished tournament whose every match is in the table, and only when the same page backs the confirmed results. A tie has no leader, and the game scores without one.
 
 Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development. Ace Masters runs the sync every hour from GitHub Actions, then scores the tournaments that have results: see its [`sync.yml`](https://github.com/vgharinero/ace-masters/blob/main/.github/workflows/sync.yml), or the copy in [`examples/github-actions`](examples/github-actions/ace-masters-sync.yml).
 
