@@ -4,6 +4,8 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-19
+
 ### Added
 
 - Tournament statistics: `most_aces` and `most_double_faults`, the leaders of the main draw (`Edition.most_aces`, a `StatLeader` with the player and the total), from Tennis Abstract's statistics table. They are reported only for a finished tournament whose table covers every match, never for a tie, and stay provisional unless the same page backs the confirmed results.
@@ -74,7 +76,8 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
-[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/vgharinero/ace-scout/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/vgharinero/ace-scout/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/vgharinero/ace-scout/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/vgharinero/ace-scout/compare/v0.1.0...v0.2.0
