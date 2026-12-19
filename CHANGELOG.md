@@ -4,6 +4,11 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The README has a logo, and its terminal images share one scale.
+- Test fixtures keep only the fields and the tournament the tests read, and say where each comes from.
+
 ## [0.1.0] - 2026-12-18
 
 First public release: a rewrite of the Ace Masters crawler as a multi-source aggregator.
