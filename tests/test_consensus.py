@@ -48,3 +48,11 @@ class ConsensusTest(unittest.TestCase):
         fact = resolve("draw", [obs("draw", pending, "wikipedia"), obs("draw", full, "espn")])
         self.assertEqual(fact.status, "confirmed")
         self.assertEqual(len(fact.value.players), 32)
+
+    def test_first_round_losers_agree_only_when_whole(self) -> None:
+        wiki = [p("Tomáš Macháč"), p("Aleksandar Vukic")]
+        espn = [p("Aleksandar Vukic"), p("Tomas Machac")]
+        self.assertEqual(resolve("first_round_losers", [obs("first_round_losers", wiki, "wikipedia"), obs("first_round_losers", espn, "espn")]).status, "confirmed")
+        partial = [p("Aleksandar Vukic")]
+        fact = resolve("first_round_losers", [obs("first_round_losers", wiki, "wikipedia"), obs("first_round_losers", partial, "espn")])
+        self.assertNotEqual(fact.status, "confirmed")

@@ -310,6 +310,36 @@ def parse_draw_page(wikitext: str) -> tuple[Draw | None, Results | None]:
     return draw, results
 
 
+def parse_first_round_losers(wikitext: str) -> list[Player] | None:
+    """Losers of the first round, once every first round match on the page has a winner (in bold).
+
+    Slots with a bye, or left out by "-Byes" brackets, are not matches. A pair still waiting for
+    a qualifier or without a winner means the round is not over: then the answer is None.
+    """
+    qualifying = re.search(r"^==+\s*Qualif", wikitext, re.MULTILINE)
+    if qualifying:
+        wikitext = wikitext[: qualifying.start()]
+    losers: list[Player] = []
+    found = False
+    for block in _brackets(wikitext):
+        labels = {int(n): plain(label).casefold() for n, label in _ROUND_LABEL.findall(block)}
+        first = next((n for n, label in labels.items() if label == "first round"), None)
+        if first is None:
+            continue
+        slots = {int(team): value for rnd, team, value in _TEAM.findall(block) if int(rnd) == first}
+        for odd in range(1, max(slots, default=0) + 1, 2):
+            pair = [slots.get(odd), slots.get(odd + 1)]
+            if any(value is None or "bye" in plain(value).casefold() for value in pair):
+                continue
+            players = [parse_player(value) for value in pair]
+            won = [value.strip().startswith("'''") or "'''[[" in value for value in pair]
+            if None in players or won.count(True) != 1:
+                return None
+            losers.append(players[won.index(False)])
+            found = True
+    return losers if found else None
+
+
 class Wikipedia(Source):
     info = SourceInfo(
         name="wikipedia",
@@ -317,7 +347,7 @@ class Wikipedia(Source):
         homepage="https://en.wikipedia.org/",
         license="CC BY-SA 4.0. Credit Wikipedia and its editors when you reuse derived data.",
         notes="Season calendar with category, surface and results; singles draw pages with seeds.",
-        fields=("name", "category", "surface", "indoor", "week", "qualifying_size", "draw", "results"),
+        fields=("name", "category", "surface", "indoor", "week", "qualifying_size", "draw", "results", "first_round_losers"),
     )
 
     def _page(self, title: str, ttl: float) -> str | None:
@@ -353,11 +383,12 @@ class Wikipedia(Source):
         if not wikitext or page is None:
             return []
         draw, results = parse_draw_page(wikitext)
+        losers = parse_first_round_losers(wikitext)
         url = f"https://en.wikipedia.org/wiki/{page.replace(' ', '_')}"
         subj = subject(tour, season, tournament.key)
         return [
             Observation(subject=subj, field=field, value=value, source=self.name, url=url)
-            for field, value in (("draw", draw), ("results", results))
+            for field, value in (("draw", draw), ("results", results), ("first_round_losers", losers))
             if value is not None
         ]
 

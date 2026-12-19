@@ -7,7 +7,10 @@ Writes follow the game's rules:
 * the calendar fields are always written (name, place, category, dates),
 * ``players`` only once the main draw is confirmed, which is what opens voting in the app,
 * ``start`` is the first main draw match, which is when the app closes voting,
-* ``results`` only once the result is confirmed, which is what the scoring script reads.
+* ``results`` only once the result is confirmed, which is what the scoring script reads, with
+  ``first_round_losers`` when the sources also agree on them. ``most_aces`` and
+  ``most_double_faults`` are never written: no open source publishes match statistics, and the
+  game scores without them.
 
 Documents are merged, so fields written by the app itself are never touched. Requires the
 ``firestore`` extra: ``pip install "ace-scout[firestore]"``.
@@ -76,6 +79,9 @@ def ace_masters_document(edition: Edition) -> dict[str, Any] | None:
             "finalist": results.runner_up.short_name,
             "semifinalists": [p.short_name for p in results.semifinalists],
         }
+        losers = edition.first_round_losers
+        if losers and edition.facts["first_round_losers"].confirmed:
+            document["results"]["first_round_losers"] = [p.short_name for p in losers]
     return document
 
 

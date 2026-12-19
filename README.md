@@ -119,7 +119,7 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 
 | Source | Gives | Weight | Terms |
 | --- | --- | --- | --- |
-| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, week and finals; draw pages with seeds | category, surface 1.0 · draw 0.7 · results 0.8 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, week and finals; draw pages with seeds and first-round results | category, surface 1.0 · draw 0.7 · results 0.8 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results 0.9 | Undocumented public API |
 | [Wikidata](https://www.wikidata.org/) Query Service | Official ATP and WTA ids of the players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites |
@@ -134,7 +134,7 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 > [!TIP]
 > Running ace-scout on a schedule? Put your own contact in the User-Agent with `--user-agent` or `ACE_SCOUT_USER_AGENT`, as the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks. Keep it honest: never pass ace-scout off as a web browser.
 
-Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
+Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. That leaves match statistics (aces, double faults) out of reach: ESPN publishes none for tennis, the Grand Slam statistics feeds refuse automated clients and atptour.com's robots.txt disallows its match stats pages. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
 
 ## Tournament lifecycle
 
@@ -149,13 +149,14 @@ Voting closes with the **first main-draw match**, not the start of the event: Wi
 
 ## Built for Ace Masters
 
-ace-scout started as the data pipeline of [Ace Masters](https://github.com/vgharinero/ace-masters), a prediction game for friends: before each tournament you pick the champion, the finalist and the semifinalists, and the points depend on the category. The Firestore sink writes the game's schema and follows the lifecycle above:
+ace-scout started as the data pipeline of [Ace Masters](https://github.com/vgharinero/ace-masters), a prediction game for friends: before each tournament you pick the champion, the finalist and the semifinalists, plus two extra picks, the player with the most aces and the one with the most double faults. The points depend on the category, and achievements keep count of things like how often your picks fall in the first round. The Firestore sink writes the game's schema and follows the lifecycle above:
 
 - **Calendar fields** are written always.
 - **`players`** is written once the draw is confirmed, which opens voting in the app.
-- **`results`** is written once confirmed, which is what the game's scoring reads.
+- **`results`** is written once confirmed, which is what the game's scoring reads. It includes `first_round_losers` once the sources agree on every first-round match, spelled like `players[].draw_name`.
+- **`most_aces`** and **`most_double_faults`** are never written. No open source publishes match statistics (see [Sources](#sources)), so the game scores without them, and an admin can enter them by hand.
 
-Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development.
+Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development. Ace Masters runs the sync every hour from GitHub Actions, then scores the tournaments that have results: see its [`sync.yml`](https://github.com/vgharinero/ace-masters/blob/main/.github/workflows/sync.yml), or the copy in [`examples/github-actions`](examples/github-actions/ace-masters-sync.yml).
 
 ## Contributing
 

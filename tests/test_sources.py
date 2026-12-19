@@ -4,7 +4,9 @@ from datetime import UTC, date, datetime
 from ace_scout.registry import Registry
 from ace_scout.sources.espn import Espn
 from ace_scout.sources.slams import parse_feed
-from ace_scout.sources.wikipedia import parse_draw_page, parse_season
+from ace_scout.models import Draw, Entry, Match, Player
+from ace_scout.sources.base import first_round_losers
+from ace_scout.sources.wikipedia import parse_draw_page, parse_first_round_losers, parse_season
 
 from .helpers import FixtureClient, load
 
@@ -31,6 +33,15 @@ class WikipediaTest(unittest.TestCase):
         self.assertEqual((draw.size, len(draw.players), len(byes)), (128, 96, 32))
         self.assertEqual(sum(1 for e in draw.entries if e.player and e.seed and e.seed.isdigit()), 32)
 
+
+    def test_first_round_losers(self) -> None:
+        losers = parse_first_round_losers(load("wikipedia_2026_brisbane_ms.json")["parse"]["wikitext"])
+        self.assertEqual(len(losers), 16)
+        self.assertIn("Tomáš Macháč", [p.name for p in losers])
+        # Seeds with a bye are not first round losers
+        self.assertEqual(len(parse_first_round_losers(load("wikipedia_2026_indian_wells_ms.json")["parse"]["wikitext"])), 32)
+        # Round robin events have no first round
+        self.assertIsNone(parse_first_round_losers(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"]))
 
     def test_round_robin_page(self) -> None:
         draw, results = parse_draw_page(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"])
@@ -62,3 +73,20 @@ class GrandSlamFeedTest(unittest.TestCase):
         self.assertEqual(len(draw.players), 128)
         self.assertEqual(results.champion.ids["atp"], "Z355")
         self.assertTrue(all(p.ids.get("atp") for p in draw.players))
+
+    def test_us_open_first_round_losers_count_retirements(self) -> None:
+        draw, _ = parse_feed(load("usopen_2026_ms.json"), "atp")
+        self.assertEqual(len(first_round_losers(draw, "feed")), 64)
+
+
+class FirstRoundLosersTest(unittest.TestCase):
+    def draw(self, *matches: Match) -> Draw:
+        players = [Player(key="", name=n, short_name=n, country=None, ids={"x": n}) for n in "ABCD"]
+        return Draw(size=4, entries=[Entry(player=pl) for pl in players], matches=list(matches))
+
+    def test_only_once_every_first_round_match_is_over(self) -> None:
+        done = Match(round="SF", players=("A", "B"), winner="A", completed=True)
+        self.assertEqual([p.name for p in first_round_losers(self.draw(done, Match(round="SF", players=("C", "D"), winner="D", completed=True)), "x")], ["B", "C"])
+        self.assertIsNone(first_round_losers(self.draw(done, Match(round="SF", players=("C", "D"), winner=None, completed=False)), "x"))
+        self.assertIsNone(first_round_losers(self.draw(done, Match(round="SF", players=("C", None), winner=None, completed=False)), "x"))
+        self.assertIsNone(first_round_losers(None, "x"))

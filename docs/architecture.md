@@ -35,7 +35,7 @@ Observation(subject="atp/2026/wimbledon", field="draw", value=Draw(...), source=
 
 `consensus.resolve(field, observations)` turns a list of them into a `Fact`:
 
-1. Values are grouped by equivalence. Strings compare without case, results compare player by player whatever the order of the semifinalists and the spelling of the names, and draws compare by overlap.
+1. Values are grouped by equivalence. Strings compare without case, results compare player by player whatever the order of the semifinalists and the spelling of the names, lists of players (the first round losers) agree only when they hold the same players, and draws compare by overlap.
 2. Each group scores the sum of `WEIGHTS[source][field]`.
 3. The best group wins. If it has two sources or more, or one with weight 1.0 (the authority for that field), it is `confirmed`, otherwise `provisional`. If the runner-up group scores at least half as much, it is `disputed`, and `dissent` says who disagreed and with what.
 

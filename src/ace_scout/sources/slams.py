@@ -18,7 +18,7 @@ from typing import Any
 from ..http import SourceNotFound
 from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, subject
+from .base import Source, SourceInfo, first_round_losers, subject
 
 FEEDS = {
     "usopen": "https://www.usopen.org/en_US/scores/feeds/{season}/draws/{event}.json",
@@ -87,7 +87,8 @@ def parse_feed(data: dict[str, Any], tour: Tour) -> tuple[Draw | None, Results |
             pair.append(player.ids["feed"])
             if team.get("won"):
                 winner = player.ids["feed"]
-        completed = match.get("statusCode") == "D" or match.get("status") == "Completed"
+        # Retirements and walkovers have their own status codes: a named winner means it is over
+        completed = winner is not None or match.get("statusCode") == "D" or match.get("status") == "Completed"
         matches.append(Match(round=canonical, players=(pair + [None, None])[:2], winner=winner, completed=completed))
 
     draw = Draw(size=size, entries=entries, matches=matches) if any(e.player for e in entries) else None
@@ -109,7 +110,7 @@ class GrandSlamFeeds(Source):
         homepage="https://www.usopen.org/",
         license="Public JSON used by the official sites. Facts only; check each event's terms.",
         notes="Authoritative draws and results for their own event, with official player ids.",
-        fields=("draw", "results"),
+        fields=("draw", "results", "first_round_losers"),
     )
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
@@ -126,6 +127,6 @@ class GrandSlamFeeds(Source):
         subj = subject(tour, season, tournament.key)
         return [
             Observation(subject=subj, field=field, value=value, source=feed, url=url)
-            for field, value in (("draw", draw), ("results", results))
+            for field, value in (("draw", draw), ("results", results), ("first_round_losers", first_round_losers(draw, "feed")))
             if value is not None
         ]

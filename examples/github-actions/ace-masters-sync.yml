@@ -3,6 +3,7 @@
 # Copy it to .github/workflows/ in the Ace Masters repository and add three secrets:
 # FIREBASE_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL and FIREBASE_ADMIN_PRIVATE_KEY.
 # Scoring is idempotent, so scoring the same tournament on every run is safe.
+# Ace Masters runs this workflow, plus its voting reminders, as .github/workflows/sync.yml.
 name: Sync tournaments
 
 on:
@@ -21,8 +22,8 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - uses: actions/cache@v4
@@ -37,7 +38,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --omit=dev --ignore-scripts
       - name: Score finished tournaments
         run: |
           jq -r '.[] | select(.detailed and .results) | "\(.season) \(.id)"' report.json |

@@ -70,10 +70,20 @@ class SinksTest(unittest.TestCase):
         self.assertEqual(len(doc["players"]), 32)
         self.assertEqual(doc["results"]["winner"], "D. Medvedev")
         self.assertIn({"draw_name": "D. Medvedev", "flag": "rus-deactive"}, doc["players"])
+        # First round losers, confirmed by Wikipedia and ESPN, in the same spelling as the players
+        losers = doc["results"]["first_round_losers"]
+        self.assertEqual(len(losers), 16)
+        self.assertTrue(set(losers) <= {p["draw_name"] for p in doc["players"]})
+        self.assertNotIn("most_aces", doc["results"])
 
     def test_unconfirmed_draw_is_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026)
         self.assertNotIn("players", ace_masters_document(edition))
+
+    def test_unconfirmed_first_round_losers_are_not_published(self) -> None:
+        edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026)
+        self.assertEqual(edition.facts["first_round_losers"].status, "provisional")
+        self.assertNotIn("first_round_losers", ace_masters_document(edition).get("results", {}))
 
     def test_flags(self) -> None:
         self.assertEqual((flag("ESP"), flag("BLR"), flag(None)), ("esp", "blr-deactive", "wld"))

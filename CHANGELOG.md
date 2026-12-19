@@ -4,6 +4,14 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- `first_round_losers`: the players who lost their first main-draw match, from Wikipedia, ESPN and the Grand Slam feeds, reported once every first-round match is over and written to Ace Masters' `results` when confirmed.
+
+### Fixed
+
+- The Grand Slam feeds count retirements and walkovers as finished matches.
+
 ### Changed
 
 - The README has a logo, and its terminal images share one scale.

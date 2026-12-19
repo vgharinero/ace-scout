@@ -20,7 +20,7 @@ from .sources.wikipedia import Wikipedia
 
 # Wikipedia goes first: its season table is where tournaments missing from the registry are discovered
 SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds}
-FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results")
+FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results", "first_round_losers")
 
 
 @dataclass
@@ -48,6 +48,10 @@ class Edition:
     @property
     def results(self) -> Results | None:
         return self["results"]
+
+    @property
+    def first_round_losers(self) -> list[Player] | None:
+        return self["first_round_losers"]
 
     @property
     def starts_at(self) -> datetime | None:
@@ -171,6 +175,8 @@ class Scout:
         index = _player_index(observations, tour)
         facts["draw"] = replace(facts["draw"], value=_canonical_draw(facts["draw"].value, index))
         facts["results"] = replace(facts["results"], value=_canonical_results(facts["results"].value, index))
+        losers = facts["first_round_losers"].value
+        facts["first_round_losers"] = replace(facts["first_round_losers"], value=[_canonical(p, index) for p in losers] if losers else None)
         facts["starts_at"] = self._starts_at(observations, tournament)
         facts["ends_at"] = self._ends_at(observations, tournament)
         return Edition(tournament=tournament, season=season, tour=tour, facts=facts, observations=observations, errors=dict(errors))
@@ -204,6 +210,8 @@ def _players_in(value: Any) -> list[Player]:
         return value.players
     if isinstance(value, Results):
         return [value.champion, value.runner_up, *value.semifinalists]
+    if isinstance(value, list) and all(isinstance(p, Player) for p in value):
+        return value
     return []
 
 

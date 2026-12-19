@@ -10,7 +10,7 @@ from typing import Any
 from ..models import Player, to_jsonable
 from ..scout import Edition
 
-FACT_FIELDS = ("name", "category", "surface", "indoor", "starts_at", "ends_at", "draw", "results")
+FACT_FIELDS = ("name", "category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers")
 
 
 def player_dict(player: Player | None) -> dict[str, Any] | None:
@@ -42,6 +42,7 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
         "starts_at": to_jsonable(edition.starts_at),
         "ends_at": to_jsonable(edition.ends_at),
         "results": None,
+        "first_round_losers": None,
         "provenance": {
             name: {"status": fact.status, "sources": fact.sources, **({"dissent": sorted(fact.dissent)} if fact.dissent else {})}
             for name, fact in edition.facts.items()
@@ -55,6 +56,8 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
             "runner_up": player_dict(r.runner_up),
             "semifinalists": [player_dict(p) for p in r.semifinalists],
         }
+    if edition.first_round_losers:
+        document["first_round_losers"] = [player_dict(p) for p in edition.first_round_losers]
     if with_draw and edition.draw:
         document["draw"] = {
             "size": edition.draw.size,
