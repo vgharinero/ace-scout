@@ -9,8 +9,7 @@ Writes follow the game's rules:
 * ``start`` is the first main draw match, which is when the app closes voting,
 * ``results`` only once the result is confirmed, which is what the scoring script reads, with
   ``first_round_losers`` when the sources also agree on them. ``most_aces`` and
-  ``most_double_faults`` are never written: no open source publishes match statistics, and the
-  game scores without them.
+  ``most_double_faults`` are not written yet: the game scores without them.
 
 Documents are merged, so fields written by the app itself are never touched. Requires the
 ``firestore`` extra: ``pip install "ace-scout[firestore]"``.

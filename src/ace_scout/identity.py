@@ -41,7 +41,8 @@ def same_name(a: str, b: str) -> bool:
     """Whether two spellings refer to the same player.
 
     Same surname plus same first initial ("C. Wong" / "Coleman Wong"), or one name contained in
-    the other ("Coleman Wong" / "Chak Lam Coleman Wong"), or the same names in another order
+    the other ("Coleman Wong" / "Chak Lam Coleman Wong"), or a second family name dropped
+    ("Daniel Merida Aguilar" / "Daniel Merida"), or the same names in another order
     ("Shang Juncheng" / "Juncheng Shang").
     """
     left, right = name_tokens(a), name_tokens(b)
@@ -52,6 +53,10 @@ def same_name(a: str, b: str) -> bool:
     # Same letters, split or ordered differently: "SoonWoo Kwon" / "Kwon Soon-woo"
     joined = "".join(left)
     if any(joined == "".join(right[i:] + right[:i]) for i in range(len(right))):
+        return True
+    # A second family name dropped: "Daniel Merida Aguilar" / "Daniel Merida"
+    shorter, longer = sorted((left, right), key=len)
+    if len(shorter) >= 2 and all(len(token) > 1 for token in shorter) and longer[: len(shorter)] == shorter:
         return True
     if left[-1] != right[-1]:
         return False

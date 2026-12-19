@@ -5,11 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
-from ..models import ROUNDS
+from ..models import ROUNDS, Observation
 
 if TYPE_CHECKING:
     from ..http import HttpClient
-    from ..models import Draw, Observation, Player, Tour
+    from ..models import Draw, Match, Player, Tour
     from ..registry import Registry, TournamentInfo
 
 
@@ -52,32 +52,84 @@ def subject(tour: str, season: int, key: str) -> str:
     return f"{tour}/{season}/{key}"
 
 
-def first_round_losers(draw: Draw | None, id_key: str) -> list[Player] | None:
-    """The players who lost their first main draw match, once every one of those matches is over.
+def round_losers(size: int, matches: list[Match], players: dict[str, Player], lists_all: bool = True) -> dict[str, list[Player]]:
+    """The losers of every round whose matches are all over, keyed by round ("R32", "QF"...).
 
-    ``id_key`` names the source's own id in ``Player.ids``, the one its matches refer to. While a
-    first round match is unplayed or a slot is still open the answer is None: a partial list is
-    never reported, because it would read as "these are all of them".
+    ``players`` maps the ids that ``matches`` use to players. A round counts only when complete:
+    a later round needs every one of its matches decided. The first round can have byes, so its
+    number of matches is not fixed: when ``lists_all`` (the source lists unplayed matches too) it
+    is complete once every listed match is decided; otherwise (the source lists finished matches
+    only) once it has every match of a draw without byes, or the second round is over and the
+    players who skipped the first round add up to a number of byes that ATP draws use.
+    A partial list is never reported, because it would read as "these are all of them".
     """
-    if draw is None or not draw.matches or draw.size < 2 or draw.size & (draw.size - 1):
+    if size < 2 or size & (size - 1) or size.bit_length() - 1 > len(ROUNDS):
+        return {}
+    rounds = ROUNDS[len(ROUNDS) - (size.bit_length() - 1) :]
+    decided: dict[str, list[Player]] = {}
+    open_rounds: set[str] = set()
+    for name in rounds:
+        losers: list[Player] = []
+        for match in (m for m in matches if m.round == name):
+            a, b = match.players
+            if a is None or b is None:
+                if (a or b) and match.completed and match.winner == (a or b):
+                    continue  # a bye
+                open_rounds.add(name)
+                continue
+            if not match.completed or match.winner not in (a, b) or (b if match.winner == a else a) not in players:
+                open_rounds.add(name)
+                continue
+            losers.append(players[b if match.winner == a else a])
+        if losers:
+            decided[name] = losers
+
+    complete: dict[str, list[Player]] = {}
+    for index, name in enumerate(rounds):
+        losers = decided.get(name, [])
+        if not losers or name in open_rounds:
+            continue
+        expected = size >> (index + 1)
+        if index > 0 and len(losers) != expected:
+            continue
+        if index == 0 and not lists_all and len(losers) != expected and _byes(rounds, matches, decided, open_rounds, expected) != expected - len(losers):
+            continue
+        complete[name] = losers
+    return complete
+
+
+# Byes in ATP draws: 28 players in 32 slots, 48 or 56 in 64, 96 in 128
+_BYES = (4, 8, 16, 32)
+
+
+def _byes(rounds: tuple[str, ...], matches: list[Match], decided: dict[str, list[Player]], open_rounds: set[str], first_matches: int) -> int | None:
+    """Byes of a draw whose source lists finished matches only, once the second round is over.
+
+    The players of the second round who did not win a first round match had a bye. The count
+    must be one that ATP draws use, so a missing first round match is not taken for a bye.
+    """
+    if len(rounds) < 2 or rounds[1] in open_rounds or len(decided.get(rounds[1], [])) != first_matches // 2:
         return None
-    rounds = draw.size.bit_length() - 1
-    if rounds > len(ROUNDS):
+    second = {key for m in matches if m.round == rounds[1] for key in m.players if key}
+    winners = {m.winner for m in matches if m.round == rounds[0] and m.completed}
+    byes = len(second - winners)
+    return byes if byes in _BYES else None
+
+
+def first_round(size: int) -> str | None:
+    """The first main draw round of a draw of ``size`` slots."""
+    if size < 2 or size & (size - 1) or size.bit_length() - 1 > len(ROUNDS):
         return None
-    first = ROUNDS[len(ROUNDS) - rounds]
-    by_id = {p.ids[id_key]: p for p in draw.players if id_key in p.ids}
-    matches = [m for m in draw.matches if m.round == first]
-    losers: list[Player] = []
-    for match in matches:
-        a, b = match.players
-        if a is None or b is None:
-            if (a or b) and match.completed and match.winner == (a or b):
-                continue  # a bye
-            return None
-        if not match.completed or match.winner not in (a, b):
-            return None
-        loser = b if match.winner == a else a
-        if loser not in by_id:
-            return None
-        losers.append(by_id[loser])
-    return losers or None
+    return ROUNDS[len(ROUNDS) - (size.bit_length() - 1)]
+
+
+def draw_round_losers(draw: Draw | None, id_key: str) -> dict[str, list[Player]]:
+    """``round_losers`` for a draw whose matches refer to players by ``ids[id_key]``."""
+    if draw is None or not draw.matches:
+        return {}
+    players = {p.ids[id_key]: p for p in draw.players if id_key in p.ids}
+    return round_losers(draw.size, draw.matches, players)
+
+
+def round_observations(subj: str, source: str, url: str | None, losers: dict[str, list[Player]]) -> list[Observation]:
+    return [Observation(subject=subj, field=f"losers_{name}", value=players, source=source, url=url) for name, players in losers.items()]

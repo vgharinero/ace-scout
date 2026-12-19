@@ -18,9 +18,9 @@ from datetime import date
 from typing import Any
 
 from ..identity import short_name
-from ..models import Draw, Entry, Observation, Player, Results, Tour
+from ..models import ROUNDS, Draw, Entry, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, subject
+from .base import Source, SourceInfo, first_round, round_observations, subject
 
 API_URL = "https://en.wikipedia.org/w/api.php"
 API_POLICY = "https://www.mediawiki.org/wiki/API:Etiquette"
@@ -310,34 +310,60 @@ def parse_draw_page(wikitext: str) -> tuple[Draw | None, Results | None]:
     return draw, results
 
 
-def parse_first_round_losers(wikitext: str) -> list[Player] | None:
-    """Losers of the first round, once every first round match on the page has a winner (in bold).
+_ROUND_ORDINALS = {"first round": 1, "second round": 2, "third round": 3, "fourth round": 4}
+_FIXED_ROUNDS = {"quarterfinals": "QF", "semifinals": "SF", "final": "F"}
 
-    Slots with a bye, or left out by "-Byes" brackets, are not matches. A pair still waiting for
-    a qualifier or without a winner means the round is not over: then the answer is None.
+
+def parse_round_losers(wikitext: str, size: int) -> dict[str, list[Player]]:
+    """Losers of every round whose matches all have a winner (in bold), keyed by round.
+
+    The bracket templates of a draw page repeat some rounds (a half's last column is also in the
+    "Finals" bracket), so each pair is counted once. Byes, and the slots that "-Byes" brackets
+    leave out, are not matches. A pair still waiting for a player or without a winner leaves
+    its round open.
     """
     qualifying = re.search(r"^==+\s*Qualif", wikitext, re.MULTILINE)
     if qualifying:
         wikitext = wikitext[: qualifying.start()]
-    losers: list[Player] = []
-    found = False
+    first = first_round(size)
+    if first is None:
+        return {}
+    offset = ROUNDS.index(first)
+    pairs: dict[str, dict[tuple[str, str], Player]] = {}
+    open_rounds: set[str] = set()
     for block in _brackets(wikitext):
         labels = {int(n): plain(label).casefold() for n, label in _ROUND_LABEL.findall(block)}
-        first = next((n for n, label in labels.items() if label == "first round"), None)
-        if first is None:
-            continue
-        slots = {int(team): value for rnd, team, value in _TEAM.findall(block) if int(rnd) == first}
-        for odd in range(1, max(slots, default=0) + 1, 2):
-            pair = [slots.get(odd), slots.get(odd + 1)]
-            if any(value is None or "bye" in plain(value).casefold() for value in pair):
+        slots: dict[int, dict[int, str]] = {}
+        for rnd, team, value in _TEAM.findall(block):
+            slots.setdefault(int(rnd), {})[int(team)] = value
+        for rnd, teams in slots.items():
+            label = labels.get(rnd, "")
+            name = _FIXED_ROUNDS.get(label) or (ROUNDS[offset + _ROUND_ORDINALS[label] - 1] if label in _ROUND_ORDINALS else None)
+            if name is None:
                 continue
-            players = [parse_player(value) for value in pair]
-            won = [value.strip().startswith("'''") or "'''[[" in value for value in pair]
-            if None in players or won.count(True) != 1:
-                return None
-            losers.append(players[won.index(False)])
-            found = True
-    return losers if found else None
+            for odd in range(1, max(teams) + 1, 2):
+                pair = [teams.get(odd), teams.get(odd + 1)]
+                if pair == [None, None] or any(v is not None and "bye" in plain(v).casefold() for v in pair):
+                    continue
+                if None in pair and name == first:
+                    continue  # "-Byes" brackets leave out the first round slot of seeds with a bye
+                players = [parse_player(v) if v is not None else None for v in pair]
+                won = [v is not None and (v.strip().startswith("'''") or "'''[[" in v) for v in pair]
+                if None in players or won.count(True) != 1:
+                    open_rounds.add(name)
+                    continue
+                winner, loser = players[won.index(True)], players[won.index(False)]
+                pairs.setdefault(name, {})[(winner.ids["wikipedia"], loser.ids["wikipedia"])] = loser
+
+    complete: dict[str, list[Player]] = {}
+    for index, name in enumerate(ROUNDS[offset:]):
+        losers = list(pairs.get(name, {}).values())
+        if not losers or name in open_rounds:
+            continue
+        if index > 0 and len(losers) != size >> (index + 1):
+            continue
+        complete[name] = losers
+    return complete
 
 
 class Wikipedia(Source):
@@ -347,7 +373,7 @@ class Wikipedia(Source):
         homepage="https://en.wikipedia.org/",
         license="CC BY-SA 4.0. Credit Wikipedia and its editors when you reuse derived data.",
         notes="Season calendar with category, surface and results; singles draw pages with seeds.",
-        fields=("name", "category", "surface", "indoor", "week", "qualifying_size", "draw", "results", "first_round_losers"),
+        fields=("name", "category", "surface", "indoor", "week", "qualifying_size", "draw", "results", "round_losers"),
     )
 
     def _page(self, title: str, ttl: float) -> str | None:
@@ -383,14 +409,14 @@ class Wikipedia(Source):
         if not wikitext or page is None:
             return []
         draw, results = parse_draw_page(wikitext)
-        losers = parse_first_round_losers(wikitext)
         url = f"https://en.wikipedia.org/wiki/{page.replace(' ', '_')}"
         subj = subject(tour, season, tournament.key)
+        losers = parse_round_losers(wikitext, draw.size) if draw else {}
         return [
             Observation(subject=subj, field=field, value=value, source=self.name, url=url)
-            for field, value in (("draw", draw), ("results", results), ("first_round_losers", losers))
+            for field, value in (("draw", draw), ("results", results))
             if value is not None
-        ]
+        ] + round_observations(subj, self.name, url, losers)
 
     @staticmethod
     def _draw_pages(season: int, tour: Tour, tournament: TournamentInfo, row: dict[str, Any] | None) -> list[str]:

@@ -17,7 +17,7 @@ The result is a :class:`~ace_scout.models.Fact` with a status:
 * ``unknown``: nobody reported it.
 
 Draws are compared as sets of players: two draws agree when their overlap is large enough.
-Lists of players, such as the first round losers, agree only when they hold the same players.
+Lists of players, such as the losers of a round, agree only when they hold the same players.
 """
 
 from __future__ import annotations
@@ -37,14 +37,18 @@ DRAW_AGREEMENT = 0.9
 # consulted for that field. "registry" is the curated tournament list shipped with ace-scout.
 WEIGHTS: dict[str, dict[str, float]] = {
     "registry": {"name": 0.6, "category": 0.6, "surface": 0.6, "indoor": 0.6, "city": 1.0, "country": 1.0, "timezone": 1.0},
-    "wikipedia": {"name": 0.8, "category": 1.0, "surface": 1.0, "indoor": 1.0, "draw": 0.7, "results": 0.8, "first_round_losers": 0.7, "week": 1.0, "qualifying_size": 1.0},
-    "espn": {"name": 0.5, "first_day": 1.0, "starts_at": 1.0, "ends_at": 0.8, "draw": 0.9, "results": 0.9, "first_round_losers": 0.9, "event_start": 1.0},
-    "usopen": {"draw": 1.0, "results": 1.0, "first_round_losers": 1.0, "starts_at": 1.0},
-    "wimbledon": {"draw": 1.0, "results": 1.0, "first_round_losers": 1.0, "starts_at": 1.0},
+    "wikipedia": {"name": 0.8, "category": 1.0, "surface": 1.0, "indoor": 1.0, "draw": 0.7, "results": 0.8, "round_losers": 0.7, "week": 1.0, "qualifying_size": 1.0},
+    "espn": {"name": 0.5, "first_day": 1.0, "starts_at": 1.0, "ends_at": 0.8, "draw": 0.9, "results": 0.9, "round_losers": 0.9, "event_start": 1.0},
+    "usopen": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "starts_at": 1.0},
+    "wimbledon": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "starts_at": 1.0},
+    "tennisabstract": {"results": 0.8, "round_losers": 0.8},
 }
 
 
 def weight(source: str, field: str) -> float:
+    # The losers of each round ("losers_R32", "losers_QF"...) share one weight per source
+    if field.startswith("losers_"):
+        field = "round_losers"
     return WEIGHTS.get(source, {}).get(field, 0.0)
 
 
@@ -74,7 +78,7 @@ def _players(value: Any) -> bool:
 
 
 def _same_players(a: list[Player], b: list[Player]) -> bool:
-    """The same players, each matched once: lists of first round losers agree only if whole."""
+    """The same players, each matched once: lists of losers agree only if whole."""
     if len(a) != len(b):
         return False
     left = list(b)

@@ -5,10 +5,11 @@ from ace_scout.registry import Registry
 from ace_scout.sources.espn import Espn
 from ace_scout.sources.slams import parse_feed
 from ace_scout.models import Draw, Entry, Match, Player
-from ace_scout.sources.base import first_round_losers
-from ace_scout.sources.wikipedia import parse_draw_page, parse_first_round_losers, parse_season
+from ace_scout.sources.base import draw_round_losers, round_losers
+from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from
+from ace_scout.sources.wikipedia import parse_draw_page, parse_round_losers, parse_season
 
-from .helpers import FixtureClient, load
+from .helpers import FIXTURES, FixtureClient, load
 
 
 class WikipediaTest(unittest.TestCase):
@@ -34,14 +35,16 @@ class WikipediaTest(unittest.TestCase):
         self.assertEqual(sum(1 for e in draw.entries if e.player and e.seed and e.seed.isdigit()), 32)
 
 
-    def test_first_round_losers(self) -> None:
-        losers = parse_first_round_losers(load("wikipedia_2026_brisbane_ms.json")["parse"]["wikitext"])
-        self.assertEqual(len(losers), 16)
-        self.assertIn("Tomáš Macháč", [p.name for p in losers])
+    def test_round_losers(self) -> None:
+        wikitext = load("wikipedia_2026_brisbane_ms.json")["parse"]["wikitext"]
+        losers = parse_round_losers(wikitext, 32)
+        self.assertEqual({r: len(p) for r, p in losers.items()}, {"R32": 16, "R16": 8, "QF": 4, "SF": 2, "F": 1})
+        self.assertIn("Tomáš Macháč", [p.name for p in losers["R32"]])
+        self.assertEqual(losers["F"][0].name, "Brandon Nakashima")
         # Seeds with a bye are not first round losers
-        self.assertEqual(len(parse_first_round_losers(load("wikipedia_2026_indian_wells_ms.json")["parse"]["wikitext"])), 32)
-        # Round robin events have no first round
-        self.assertIsNone(parse_first_round_losers(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"]))
+        self.assertEqual(len(parse_round_losers(load("wikipedia_2026_indian_wells_ms.json")["parse"]["wikitext"], 128)["R128"]), 32)
+        # Round robin events: only the knockout rounds
+        self.assertEqual(set(parse_round_losers(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"], 8)), {"SF", "F"})
 
     def test_round_robin_page(self) -> None:
         draw, results = parse_draw_page(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"])
@@ -74,19 +77,43 @@ class GrandSlamFeedTest(unittest.TestCase):
         self.assertEqual(results.champion.ids["atp"], "Z355")
         self.assertTrue(all(p.ids.get("atp") for p in draw.players))
 
-    def test_us_open_first_round_losers_count_retirements(self) -> None:
+    def test_us_open_round_losers_count_retirements(self) -> None:
         draw, _ = parse_feed(load("usopen_2026_ms.json"), "atp")
-        self.assertEqual(len(first_round_losers(draw, "feed")), 64)
+        losers = draw_round_losers(draw, "feed")
+        self.assertEqual((len(losers["R128"]), len(losers["F"])), (64, 1))
 
 
-class FirstRoundLosersTest(unittest.TestCase):
+class TennisAbstractTest(unittest.TestCase):
+    def test_page_id(self) -> None:
+        registry = Registry.load()
+        self.assertEqual(page_id(2026, registry.get("brisbane")), "2026-0339/2026-brisbane")
+        self.assertTrue(page_id(2026, registry.get("australian-open")).startswith("2026-580/"))
+
+    def test_results_table(self) -> None:
+        size, matches, players = parse_tourney((FIXTURES / "tennisabstract_2026_brisbane.html").read_text())
+        self.assertEqual((size, len(matches)), (32, 31))
+        results = results_from(matches, players)
+        self.assertEqual((results.champion.short_name, results.runner_up.name), ("D. Medvedev", "Brandon Nakashima"))
+        losers = round_losers(size, matches, players, lists_all=False)
+        self.assertEqual({r: len(p) for r, p in losers.items()}, {"R32": 16, "R16": 8, "QF": 4, "SF": 2, "F": 1})
+        # Finished matches only: without the last first round match the round stays open
+        self.assertNotIn("R32", round_losers(size, matches[:-1], players, lists_all=False))
+        # Players who start in the second round had a bye, if their number is one ATP draws use
+        with_byes = [m for m in matches if m not in [m for m in matches if m.round == "R32"][:4]]
+        self.assertEqual(len(round_losers(size, with_byes, players, lists_all=False)["R32"]), 12)
+
+
+class RoundLosersTest(unittest.TestCase):
     def draw(self, *matches: Match) -> Draw:
         players = [Player(key="", name=n, short_name=n, country=None, ids={"x": n}) for n in "ABCD"]
         return Draw(size=4, entries=[Entry(player=pl) for pl in players], matches=list(matches))
 
-    def test_only_once_every_first_round_match_is_over(self) -> None:
-        done = Match(round="SF", players=("A", "B"), winner="A", completed=True)
-        self.assertEqual([p.name for p in first_round_losers(self.draw(done, Match(round="SF", players=("C", "D"), winner="D", completed=True)), "x")], ["B", "C"])
-        self.assertIsNone(first_round_losers(self.draw(done, Match(round="SF", players=("C", "D"), winner=None, completed=False)), "x"))
-        self.assertIsNone(first_round_losers(self.draw(done, Match(round="SF", players=("C", None), winner=None, completed=False)), "x"))
-        self.assertIsNone(first_round_losers(None, "x"))
+    def test_only_once_every_match_of_the_round_is_over(self) -> None:
+        sf1 = Match(round="SF", players=("A", "B"), winner="A", completed=True)
+        sf2 = Match(round="SF", players=("C", "D"), winner="D", completed=True)
+        final = Match(round="F", players=("A", "D"), winner=None, completed=False)
+        self.assertEqual([p.name for p in draw_round_losers(self.draw(sf1, sf2, final), "x")["SF"]], ["B", "C"])
+        self.assertNotIn("F", draw_round_losers(self.draw(sf1, sf2, final), "x"))
+        self.assertEqual(draw_round_losers(self.draw(sf1, Match(round="SF", players=("C", "D"), winner=None, completed=False)), "x"), {})
+        self.assertEqual(draw_round_losers(self.draw(sf1, Match(round="SF", players=("C", None), winner=None, completed=False)), "x"), {})
+        self.assertEqual(draw_round_losers(None, "x"), {})

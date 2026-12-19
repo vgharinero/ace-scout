@@ -98,11 +98,13 @@ us_open.facts["draw"].status            # 'confirmed'
 us_open.facts["draw"].sources           # ['espn', 'wikipedia']
 us_open.results.champion.key            # 'atp:Z355'
 [p.short_name for p in us_open.draw.players][:3]
+us_open.losers("QF")                    # who lost in the quarterfinals, once all four are played
+us_open.exits["atp:Z355"]               # 'W': the round each player went out in
 us_open.explain("results")              # the raw observations behind a field
 us_open.errors                          # sources that could not be read this time
 ```
 
-Each field of an `Edition` is a `Fact` with `value`, `status`, `sources` and `dissent`. The package is typed (`py.typed`).
+Each field of an `Edition` is a `Fact` with `value`, `status`, `sources` and `dissent`. The losers of each round are facts too (`losers_R32`, `losers_QF`...), settled once every match of the round is over. The package is typed (`py.typed`).
 
 ## How it works
 
@@ -119,10 +121,11 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 
 | Source | Gives | Weight | Terms |
 | --- | --- | --- | --- |
-| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, week and finals; draw pages with seeds and first-round results | category, surface 1.0 · draw 0.7 · results 0.8 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results 0.9 | Undocumented public API |
+| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, week and finals; draw pages with seeds and every round | category, surface 1.0 · draw 0.7 · results 0.8 · rounds 0.7 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results, rounds 0.9 | Undocumented public API |
 | [Wikidata](https://www.wikidata.org/) Query Service | Official ATP and WTA ids of the players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites |
+| [Tennis Abstract](https://www.tennisabstract.com/) | Every main-draw match played in a tournament, with the winner | results, rounds 0.8 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
 | Built-in registry | City, country, time zone and each source's ids for 60 tournaments | category, surface 0.6 | MIT, this project |
 
 > [!NOTE]
@@ -134,7 +137,7 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 > [!TIP]
 > Running ace-scout on a schedule? Put your own contact in the User-Agent with `--user-agent` or `ACE_SCOUT_USER_AGENT`, as the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks. Keep it honest: never pass ace-scout off as a web browser.
 
-Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. That leaves match statistics (aces, double faults) out of reach: ESPN publishes none for tennis, the Grand Slam statistics feeds refuse automated clients and atptour.com's robots.txt disallows its match stats pages. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
+Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. Match statistics are scarce: ESPN publishes none for tennis, the Grand Slam statistics feeds refuse automated clients and atptour.com's robots.txt disallows its match stats pages. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
 
 ## Tournament lifecycle
 
@@ -154,7 +157,7 @@ ace-scout started as the data pipeline of [Ace Masters](https://github.com/vghar
 - **Calendar fields** are written always.
 - **`players`** is written once the draw is confirmed, which opens voting in the app.
 - **`results`** is written once confirmed, which is what the game's scoring reads. It includes `first_round_losers` once the sources agree on every first-round match, spelled like `players[].draw_name`.
-- **`most_aces`** and **`most_double_faults`** are never written. No open source publishes match statistics (see [Sources](#sources)), so the game scores without them, and an admin can enter them by hand.
+- **`most_aces`** and **`most_double_faults`** are not written yet. The only open source found for them is Tennis Abstract's tournament statistics, and ace-scout does not confirm a value from a single source that is not the authority for it. The game scores without them.
 
 Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development. Ace Masters runs the sync every hour from GitHub Actions, then scores the tournaments that have results: see its [`sync.yml`](https://github.com/vgharinero/ace-masters/blob/main/.github/workflows/sync.yml), or the copy in [`examples/github-actions`](examples/github-actions/ace-masters-sync.yml).
 

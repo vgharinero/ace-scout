@@ -76,12 +76,19 @@ class SinksTest(unittest.TestCase):
         self.assertTrue(set(losers) <= {p["draw_name"] for p in doc["players"]})
         self.assertNotIn("most_aces", doc["results"])
 
+    def test_rounds(self) -> None:
+        edition = Scout(client=FixtureClient()).edition("brisbane", 2026)
+        self.assertEqual(edition.facts["losers_QF"].sources, ["espn", "tennisabstract", "wikipedia"])
+        self.assertEqual(edition.facts["first_round_losers"].value, edition.losers("R32"))
+        exits = edition.exits
+        self.assertEqual((len(exits), list(exits.values()).count("R32"), exits[edition.results.champion.key]), (32, 16, "W"))
+
     def test_unconfirmed_draw_is_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026)
         self.assertNotIn("players", ace_masters_document(edition))
 
     def test_unconfirmed_first_round_losers_are_not_published(self) -> None:
-        edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026)
+        edition = Scout(client=FixtureClient(), disabled=("wikipedia", "tennisabstract")).edition("brisbane", 2026)
         self.assertEqual(edition.facts["first_round_losers"].status, "provisional")
         self.assertNotIn("first_round_losers", ace_masters_document(edition).get("results", {}))
 

@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, first_round_losers, subject
+from .base import Source, SourceInfo, draw_round_losers, round_observations, subject
 
 BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/tennis/{tour}/scoreboard"
 SINGLES = {"atp": "Men's Singles", "wta": "Women's Singles"}
@@ -175,7 +175,7 @@ class Espn(Source):
         homepage="https://www.espn.com/tennis/",
         license="Undocumented public API. Personal, non-commercial use; check ESPN's terms.",
         notes="Whole season in one request: events, draws, match times (UTC) and results.",
-        fields=("starts_at", "ends_at", "draw", "results", "first_round_losers"),
+        fields=("starts_at", "ends_at", "draw", "results", "round_losers"),
     )
 
     def season(self, season: int, tour: Tour) -> list[Observation]:
@@ -223,7 +223,7 @@ class Espn(Source):
                 draw, results, first_match = parse_singles(grouping)
                 add("draw", draw)
                 add("results", results)
-                add("first_round_losers", first_round_losers(draw, self.name))
+                observations.extend(round_observations(subj, self.name, url, draw_round_losers(draw, self.name)))
                 add("starts_at", first_match)
                 add("first_day", first_day(grouping))
         return [obs for obs in observations if obs.value is not None]

@@ -18,7 +18,7 @@ from typing import Any
 from ..http import SourceNotFound
 from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, first_round_losers, subject
+from .base import Source, SourceInfo, draw_round_losers, round_observations, subject
 
 FEEDS = {
     "usopen": "https://www.usopen.org/en_US/scores/feeds/{season}/draws/{event}.json",
@@ -110,7 +110,7 @@ class GrandSlamFeeds(Source):
         homepage="https://www.usopen.org/",
         license="Public JSON used by the official sites. Facts only; check each event's terms.",
         notes="Authoritative draws and results for their own event, with official player ids.",
-        fields=("draw", "results", "first_round_losers"),
+        fields=("draw", "results", "round_losers"),
     )
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
@@ -127,6 +127,6 @@ class GrandSlamFeeds(Source):
         subj = subject(tour, season, tournament.key)
         return [
             Observation(subject=subj, field=field, value=value, source=feed, url=url)
-            for field, value in (("draw", draw), ("results", results), ("first_round_losers", first_round_losers(draw, "feed")))
+            for field, value in (("draw", draw), ("results", results))
             if value is not None
-        ]
+        ] + round_observations(subj, feed, url, draw_round_losers(draw, "feed"))

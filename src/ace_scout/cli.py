@@ -137,12 +137,20 @@ def cmd_draw(args: argparse.Namespace) -> None:
         return print(draw_csv(edition), end="")
     if not edition.draw:
         return print(f"No main draw yet for {edition.key} {edition.season}.")
+    exits = edition.exits
     rows = [
-        [str(i), e.seed or "", e.player.short_name if e.player else f"({e.placeholder})", (e.player.country or "") if e.player else "", e.player.key if e.player else ""]
+        [
+            str(i),
+            e.seed or "",
+            e.player.short_name if e.player else f"({e.placeholder})",
+            (e.player.country or "") if e.player else "",
+            exits.get(e.player.key, "") if e.player else "",
+            e.player.key if e.player else "",
+        ]
         for i, e in enumerate(edition.draw.entries, start=1)
         if e.placeholder != "bye"
     ]
-    print(_table(rows, ["#", "seed", "player", "ctry", "id"]))
+    print(_table(rows, ["#", "seed", "player", "ctry", "out", "id"]))
 
 
 def cmd_explain(args: argparse.Namespace) -> None:
@@ -242,7 +250,7 @@ def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--season", type=int, default=datetime.now(UTC).year, help="season (default: current year)")
     common.add_argument("--tour", choices=["atp"], default="atp", help="tour (WTA support is on the roadmap)")
-    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (wikipedia, espn, slams, wikidata); repeatable")
+    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (wikipedia, espn, slams, tennisabstract, wikidata); repeatable")
     common.add_argument("--user-agent", help="User-Agent to send, e.g. with your own contact (default: $ACE_SCOUT_USER_AGENT or ace-scout's)")
     common.add_argument("--offline", action="store_true", help="only use cached responses")
     common.add_argument("--no-cache", action="store_true", help="do not read or write the response cache")

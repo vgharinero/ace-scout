@@ -4,6 +4,16 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Tennis Abstract as a source: the results page of each ATP tournament, addressed by its ATP id, with every main-draw match played. It votes on results and on rounds.
+- Rounds: the losers of every round (`losers_R128` to `losers_F`) are settled by consensus once all of the round's matches are over, with `Edition.losers(round)` and `Edition.exits`, the round each player went out in. `ace-scout draw` shows it in an `out` column, and the JSON and CSV outputs include it.
+- `first_round_losers` is now the losers of the draw's first round, whatever its size.
+
+### Changed
+
+- Player names match when one drops a second family name ("Daniel Merida Aguilar" and "Daniel Merida").
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

@@ -10,17 +10,19 @@ from typing import Any
 from . import consensus, lifecycle
 from .http import HttpClient, SourceError
 from .identity import PlayerIndex
-from .models import Draw, Entry, Fact, Observation, Player, Results, Tour
+from .models import ROUNDS, Draw, Entry, Fact, Observation, Player, Results, Tour
 from .registry import Registry, TournamentInfo
-from .sources.base import Source, subject
+from .sources.base import Source, first_round, subject
 from .sources.espn import Espn
 from .sources.slams import GrandSlamFeeds
+from .sources.tennisabstract import TennisAbstract
 from .sources.wikidata import official_ids
 from .sources.wikipedia import Wikipedia
 
 # Wikipedia goes first: its season table is where tournaments missing from the registry are discovered
-SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds}
-FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results", "first_round_losers")
+SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds, "tennisabstract": TennisAbstract}
+FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results")
+ROUND_FIELDS = tuple(f"losers_{name}" for name in ROUNDS)
 
 
 @dataclass
@@ -53,6 +55,19 @@ class Edition:
     def first_round_losers(self) -> list[Player] | None:
         return self["first_round_losers"]
 
+    def losers(self, round: str) -> list[Player] | None:
+        """The players who lost in ``round`` ("R32", "QF"...), once every match of it is over."""
+        return self[f"losers_{round}"]
+
+    @property
+    def exits(self) -> dict[str, str]:
+        """The round each player went out in, by player key, for the rounds settled so far.
+        The champion's value is "W"."""
+        out = {p.key: name for name in ROUNDS for p in self.losers(name) or []}
+        if self.results:
+            out[self.results.champion.key] = "W"
+        return out
+
     @property
     def starts_at(self) -> datetime | None:
         return self["starts_at"]
@@ -69,6 +84,8 @@ class Edition:
         return lifecycle.phase(self.facts["draw"], self.facts["results"], self.facts["starts_at"], self.draw_state, now)
 
     def explain(self, name: str) -> list[Observation]:
+        if name == "first_round_losers" and self.draw and first_round(self.draw.size):
+            name = f"losers_{first_round(self.draw.size)}"
         return [obs for obs in self.observations if obs.field == name]
 
 
@@ -171,12 +188,16 @@ class Scout:
             latest[(obs.source, obs.field)] = obs
         observations = list(latest.values())
 
-        facts = {name: consensus.resolve(name, observations) for name in FIELDS}
+        facts = {name: consensus.resolve(name, observations) for name in FIELDS + ROUND_FIELDS}
         index = _player_index(observations, tour)
         facts["draw"] = replace(facts["draw"], value=_canonical_draw(facts["draw"].value, index))
         facts["results"] = replace(facts["results"], value=_canonical_results(facts["results"].value, index))
-        losers = facts["first_round_losers"].value
-        facts["first_round_losers"] = replace(facts["first_round_losers"], value=[_canonical(p, index) for p in losers] if losers else None)
+        for name in ROUND_FIELDS:
+            losers = facts[name].value
+            facts[name] = replace(facts[name], value=[_canonical(p, index) for p in losers] if losers else None)
+        # The first round depends on the size of the draw: 32 players start in the R32
+        first = first_round(facts["draw"].value.size) if facts["draw"].value else None
+        facts["first_round_losers"] = facts[f"losers_{first}"] if first else Fact(value=None, status="unknown")
         facts["starts_at"] = self._starts_at(observations, tournament)
         facts["ends_at"] = self._ends_at(observations, tournament)
         return Edition(tournament=tournament, season=season, tour=tour, facts=facts, observations=observations, errors=dict(errors))

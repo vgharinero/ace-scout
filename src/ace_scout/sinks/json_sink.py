@@ -7,10 +7,10 @@ import io
 from datetime import datetime
 from typing import Any
 
-from ..models import Player, to_jsonable
+from ..models import ROUNDS, Player, to_jsonable
 from ..scout import Edition
 
-FACT_FIELDS = ("name", "category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers")
+FACT_FIELDS = ("name", "category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers", *(f"losers_{r}" for r in ROUNDS))
 
 
 def player_dict(player: Player | None) -> dict[str, Any] | None:
@@ -43,10 +43,11 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
         "ends_at": to_jsonable(edition.ends_at),
         "results": None,
         "first_round_losers": None,
+        "rounds": {},
         "provenance": {
             name: {"status": fact.status, "sources": fact.sources, **({"dissent": sorted(fact.dissent)} if fact.dissent else {})}
             for name, fact in edition.facts.items()
-            if name in FACT_FIELDS
+            if name in FACT_FIELDS and not (name.startswith("losers_") and fact.status == "unknown")
         },
     }
     if edition.results:
@@ -58,10 +59,16 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
         }
     if edition.first_round_losers:
         document["first_round_losers"] = [player_dict(p) for p in edition.first_round_losers]
+    # The losers of each round settled so far
+    document["rounds"] = {r: [player_dict(p) for p in losers] for r in ROUNDS if (losers := edition.losers(r))}
+    exits = edition.exits
     if with_draw and edition.draw:
         document["draw"] = {
             "size": edition.draw.size,
-            "entries": [{"player": player_dict(e.player), "seed": e.seed, "placeholder": e.placeholder} for e in edition.draw.entries],
+            "entries": [
+                {"player": player_dict(e.player), "seed": e.seed, "placeholder": e.placeholder, "exit": exits.get(e.player.key) if e.player else None}
+                for e in edition.draw.entries
+            ],
         }
     if edition.errors:
         document["errors"] = edition.errors
@@ -85,8 +92,9 @@ def calendar_csv(editions: list[Edition]) -> str:
 def draw_csv(edition: Edition) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
-    writer.writerow(["slot", "seed", "player", "short_name", "country", "player_key", "placeholder"])
+    writer.writerow(["slot", "seed", "player", "short_name", "country", "player_key", "placeholder", "exit"])
+    exits = edition.exits
     for slot, entry in enumerate(edition.draw.entries if edition.draw else [], start=1):
         p = entry.player
-        writer.writerow([slot, entry.seed or "", p.name if p else "", p.short_name if p else "", p.country if p else "", p.key if p else "", entry.placeholder or ""])
+        writer.writerow([slot, entry.seed or "", p.name if p else "", p.short_name if p else "", p.country if p else "", p.key if p else "", entry.placeholder or "", exits.get(p.key, "") if p else ""])
     return buffer.getvalue()

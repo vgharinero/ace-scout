@@ -8,3 +8,4 @@ Responses saved from the real sources, so the tests run offline. They are cut do
 | `wikidata_brisbane_ids.json` | [Wikidata](https://www.wikidata.org/) Query Service, ATP player ids (P536) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `espn_scoreboard_*.json` | ESPN's public scoreboard API, Brisbane International only | Match facts (players, dates, results) |
 | `usopen_2026_ms.json` | The US Open's public draw feed, men's singles | Match facts (players, ids, results) |
+| `tennisabstract_2026_brisbane.html` | [Tennis Abstract](https://www.tennisabstract.com/)'s results page for Brisbane 2026: the title and the first columns of the singles results table | Match facts (players, rounds, scores) |

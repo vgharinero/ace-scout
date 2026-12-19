@@ -21,6 +21,7 @@ class NamesTest(unittest.TestCase):
         self.assertTrue(same_name("Chak Lam Coleman Wong", "Coleman Wong"))
         self.assertTrue(same_name("Tseng Chun-hsin", "Chun-Hsin Tseng"))
         self.assertTrue(same_name("SoonWoo Kwon", "Kwon Soon-woo"))
+        self.assertTrue(same_name("Daniel Merida Aguilar", "Daniel Merida"))
 
     def test_different_players(self) -> None:
         self.assertFalse(same_name("Francisco Cerundolo", "Juan Manuel Cerundolo"))

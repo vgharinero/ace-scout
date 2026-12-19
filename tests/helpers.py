@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from ace_scout.http import SourceError
+from ace_scout.http import SourceError, SourceNotFound
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -40,4 +40,13 @@ class FixtureClient:
                 for title, value in ids.items()
             ]
             return {"results": {"bindings": rows}}
+        raise SourceError(f"offline: {url}")
+
+    def get_text(self, url: str, params: dict[str, Any] | None = None, ttl: float = 0, api_policy: str | None = None, **options: Any) -> str:
+        self.requests.append((url, params))
+        if "tennisabstract.com" in url:
+            page = {"2026-0339/2026-brisbane": "tennisabstract_2026_brisbane.html"}.get((params or {}).get("t"))
+            if page is None:
+                raise SourceNotFound(f"offline: {url}")
+            return (FIXTURES / page).read_text()
         raise SourceError(f"offline: {url}")
