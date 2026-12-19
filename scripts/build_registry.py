@@ -18,7 +18,6 @@ from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from ace_scout.http import HttpClient  # noqa: E402
-from ace_scout.identity import strip_accents  # noqa: E402
 from ace_scout.registry import slug, words  # noqa: E402
 from ace_scout.sources.espn import BASE_URL, parse_time  # noqa: E402
 from ace_scout.sources.wikipedia import API_POLICY, API_URL, api_params, parse_season  # noqa: E402
