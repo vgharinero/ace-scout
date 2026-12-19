@@ -14,7 +14,7 @@ from ..http import SourceNotFound
 from ..identity import short_name
 from ..models import ROUNDS, Match, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, round_losers, round_observations, subject
+from .base import Source, SourceInfo, match_observation, parse_score, round_losers, round_observations, subject
 
 URL = "https://www.tennisabstract.com/cgi-bin/tourney.cgi"
 
@@ -63,7 +63,8 @@ def parse_tourney(page: str) -> tuple[int | None, list[Match], dict[str, Player]
         for player in (winner, loser):
             players.setdefault(player.ids["tennisabstract"], player)
         a, b = winner.ids["tennisabstract"], loser.ids["tennisabstract"]
-        matches.append(Match(round=name, players=(a, b), winner=a, completed=True))
+        score = parse_score(html.unescape(re.sub(r"<[^>]+>", "", cells[6]))) if len(cells) > 6 else None
+        matches.append(Match(round=name, players=(a, b), winner=a, completed=True, score=score))
     if not matches:
         return None, [], players
     first = min(ROUNDS.index(m.round) for m in matches)
@@ -86,7 +87,7 @@ class TennisAbstract(Source):
         homepage="https://www.tennisabstract.com/",
         license="Facts only. Its data comes from Jeff Sackmann's projects, published under CC BY-NC-SA 4.0: credit Tennis Abstract, non-commercial use.",
         notes="Every main draw match played in a tournament, with the winner, for ATP tour-level events.",
-        fields=("results", "round_losers"),
+        fields=("results", "round_losers", "matches"),
     )
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
@@ -109,4 +110,8 @@ class TennisAbstract(Source):
         results = results_from(matches, players)
         if results:
             observations.append(Observation(subject=subj, field="results", value=results, source=self.name, url=url))
-        return observations + round_observations(subj, self.name, url, round_losers(size, matches, players, lists_all=False))
+        return (
+            observations
+            + round_observations(subj, self.name, url, round_losers(size, matches, players, lists_all=False))
+            + match_observation(subj, self.name, url, matches, players)
+        )

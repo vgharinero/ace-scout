@@ -18,7 +18,7 @@ from typing import Any
 from ..http import SourceNotFound
 from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, draw_round_losers, round_observations, subject
+from .base import Source, SourceInfo, draw_round_losers, match_observation, round_observations, score_text, subject
 
 FEEDS = {
     "usopen": "https://www.usopen.org/en_US/scores/feeds/{season}/draws/{event}.json",
@@ -57,6 +57,19 @@ def _round(code: str, total_rounds: int) -> str | None:
     return None
 
 
+def _score(match: dict[str, Any]) -> str | None:
+    """The score from the winner's side: ``scores.sets`` holds both teams' games of each set."""
+    first_won = bool((match.get("team1") or {}).get("won"))
+    sets = []
+    for games in (match.get("scores") or {}).get("sets") or []:
+        if len(games) < 2 or not str(games[0].get("score", "")).isdigit() or not str(games[1].get("score", "")).isdigit():
+            continue
+        won, lost = (games[0], games[1]) if first_won else (games[1], games[0])
+        breaks = [int(g["tiebreak"]) for g in (won, lost) if str(g.get("tiebreak") or "").isdigit()]
+        sets.append((int(won["score"]), int(lost["score"]), min(breaks) if breaks else None))
+    return score_text(sets)
+
+
 def parse_feed(data: dict[str, Any], tour: Tour) -> tuple[Draw | None, Results | None]:
     total_rounds = int(data.get("totalRounds") or 7)
     size = int(data.get("drawSize") or 2**total_rounds)
@@ -89,7 +102,8 @@ def parse_feed(data: dict[str, Any], tour: Tour) -> tuple[Draw | None, Results |
                 winner = player.ids["feed"]
         # Retirements and walkovers have their own status codes: a named winner means it is over
         completed = winner is not None or match.get("statusCode") == "D" or match.get("status") == "Completed"
-        matches.append(Match(round=canonical, players=(pair + [None, None])[:2], winner=winner, completed=completed))
+        score = _score(match) if winner else None
+        matches.append(Match(round=canonical, players=(pair + [None, None])[:2], winner=winner, completed=completed, score=score))
 
     draw = Draw(size=size, entries=entries, matches=matches) if any(e.player for e in entries) else None
 
@@ -110,7 +124,7 @@ class GrandSlamFeeds(Source):
         homepage="https://www.usopen.org/",
         license="Public JSON used by the official sites. Facts only; check each event's terms.",
         notes="Authoritative draws and results for their own event, with official player ids.",
-        fields=("draw", "results", "round_losers"),
+        fields=("draw", "results", "round_losers", "matches"),
     )
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
@@ -129,4 +143,6 @@ class GrandSlamFeeds(Source):
             Observation(subject=subj, field=field, value=value, source=feed, url=url)
             for field, value in (("draw", draw), ("results", results))
             if value is not None
-        ] + round_observations(subj, feed, url, draw_round_losers(draw, "feed"))
+        ] + round_observations(subj, feed, url, draw_round_losers(draw, "feed")) + (
+            match_observation(subj, feed, url, draw.matches, {p.ids["feed"]: p for p in draw.players}) if draw else []
+        )

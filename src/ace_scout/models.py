@@ -47,6 +47,7 @@ class Match:
     winner: str | None = None
     scheduled_at: datetime | None = None
     completed: bool = False
+    score: str | None = None  # games of each set from the winner's side: "6-2 7-6(1)"
 
 
 @dataclass
@@ -62,6 +63,40 @@ class Draw:
     @property
     def open_slots(self) -> int:
         return sum(1 for entry in self.entries if entry.player is None and entry.placeholder != "bye")
+
+
+@dataclass
+class MatchReport:
+    """One main draw match as a source reports it, with players instead of the source's ids."""
+
+    round: str
+    players: tuple[Player, Player]
+    winner: Player | None = None
+    score: str | None = None
+    scheduled_at: datetime | None = None
+    completed: bool = False
+
+
+@dataclass
+class SettledMatch:
+    """A match after consensus: the winner and the score agreed by the sources that report it.
+
+    ``status`` is the status of the winner (``unknown`` until the match is over); ``score_status``
+    that of the score. ``scheduled_at`` is the start time in UTC, when a source gives one.
+    """
+
+    round: str
+    players: tuple[Player, Player]
+    winner: Player | None
+    score: str | None
+    scheduled_at: datetime | None
+    status: FactStatus
+    score_status: FactStatus
+    sources: list[str] = field(default_factory=list)
+
+    @property
+    def completed(self) -> bool:
+        return self.winner is not None
 
 
 @dataclass

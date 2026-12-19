@@ -41,6 +41,8 @@ Observation(subject="atp/2026/wimbledon", field="draw", value=Draw(...), source=
 
 For draws, the winning group returns its most complete member: a draw with the qualifiers already placed beats one that still has open slots.
 
+Matches are settled one by one. Each source reports the matches whose two players it knows; after identity, a match is its round plus its pair of players. The sources that report it vote on the winner and, among those that agree on the winner, on the score (always written from the winner's side, `7-6(4)` with the loser's tie-break points). The start time comes from the source with the highest weight for start times. Two players meet once per tournament, so a pair filed under two rounds keeps the round with the most support: a source that misfiles a match does not create a second one.
+
 ## Identity
 
 Sources disagree on names: accents, middle names, family name first, hyphens. `same_name` compares names token by token, without accents, allowing missing middle names and initials, a dropped second family name ("Daniel Merida Aguilar" and "Daniel Merida"), a different order, and joined tokens ("SoonWoo" and "Soon-woo"). `PlayerIndex` merges the players of every observation of an edition, using the country to keep namesakes apart, and keeps every id it has seen. Official ATP ids come from the Grand Slam feeds or from Wikidata, through the Wikipedia article each draw links to.

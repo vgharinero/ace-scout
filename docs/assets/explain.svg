@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 198" width="984" height="198" role="img" aria-label="Output of ace-scout explain brisbane results --season 2026">
-<rect width="984" height="198" rx="10" fill="#10223a"/>
-<rect width="984" height="40" rx="10" fill="#0b1726"/><rect y="30" width="984" height="10" fill="#0b1726"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1085 238" width="1085" height="238" role="img" aria-label="Output of ace-scout explain brisbane results --season 2026">
+<rect width="1085" height="238" rx="10" fill="#10223a"/>
+<rect width="1085" height="40" rx="10" fill="#0b1726"/><rect y="30" width="1085" height="10" fill="#0b1726"/>
 <circle cx="22" cy="20.0" r="6" fill="#ff5f57"/>
 <circle cx="42" cy="20.0" r="6" fill="#febc2e"/>
 <circle cx="62" cy="20.0" r="6" fill="#28c840"/>
-<text x="492.0" y="25.0" fill="#8b98a9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" text-anchor="middle">ace-scout</text>
+<text x="542.5" y="25.0" fill="#8b98a9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" text-anchor="middle">ace-scout</text>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#e6edf3">
 <text x="22" y="74" fill="#ff7a1a">$</text>
 <text x="38.8" y="74" font-weight="bold" textLength="403.2" lengthAdjust="spacingAndGlyphs">ace-scout explain brisbane results --season 2026</text>
@@ -24,36 +24,52 @@
 <text x="610.0" y="94" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
 <text x="635.2" y="94" textLength="75.6" lengthAdjust="spacingAndGlyphs">Michelsen</text>
 <text x="47.2" y="114" textLength="33.6" lengthAdjust="spacingAndGlyphs">espn</text>
-<text x="139.6" y="114" textLength="50.4" lengthAdjust="spacingAndGlyphs">weight</text>
-<text x="198.4" y="114" textLength="25.2" lengthAdjust="spacingAndGlyphs">0.9</text>
-<text x="240.4" y="114" fill="#3fb950" textLength="50.4" lengthAdjust="spacingAndGlyphs">agrees</text>
-<text x="316.0" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">D.</text>
-<text x="341.2" y="114" textLength="67.2" lengthAdjust="spacingAndGlyphs">Medvedev</text>
-<text x="416.8" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">d.</text>
-<text x="442.0" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">B.</text>
-<text x="467.2" y="114" textLength="75.6" lengthAdjust="spacingAndGlyphs">Nakashima</text>
-<text x="551.2" y="114" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
-<text x="568.0" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">SF</text>
-<text x="593.2" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
-<text x="618.4" y="114" textLength="84.0" lengthAdjust="spacingAndGlyphs">Kovacevic,</text>
-<text x="710.8" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
-<text x="736.0" y="114" textLength="75.6" lengthAdjust="spacingAndGlyphs">Michelsen</text>
-<text x="139.6" y="134" fill="#8b98a9" textLength="571.2" lengthAdjust="spacingAndGlyphs">https://www.espn.com/tennis/scoreboard/tournament/_/eventId/970-2026</text>
+<text x="173.2" y="114" textLength="50.4" lengthAdjust="spacingAndGlyphs">weight</text>
+<text x="232.0" y="114" textLength="25.2" lengthAdjust="spacingAndGlyphs">0.9</text>
+<text x="274.0" y="114" fill="#3fb950" textLength="50.4" lengthAdjust="spacingAndGlyphs">agrees</text>
+<text x="349.6" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">D.</text>
+<text x="374.8" y="114" textLength="67.2" lengthAdjust="spacingAndGlyphs">Medvedev</text>
+<text x="450.4" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">d.</text>
+<text x="475.6" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">B.</text>
+<text x="500.8" y="114" textLength="75.6" lengthAdjust="spacingAndGlyphs">Nakashima</text>
+<text x="584.8" y="114" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="601.6" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">SF</text>
+<text x="626.8" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="652.0" y="114" textLength="84.0" lengthAdjust="spacingAndGlyphs">Kovacevic,</text>
+<text x="744.4" y="114" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="769.6" y="114" textLength="75.6" lengthAdjust="spacingAndGlyphs">Michelsen</text>
+<text x="173.2" y="134" fill="#8b98a9" textLength="571.2" lengthAdjust="spacingAndGlyphs">https://www.espn.com/tennis/scoreboard/tournament/_/eventId/970-2026</text>
 <text x="47.2" y="154" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
-<text x="139.6" y="154" textLength="50.4" lengthAdjust="spacingAndGlyphs">weight</text>
-<text x="198.4" y="154" textLength="25.2" lengthAdjust="spacingAndGlyphs">0.8</text>
-<text x="240.4" y="154" fill="#3fb950" textLength="50.4" lengthAdjust="spacingAndGlyphs">agrees</text>
-<text x="316.0" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">D.</text>
-<text x="341.2" y="154" textLength="67.2" lengthAdjust="spacingAndGlyphs">Medvedev</text>
-<text x="416.8" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">d.</text>
-<text x="442.0" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">B.</text>
-<text x="467.2" y="154" textLength="75.6" lengthAdjust="spacingAndGlyphs">Nakashima</text>
-<text x="551.2" y="154" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
-<text x="568.0" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">SF</text>
-<text x="593.2" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
-<text x="618.4" y="154" textLength="84.0" lengthAdjust="spacingAndGlyphs">Michelsen,</text>
-<text x="710.8" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
-<text x="736.0" y="154" textLength="75.6" lengthAdjust="spacingAndGlyphs">Kovacevic</text>
-<text x="139.6" y="174" fill="#8b98a9" textLength="613.2" lengthAdjust="spacingAndGlyphs">https://en.wikipedia.org/wiki/2026_Brisbane_International_–_Men&#x27;s_singles</text>
+<text x="173.2" y="154" textLength="50.4" lengthAdjust="spacingAndGlyphs">weight</text>
+<text x="232.0" y="154" textLength="25.2" lengthAdjust="spacingAndGlyphs">0.8</text>
+<text x="274.0" y="154" fill="#3fb950" textLength="50.4" lengthAdjust="spacingAndGlyphs">agrees</text>
+<text x="349.6" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">D.</text>
+<text x="374.8" y="154" textLength="67.2" lengthAdjust="spacingAndGlyphs">Medvedev</text>
+<text x="450.4" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">d.</text>
+<text x="475.6" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">B.</text>
+<text x="500.8" y="154" textLength="75.6" lengthAdjust="spacingAndGlyphs">Nakashima</text>
+<text x="584.8" y="154" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="601.6" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">SF</text>
+<text x="626.8" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="652.0" y="154" textLength="84.0" lengthAdjust="spacingAndGlyphs">Michelsen,</text>
+<text x="744.4" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="769.6" y="154" textLength="75.6" lengthAdjust="spacingAndGlyphs">Kovacevic</text>
+<text x="173.2" y="174" fill="#8b98a9" textLength="613.2" lengthAdjust="spacingAndGlyphs">https://en.wikipedia.org/wiki/2026_Brisbane_International_–_Men&#x27;s_singles</text>
+<text x="47.2" y="194" textLength="117.6" lengthAdjust="spacingAndGlyphs">tennisabstract</text>
+<text x="173.2" y="194" textLength="50.4" lengthAdjust="spacingAndGlyphs">weight</text>
+<text x="232.0" y="194" textLength="25.2" lengthAdjust="spacingAndGlyphs">0.8</text>
+<text x="274.0" y="194" fill="#3fb950" textLength="50.4" lengthAdjust="spacingAndGlyphs">agrees</text>
+<text x="349.6" y="194" textLength="16.8" lengthAdjust="spacingAndGlyphs">D.</text>
+<text x="374.8" y="194" textLength="67.2" lengthAdjust="spacingAndGlyphs">Medvedev</text>
+<text x="450.4" y="194" textLength="16.8" lengthAdjust="spacingAndGlyphs">d.</text>
+<text x="475.6" y="194" textLength="16.8" lengthAdjust="spacingAndGlyphs">B.</text>
+<text x="500.8" y="194" textLength="75.6" lengthAdjust="spacingAndGlyphs">Nakashima</text>
+<text x="584.8" y="194" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="601.6" y="194" textLength="16.8" lengthAdjust="spacingAndGlyphs">SF</text>
+<text x="626.8" y="194" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="652.0" y="194" textLength="84.0" lengthAdjust="spacingAndGlyphs">Michelsen,</text>
+<text x="744.4" y="194" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="769.6" y="194" textLength="75.6" lengthAdjust="spacingAndGlyphs">Kovacevic</text>
+<text x="173.2" y="214" fill="#8b98a9" textLength="638.4" lengthAdjust="spacingAndGlyphs">https://www.tennisabstract.com/cgi-bin/tourney.cgi?t=2026-0339/2026-brisbane</text>
 </g>
 </svg>

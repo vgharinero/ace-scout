@@ -7,7 +7,7 @@ import io
 from datetime import datetime
 from typing import Any
 
-from ..models import ROUNDS, Player, to_jsonable
+from ..models import ROUNDS, Player, SettledMatch, to_jsonable
 from ..scout import Edition
 
 FACT_FIELDS = ("name", "category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers", *(f"losers_{r}" for r in ROUNDS))
@@ -17,6 +17,19 @@ def player_dict(player: Player | None) -> dict[str, Any] | None:
     if player is None:
         return None
     return {"key": player.key, "name": player.name, "short_name": player.short_name, "country": player.country, "ids": player.ids}
+
+
+def match_dict(match: SettledMatch) -> dict[str, Any]:
+    return {
+        "round": match.round,
+        "players": [player_dict(p) for p in match.players],
+        "winner": match.winner.key if match.winner else None,
+        "score": match.score,
+        "scheduled_at": to_jsonable(match.scheduled_at),
+        "status": match.status,
+        "score_status": match.score_status,
+        "sources": match.sources,
+    }
 
 
 def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool = True) -> dict[str, Any]:
@@ -70,6 +83,8 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
                 for e in edition.draw.entries
             ],
         }
+    if with_draw and edition.matches:
+        document["matches"] = [match_dict(m) for m in edition.matches]
     if edition.errors:
         document["errors"] = edition.errors
     return document

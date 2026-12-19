@@ -19,7 +19,7 @@ from .http import HttpClient
 from .models import Draw, Player, Results, to_jsonable
 from .scout import SOURCES, Edition, Scout
 from .sinks import firestore
-from .sinks.json_sink import calendar_csv, draw_csv, edition_dict
+from .sinks.json_sink import calendar_csv, draw_csv, edition_dict, match_dict
 
 STATUS_MARK = {"confirmed": "✓", "provisional": "~", "disputed": "!", "unknown": "?"}
 
@@ -124,7 +124,10 @@ def cmd_show(args: argparse.Namespace) -> None:
     for name in ("category", "surface", "indoor", "starts_at", "ends_at", "draw", "results", "first_round_losers"):
         fact = edition.facts[name]
         rows.append([name, STATUS_MARK[fact.status] + " " + fact.status, _summary(fact.value), ", ".join(fact.sources), ", ".join(sorted(fact.dissent))])
-    print(_table(rows, ["field", "status", "value", "sources", "disagreeing"]))
+    headers = ["field", "status", "value", "sources", "disagreeing"]
+    if not any(row[-1] for row in rows):
+        headers, rows = headers[:-1], [row[:-1] for row in rows]  # nobody disagrees: no empty column
+    print(_table(rows, headers))
     if edition.errors:
         print("\nunavailable sources: " + "; ".join(f"{k}: {v}" for k, v in edition.errors.items()))
 
@@ -153,6 +156,29 @@ def cmd_draw(args: argparse.Namespace) -> None:
     print(_table(rows, ["#", "seed", "player", "ctry", "out", "id"]))
 
 
+def cmd_matches(args: argparse.Namespace) -> None:
+    edition = _scout(args).edition(args.key, args.season, args.tour)
+    matches = [m for m in edition.matches if not args.round or m.round == args.round.upper()]
+    if args.format == "json":
+        return _emit([match_dict(m) for m in matches])
+    if not matches:
+        return print(f"No main draw matches yet for {edition.key} {edition.season}.")
+    rows = []
+    for m in matches:
+        a, b = m.players
+        rows.append([
+            m.round,
+            _local(edition, m.scheduled_at),
+            a.short_name,
+            "d." if m.winner else "vs",
+            b.short_name,
+            m.score or "",
+            STATUS_MARK[m.status] + " " + m.status if m.winner else "",
+            ", ".join(m.sources),
+        ])
+    print(_table(rows, ["rd", "local time", "player", "", "player", "score", "winner", "sources"]))
+
+
 def cmd_explain(args: argparse.Namespace) -> None:
     edition = _scout(args).edition(args.key, args.season, args.tour)
     fields = [args.field] if args.field else ["category", "surface", "starts_at", "draw", "results", "first_round_losers"]
@@ -164,12 +190,13 @@ def cmd_explain(args: argparse.Namespace) -> None:
         observations = edition.explain(name)
         if name == "starts_at" and "estimate" in fact.sources:
             observations += edition.explain("first_day")
+        width = max((len(o.source) for o in observations), default=10)
         for obs in sorted(observations, key=lambda o: -weight(o.source, o.field)):
             agrees = "agrees" if obs.source in fact.sources else "differs"
             value = _summary(obs.value) + (" (first main draw day)" if obs.field == "first_day" else "")
-            print(f"   {obs.source:10} weight {weight(obs.source, obs.field):.1f}  {agrees:7}  {value}")
+            print(f"   {obs.source:{width}} weight {weight(obs.source, obs.field):.1f}  {agrees:7}  {value}")
             if obs.url:
-                print(f"   {'':10} {obs.url}")
+                print(f"   {'':{width}} {obs.url}")
         if "estimate" in fact.sources:
             print("   estimate   no order of play yet: local midnight of the first main draw day (or the day before the tournament week)")
         print()
@@ -270,6 +297,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("key")
     p.add_argument("--format", choices=["table", "json", "csv"], default="table")
     p.set_defaults(func=cmd_draw)
+
+    p = sub.add_parser("matches", parents=[common], help="main draw matches of a tournament: times, winners and scores")
+    p.add_argument("key")
+    p.add_argument("--round", help="only one round: R128, R64, R32, R16, QF, SF or F")
+    p.add_argument("--format", choices=["table", "json"], default="table")
+    p.set_defaults(func=cmd_matches)
 
     p = sub.add_parser("explain", parents=[common], help="how each source voted for a field, and why a value won")
     p.add_argument("key")

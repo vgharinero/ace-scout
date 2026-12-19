@@ -5,9 +5,9 @@ from ace_scout.registry import Registry
 from ace_scout.sources.espn import Espn
 from ace_scout.sources.slams import parse_feed
 from ace_scout.models import Draw, Entry, Match, Player
-from ace_scout.sources.base import draw_round_losers, round_losers
+from ace_scout.sources.base import draw_round_losers, parse_score, round_losers
 from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from
-from ace_scout.sources.wikipedia import parse_draw_page, parse_round_losers, parse_season
+from ace_scout.sources.wikipedia import parse_bracket, parse_draw_page, parse_season
 
 from .helpers import FIXTURES, FixtureClient, load
 
@@ -35,16 +35,19 @@ class WikipediaTest(unittest.TestCase):
         self.assertEqual(sum(1 for e in draw.entries if e.player and e.seed and e.seed.isdigit()), 32)
 
 
-    def test_round_losers(self) -> None:
-        wikitext = load("wikipedia_2026_brisbane_ms.json")["parse"]["wikitext"]
-        losers = parse_round_losers(wikitext, 32)
+    def test_bracket_matches_and_rounds(self) -> None:
+        matches, players = parse_bracket(load("wikipedia_2026_brisbane_ms.json")["parse"]["wikitext"], 32)
+        losers = round_losers(32, matches, players)
         self.assertEqual({r: len(p) for r, p in losers.items()}, {"R32": 16, "R16": 8, "QF": 4, "SF": 2, "F": 1})
         self.assertIn("Tomáš Macháč", [p.name for p in losers["R32"]])
-        self.assertEqual(losers["F"][0].name, "Brandon Nakashima")
+        final = next(m for m in matches if m.round == "F")
+        self.assertEqual((players[final.winner].name, final.score), ("Daniil Medvedev", "6-2 7-6(1)"))
         # Seeds with a bye are not first round losers
-        self.assertEqual(len(parse_round_losers(load("wikipedia_2026_indian_wells_ms.json")["parse"]["wikitext"], 128)["R128"]), 32)
+        matches, players = parse_bracket(load("wikipedia_2026_indian_wells_ms.json")["parse"]["wikitext"], 128)
+        self.assertEqual(len(round_losers(128, matches, players)["R128"]), 32)
         # Round robin events: only the knockout rounds
-        self.assertEqual(set(parse_round_losers(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"], 8)), {"SF", "F"})
+        matches, players = parse_bracket(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"], 8)
+        self.assertEqual(set(round_losers(8, matches, players)), {"SF", "F"})
 
     def test_round_robin_page(self) -> None:
         draw, results = parse_draw_page(load("wikipedia_2026_atp_finals_singles.json")["parse"]["wikitext"])
@@ -62,6 +65,8 @@ class EspnTest(unittest.TestCase):
         self.assertEqual(found[("atp/2026/brisbane", "results")].champion.name, "Daniil Medvedev")
         # Voting closes with the first main draw match, in UTC
         self.assertEqual(found[("atp/2026/brisbane", "starts_at")], datetime(2026, 1, 4, 7, 5, tzinfo=UTC))
+        final = next(m for m in found[("atp/2026/brisbane", "matches")] if m.round == "F")
+        self.assertEqual((final.winner.name, final.score), ("Daniil Medvedev", "6-2 7-6(1)"))
 
     def test_before_the_draw(self) -> None:
         espn = Espn(FixtureClient(), Registry.load())
@@ -79,6 +84,7 @@ class GrandSlamFeedTest(unittest.TestCase):
 
     def test_us_open_round_losers_count_retirements(self) -> None:
         draw, _ = parse_feed(load("usopen_2026_ms.json"), "atp")
+        self.assertEqual(next(m for m in draw.matches if m.round == "F").score, "6-3 7-6(2) 5-7 6-2")
         losers = draw_round_losers(draw, "feed")
         self.assertEqual((len(losers["R128"]), len(losers["F"])), (64, 1))
 
@@ -101,6 +107,14 @@ class TennisAbstractTest(unittest.TestCase):
         # Players who start in the second round had a bye, if their number is one ATP draws use
         with_byes = [m for m in matches if m not in [m for m in matches if m.round == "R32"][:4]]
         self.assertEqual(len(round_losers(size, with_byes, players, lists_all=False)["R32"]), 12)
+
+
+class ScoreTest(unittest.TestCase):
+    def test_scores_from_the_winner_side(self) -> None:
+        self.assertEqual(parse_score("6-2 7-6 (7-1)"), "6-2 7-6(1)")
+        self.assertEqual(parse_score("7-6(4) 6-7(3) 7-5"), "7-6(4) 6-7(3) 7-5")
+        self.assertEqual(parse_score("6-3 2-1 RET"), "6-3 2-1")
+        self.assertIsNone(parse_score("W/O"))
 
 
 class RoundLosersTest(unittest.TestCase):

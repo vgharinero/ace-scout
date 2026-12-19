@@ -4,6 +4,22 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Matches: `Edition.matches` lists every main-draw match with its round, players, winner, score and start time, each settled by consensus among the sources that report it. Scores are written from the winner's side (`6-2 7-6(1)`).
+- `ace-scout matches KEY [--round R]`, and a `matches` list in the JSON output.
+- ESPN, Wikipedia, the Grand Slam feeds and Tennis Abstract report scores.
+
+### Fixed
+
+- A match that a source files under the wrong round is kept once, in the round the other sources agree on.
+
+### Changed
+
+- At round robin events, players who did not make the knockout stage go out in `RR`.
+- `ace-scout show` leaves out the `disagreeing` column when no source disagrees, and `explain` aligns long source names.
+- The README images share a wider canvas.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

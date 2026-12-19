@@ -4,7 +4,8 @@ from zoneinfo import ZoneInfo
 
 from ace_scout import Scout
 from ace_scout.lifecycle import phase
-from ace_scout.models import Fact
+from ace_scout.models import Fact, MatchReport, Observation, Player
+from ace_scout.scout import _player_index, _settle_matches
 from ace_scout.sinks.firestore import ace_masters_document, flag
 from ace_scout.sinks.json_sink import edition_dict
 
@@ -75,6 +76,32 @@ class SinksTest(unittest.TestCase):
         self.assertEqual(len(losers), 16)
         self.assertTrue(set(losers) <= {p["draw_name"] for p in doc["players"]})
         self.assertNotIn("most_aces", doc["results"])
+
+    def test_matches(self) -> None:
+        edition = Scout(client=FixtureClient()).edition("brisbane", 2026)
+        self.assertEqual(len(edition.matches), 31)
+        self.assertTrue(all(m.status == "confirmed" and m.score_status == "confirmed" for m in edition.matches))
+        final = edition.matches[-1]
+        self.assertEqual((final.round, final.winner.short_name, final.players[1].short_name, final.score), ("F", "D. Medvedev", "B. Nakashima", "6-2 7-6(1)"))
+        self.assertEqual(final.scheduled_at, datetime(2026, 1, 11, 8, 40, tzinfo=UTC))
+        self.assertEqual(final.sources, ["espn", "tennisabstract", "wikipedia"])
+
+    def test_a_pair_meets_in_one_round(self) -> None:
+        # ESPN files a match under the wrong round; the two other sources agree on the right one
+        a = Player(key="", name="Cameron Norrie", short_name="C. Norrie", country="GBR")
+        b = Player(key="", name="Alex de Minaur", short_name="A. de Minaur", country="AUS")
+        report = lambda rnd: [MatchReport(round=rnd, players=(a, b), winner=a, score="6-4 6-4", completed=True)]  # noqa: E731
+        observations = [
+            Observation(subject="", field="matches", value=report("R16"), source="espn"),
+            Observation(subject="", field="matches", value=report("R32"), source="wikipedia"),
+            Observation(subject="", field="matches", value=report("R32"), source="tennisabstract"),
+        ]
+        matches = _settle_matches(observations, _player_index(observations, "atp"))
+        self.assertEqual([(m.round, m.sources, m.status) for m in matches], [("R32", ["tennisabstract", "wikipedia"], "confirmed")])
+
+    def test_round_robin_exits(self) -> None:
+        exits = Scout(client=FixtureClient()).edition("atp-finals", 2026).exits
+        self.assertEqual(sorted(exits.values()), ["F", "RR", "RR", "RR", "RR", "SF", "SF", "W"])
 
     def test_rounds(self) -> None:
         edition = Scout(client=FixtureClient()).edition("brisbane", 2026)

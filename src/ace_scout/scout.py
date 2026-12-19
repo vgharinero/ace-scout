@@ -10,7 +10,7 @@ from typing import Any
 from . import consensus, lifecycle
 from .http import HttpClient, SourceError
 from .identity import PlayerIndex
-from .models import ROUNDS, Draw, Entry, Fact, Observation, Player, Results, Tour
+from .models import ROUNDS, Draw, Entry, Fact, MatchReport, Observation, Player, Results, SettledMatch, Tour
 from .registry import Registry, TournamentInfo
 from .sources.base import Source, first_round, subject
 from .sources.espn import Espn
@@ -35,6 +35,7 @@ class Edition:
     facts: dict[str, Fact]
     observations: list[Observation] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
+    matches: list[SettledMatch] = field(default_factory=list)  # main draw matches, by round and time
 
     def __getitem__(self, name: str) -> Any:
         return self.facts[name].value if name in self.facts else None
@@ -62,10 +63,13 @@ class Edition:
     @property
     def exits(self) -> dict[str, str]:
         """The round each player went out in, by player key, for the rounds settled so far.
-        The champion's value is "W"."""
+        The champion's value is "W"; at round robin events (ATP Finals, Next Gen Finals), "RR"
+        for the players who did not make the knockout stage, once the event is over."""
         out = {p.key: name for name in ROUNDS for p in self.losers(name) or []}
         if self.results:
             out[self.results.champion.key] = "W"
+            if self["category"] in ("WC", "NG") and self.draw:
+                out.update({p.key: "RR" for p in self.draw.players if p.key not in out})
         return out
 
     @property
@@ -200,7 +204,8 @@ class Scout:
         facts["first_round_losers"] = facts[f"losers_{first}"] if first else Fact(value=None, status="unknown")
         facts["starts_at"] = self._starts_at(observations, tournament)
         facts["ends_at"] = self._ends_at(observations, tournament)
-        return Edition(tournament=tournament, season=season, tour=tour, facts=facts, observations=observations, errors=dict(errors))
+        matches = _settle_matches(observations, index)
+        return Edition(tournament=tournament, season=season, tour=tour, facts=facts, observations=observations, errors=dict(errors), matches=matches)
 
     def _starts_at(self, observations: list[Observation], tournament: TournamentInfo) -> Fact:
         fact = consensus.resolve("starts_at", observations)
@@ -233,6 +238,8 @@ def _players_in(value: Any) -> list[Player]:
         return [value.champion, value.runner_up, *value.semifinalists]
     if isinstance(value, list) and all(isinstance(p, Player) for p in value):
         return value
+    if isinstance(value, list) and all(isinstance(m, MatchReport) for m in value):
+        return [p for m in value for p in m.players]
     return []
 
 
@@ -247,6 +254,58 @@ def _player_index(observations: list[Observation], tour: Tour) -> PlayerIndex:
 
 def _canonical(player: Player, index: PlayerIndex) -> Player:
     return index.resolve(Player(key="", name=player.name, short_name=player.short_name, country=player.country, ids=dict(player.ids)))
+
+
+def _settle_matches(observations: list[Observation], index: PlayerIndex) -> list[SettledMatch]:
+    """One match per round and pair of players, with the winner and score settled by consensus."""
+    groups: dict[tuple[str, frozenset[str]], dict[str, tuple[MatchReport, tuple[Player, Player], str | None]]] = {}
+    for obs in observations:
+        if obs.field != "matches":
+            continue
+        for report in obs.value:
+            a, b = (_canonical(p, index) for p in report.players)
+            if a.key == b.key:
+                continue
+            winner = _canonical(report.winner, index).key if report.winner else None
+            groups.setdefault((report.round, frozenset((a.key, b.key))), {})[obs.source] = (report, (a, b), winner)
+
+    # Two players meet once per tournament: a pair filed under two rounds keeps the better backed one
+    best: dict[frozenset[str], tuple[float, str]] = {}
+    for (round_name, pair), by_source in groups.items():
+        support = sum(consensus.weight(s, "matches") for s in by_source)
+        if pair not in best or support > best[pair][0]:
+            best[pair] = (support, round_name)
+
+    settled = []
+    for (round_name, pair_key), by_source in groups.items():
+        if best[pair_key][1] != round_name:
+            continue
+        winner = consensus.resolve("match_winner", [Observation(subject="", field="match_winner", value=w, source=s) for s, (_, _, w) in by_source.items() if w])
+        scores = [
+            Observation(subject="", field="match_score", value=r.score, source=s)
+            for s, (r, _, w) in by_source.items()
+            if r.score and w is not None and w == winner.value
+        ]
+        score = consensus.resolve("match_score", scores)
+        # The pair in the order of the most trusted source, winner first once there is one
+        _, pair, _ = max(by_source.items(), key=lambda item: consensus.weight(item[0], "matches"))[1]
+        if winner.value and pair[1].key == winner.value:
+            pair = (pair[1], pair[0])
+        times = [(consensus.weight(s, "starts_at"), r.scheduled_at) for s, (r, _, _) in by_source.items() if r.scheduled_at]
+        settled.append(
+            SettledMatch(
+                round=round_name,
+                players=pair,
+                winner=pair[0] if winner.value else None,
+                score=score.value,
+                scheduled_at=max(times, key=lambda item: item[0])[1] if times else None,
+                status=winner.status,
+                score_status=score.status,
+                sources=sorted(by_source),
+            )
+        )
+    latest = datetime.max.replace(tzinfo=UTC)
+    return sorted(settled, key=lambda m: (ROUNDS.index(m.round), m.scheduled_at or latest, m.players[0].name))
 
 
 def _canonical_draw(draw: Draw | None, index: PlayerIndex) -> Draw | None:

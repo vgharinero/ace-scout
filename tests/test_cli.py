@@ -28,3 +28,4 @@ class ParserTest(unittest.TestCase):
         args = parser.parse_args(["show", "wimbledon", "--season", "2026", "--disable", "espn", "--disable", "slams"])
         self.assertEqual((args.key, args.season, args.disable), ("wimbledon", 2026, ["espn", "slams"]))
         self.assertEqual(parser.parse_args(["sync", "--sink", "firestore", "--dry-run"]).sink, "firestore")
+        self.assertEqual(parser.parse_args(["matches", "brisbane", "--round", "qf"]).round, "qf")

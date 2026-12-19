@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, draw_round_losers, round_observations, subject
+from .base import Source, SourceInfo, draw_round_losers, match_observation, parse_score, round_observations, score_text, subject
 
 BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/tennis/{tour}/scoreboard"
 SINGLES = {"atp": "Men's Singles", "wta": "Women's Singles"}
@@ -75,6 +75,24 @@ def _player(competitor: dict[str, Any]) -> Player | None:
         country=_COUNTRY_FIXES.get(country.group(1).upper(), country.group(1).upper()) if country else None,
         ids={"espn": competitor_id},
     )
+
+
+def _score(competition: dict[str, Any]) -> str | None:
+    """The score from the winner's side, from the games of each set (or the result note)."""
+    competitors = competition.get("competitors", [])[:2]
+    winner = next((c for c in competitors if c.get("winner")), None)
+    loser = next((c for c in competitors if c is not winner), None)
+    if winner and loser and winner.get("linescores") and loser.get("linescores"):
+        sets = []
+        for won, lost in zip(winner["linescores"], loser["linescores"], strict=False):
+            breaks = [s["tiebreak"] for s in (won, lost) if s.get("tiebreak") is not None]
+            sets.append((int(won.get("value", 0)), int(lost.get("value", 0)), int(min(breaks)) if breaks else None))
+        return score_text(sets)
+    for note in competition.get("notes", []):
+        text = note.get("text", "")
+        if " bt " in text:
+            return parse_score(text.split(" bt ", 1)[1])
+    return None
 
 
 def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None, datetime | None]:
@@ -134,7 +152,8 @@ def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None
 
             scheduled = parse_time(competition.get("date")) if competition.get("timeValid") else None
             completed = bool(competition.get("status", {}).get("type", {}).get("completed"))
-            matches.append(Match(round=canonical, players=(pair + [None, None])[:2], winner=winner, scheduled_at=scheduled, completed=completed))
+            score = _score(competition) if completed and winner else None
+            matches.append(Match(round=canonical, players=(pair + [None, None])[:2], winner=winner, scheduled_at=scheduled, completed=completed, score=score))
             if canonical == first_round and scheduled and (first_match is None or scheduled < first_match):
                 first_match = scheduled
 
@@ -175,7 +194,7 @@ class Espn(Source):
         homepage="https://www.espn.com/tennis/",
         license="Undocumented public API. Personal, non-commercial use; check ESPN's terms.",
         notes="Whole season in one request: events, draws, match times (UTC) and results.",
-        fields=("starts_at", "ends_at", "draw", "results", "round_losers"),
+        fields=("starts_at", "ends_at", "draw", "results", "round_losers", "matches"),
     )
 
     def season(self, season: int, tour: Tour) -> list[Observation]:
@@ -224,6 +243,8 @@ class Espn(Source):
                 add("draw", draw)
                 add("results", results)
                 observations.extend(round_observations(subj, self.name, url, draw_round_losers(draw, self.name)))
+                if draw:
+                    observations.extend(match_observation(subj, self.name, url, draw.matches, {p.ids[self.name]: p for p in draw.players}))
                 add("starts_at", first_match)
                 add("first_day", first_day(grouping))
         return [obs for obs in observations if obs.value is not None]

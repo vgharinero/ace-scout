@@ -57,7 +57,13 @@ Every observation links back to the page it came from.
 
 <img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/draw.svg" alt="ace-scout draw atp-finals: the eight players of the 2026 ATP Finals with seeds, countries and ATP ids" width="100%">
 
-`--format csv` and `--format json` give one row per draw slot, byes and qualifier slots included.
+`--format csv` and `--format json` give one row per draw slot, byes and qualifier slots included. Once rounds are played, an `out` column says where each player went out.
+
+### Every match, with times and scores
+
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/matches.svg" alt="ace-scout matches brisbane --round sf: both semifinals of Brisbane 2026 with local start time, winner, score and the three sources that agree" width="100%">
+
+Each match is settled on its own: the sources that report it vote on the winner and the score, and the start time comes from the one that publishes the order of play. Upcoming matches show `vs` and their time.
 
 ### Keep a database up to date
 
@@ -77,6 +83,7 @@ Would write 59 documents (0 with players, 59 with results)
 | `ace-scout calendar` | Every tournament of a season |
 | `ace-scout show KEY` | One tournament, field by field, with status and sources |
 | `ace-scout draw KEY` | The main draw, with seeds and player ids |
+| `ace-scout matches KEY` | Every main-draw match, with local start time, winner and score |
 | `ace-scout explain KEY [FIELD]` | How each source voted, and why a value won |
 | `ace-scout sources` | What is read, and under which license |
 | `ace-scout sync` | Write a season to JSON files or to Firestore |
@@ -100,6 +107,7 @@ us_open.results.champion.key            # 'atp:Z355'
 [p.short_name for p in us_open.draw.players][:3]
 us_open.losers("QF")                    # who lost in the quarterfinals, once all four are played
 us_open.exits["atp:Z355"]               # 'W': the round each player went out in
+us_open.matches[-1].score               # the final, from the winner's side: '6-3 7-6(2) 5-7 6-2'
 us_open.explain("results")              # the raw observations behind a field
 us_open.errors                          # sources that could not be read this time
 ```
@@ -121,11 +129,11 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 
 | Source | Gives | Weight | Terms |
 | --- | --- | --- | --- |
-| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, week and finals; draw pages with seeds and every round | category, surface 1.0 · draw 0.7 · results 0.8 · rounds 0.7 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results, rounds 0.9 | Undocumented public API |
+| [Wikipedia](https://en.wikipedia.org/) (MediaWiki API) | Season calendar with category, surface, week and finals; draw pages with seeds and every round | category, surface 1.0 · draw 0.7 · results 0.8 · rounds, matches 0.7 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results, rounds, matches 0.9 | Undocumented public API |
 | [Wikidata](https://www.wikidata.org/) Query Service | Official ATP and WTA ids of the players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites |
-| [Tennis Abstract](https://www.tennisabstract.com/) | Every main-draw match played in a tournament, with the winner | results, rounds 0.8 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
+| [Tennis Abstract](https://www.tennisabstract.com/) | Every main-draw match played in a tournament, with the winner and the score | results, rounds, matches 0.8 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
 | Built-in registry | City, country, time zone and each source's ids for 60 tournaments | category, surface 0.6 | MIT, this project |
 
 > [!NOTE]

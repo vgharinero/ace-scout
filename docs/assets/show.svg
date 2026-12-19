@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 418" width="984" height="418" role="img" aria-label="Output of ace-scout show wimbledon --season 2026">
-<rect width="984" height="418" rx="10" fill="#10223a"/>
-<rect width="984" height="40" rx="10" fill="#0b1726"/><rect y="30" width="984" height="10" fill="#0b1726"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1085 438" width="1085" height="438" role="img" aria-label="Output of ace-scout show wimbledon --season 2026">
+<rect width="1085" height="438" rx="10" fill="#10223a"/>
+<rect width="1085" height="40" rx="10" fill="#0b1726"/><rect y="30" width="1085" height="10" fill="#0b1726"/>
 <circle cx="22" cy="20.0" r="6" fill="#ff5f57"/>
 <circle cx="42" cy="20.0" r="6" fill="#febc2e"/>
 <circle cx="62" cy="20.0" r="6" fill="#28c840"/>
-<text x="492.0" y="25.0" fill="#8b98a9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" text-anchor="middle">ace-scout</text>
+<text x="542.5" y="25.0" fill="#8b98a9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" text-anchor="middle">ace-scout</text>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#e6edf3">
 <text x="22" y="74" fill="#ff7a1a">$</text>
 <text x="38.8" y="74" font-weight="bold" textLength="319.2" lengthAdjust="spacingAndGlyphs">ace-scout show wimbledon --season 2026</text>
@@ -29,86 +29,99 @@
 <text x="341.2" y="134" textLength="92.4" lengthAdjust="spacingAndGlyphs">(confirmed,</text>
 <text x="442.0" y="134" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn)</text>
 <text x="22.0" y="174" textLength="42.0" lengthAdjust="spacingAndGlyphs">field</text>
-<text x="114.4" y="174" textLength="50.4" lengthAdjust="spacingAndGlyphs">status</text>
-<text x="240.4" y="174" textLength="42.0" lengthAdjust="spacingAndGlyphs">value</text>
-<text x="660.4" y="174" textLength="58.8" lengthAdjust="spacingAndGlyphs">sources</text>
-<text x="836.8" y="174" textLength="92.4" lengthAdjust="spacingAndGlyphs">disagreeing</text>
-<text x="22.0" y="194" fill="#8b98a9" textLength="75.6" lengthAdjust="spacingAndGlyphs">---------</text>
-<text x="114.4" y="194" fill="#8b98a9" textLength="109.2" lengthAdjust="spacingAndGlyphs">-------------</text>
-<text x="240.4" y="194" fill="#8b98a9" textLength="403.2" lengthAdjust="spacingAndGlyphs">------------------------------------------------</text>
-<text x="660.4" y="194" fill="#8b98a9" textLength="159.6" lengthAdjust="spacingAndGlyphs">-------------------</text>
-<text x="836.8" y="194" fill="#8b98a9" textLength="92.4" lengthAdjust="spacingAndGlyphs">-----------</text>
+<text x="190.0" y="174" textLength="50.4" lengthAdjust="spacingAndGlyphs">status</text>
+<text x="316.0" y="174" textLength="42.0" lengthAdjust="spacingAndGlyphs">value</text>
+<text x="736.0" y="174" textLength="58.8" lengthAdjust="spacingAndGlyphs">sources</text>
+<text x="22.0" y="194" fill="#8b98a9" textLength="151.2" lengthAdjust="spacingAndGlyphs">------------------</text>
+<text x="190.0" y="194" fill="#8b98a9" textLength="109.2" lengthAdjust="spacingAndGlyphs">-------------</text>
+<text x="316.0" y="194" fill="#8b98a9" textLength="403.2" lengthAdjust="spacingAndGlyphs">------------------------------------------------</text>
+<text x="736.0" y="194" fill="#8b98a9" textLength="260.4" lengthAdjust="spacingAndGlyphs">-------------------------------</text>
 <text x="22.0" y="214" textLength="67.2" lengthAdjust="spacingAndGlyphs">category</text>
-<text x="114.4" y="214" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
-<text x="131.2" y="214" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
-<text x="240.4" y="214" textLength="16.8" lengthAdjust="spacingAndGlyphs">GS</text>
-<text x="660.4" y="214" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
-<text x="744.4" y="214" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="190.0" y="214" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="206.8" y="214" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="316.0" y="214" textLength="16.8" lengthAdjust="spacingAndGlyphs">GS</text>
+<text x="736.0" y="214" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
+<text x="820.0" y="214" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
 <text x="22.0" y="234" textLength="58.8" lengthAdjust="spacingAndGlyphs">surface</text>
-<text x="114.4" y="234" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
-<text x="131.2" y="234" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
-<text x="240.4" y="234" textLength="42.0" lengthAdjust="spacingAndGlyphs">Grass</text>
-<text x="660.4" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
-<text x="744.4" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="190.0" y="234" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="206.8" y="234" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="316.0" y="234" textLength="42.0" lengthAdjust="spacingAndGlyphs">Grass</text>
+<text x="736.0" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
+<text x="820.0" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
 <text x="22.0" y="254" textLength="50.4" lengthAdjust="spacingAndGlyphs">indoor</text>
-<text x="114.4" y="254" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
-<text x="131.2" y="254" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
-<text x="240.4" y="254" textLength="42.0" lengthAdjust="spacingAndGlyphs">False</text>
-<text x="660.4" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
-<text x="744.4" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="190.0" y="254" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="206.8" y="254" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="316.0" y="254" textLength="42.0" lengthAdjust="spacingAndGlyphs">False</text>
+<text x="736.0" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">registry,</text>
+<text x="820.0" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
 <text x="22.0" y="274" textLength="75.6" lengthAdjust="spacingAndGlyphs">starts_at</text>
-<text x="114.4" y="274" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
-<text x="131.2" y="274" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
-<text x="240.4" y="274" textLength="84.0" lengthAdjust="spacingAndGlyphs">2026-06-29</text>
-<text x="332.8" y="274" textLength="42.0" lengthAdjust="spacingAndGlyphs">10:05</text>
-<text x="383.2" y="274" textLength="25.2" lengthAdjust="spacingAndGlyphs">UTC</text>
-<text x="660.4" y="274" textLength="33.6" lengthAdjust="spacingAndGlyphs">espn</text>
+<text x="190.0" y="274" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="206.8" y="274" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="316.0" y="274" textLength="84.0" lengthAdjust="spacingAndGlyphs">2026-06-29</text>
+<text x="408.4" y="274" textLength="42.0" lengthAdjust="spacingAndGlyphs">10:05</text>
+<text x="458.8" y="274" textLength="25.2" lengthAdjust="spacingAndGlyphs">UTC</text>
+<text x="736.0" y="274" textLength="33.6" lengthAdjust="spacingAndGlyphs">espn</text>
 <text x="22.0" y="294" textLength="58.8" lengthAdjust="spacingAndGlyphs">ends_at</text>
-<text x="114.4" y="294" fill="#e3b341" textLength="8.4" lengthAdjust="spacingAndGlyphs">~</text>
-<text x="131.2" y="294" fill="#e3b341" textLength="92.4" lengthAdjust="spacingAndGlyphs">provisional</text>
-<text x="240.4" y="294" textLength="84.0" lengthAdjust="spacingAndGlyphs">2026-07-13</text>
-<text x="332.8" y="294" textLength="42.0" lengthAdjust="spacingAndGlyphs">03:59</text>
-<text x="383.2" y="294" textLength="25.2" lengthAdjust="spacingAndGlyphs">UTC</text>
-<text x="660.4" y="294" textLength="33.6" lengthAdjust="spacingAndGlyphs">espn</text>
+<text x="190.0" y="294" fill="#e3b341" textLength="8.4" lengthAdjust="spacingAndGlyphs">~</text>
+<text x="206.8" y="294" fill="#e3b341" textLength="92.4" lengthAdjust="spacingAndGlyphs">provisional</text>
+<text x="316.0" y="294" textLength="84.0" lengthAdjust="spacingAndGlyphs">2026-07-13</text>
+<text x="408.4" y="294" textLength="42.0" lengthAdjust="spacingAndGlyphs">03:59</text>
+<text x="458.8" y="294" textLength="25.2" lengthAdjust="spacingAndGlyphs">UTC</text>
+<text x="736.0" y="294" textLength="33.6" lengthAdjust="spacingAndGlyphs">espn</text>
 <text x="22.0" y="314" textLength="33.6" lengthAdjust="spacingAndGlyphs">draw</text>
-<text x="114.4" y="314" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
-<text x="131.2" y="314" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
-<text x="240.4" y="314" textLength="25.2" lengthAdjust="spacingAndGlyphs">128</text>
-<text x="274.0" y="314" textLength="58.8" lengthAdjust="spacingAndGlyphs">players</text>
-<text x="341.2" y="314" textLength="33.6" lengthAdjust="spacingAndGlyphs">([1]</text>
-<text x="383.2" y="314" textLength="16.8" lengthAdjust="spacingAndGlyphs">J.</text>
-<text x="408.4" y="314" textLength="58.8" lengthAdjust="spacingAndGlyphs">Sinner,</text>
-<text x="475.6" y="314" textLength="25.2" lengthAdjust="spacingAndGlyphs">[2]</text>
-<text x="509.2" y="314" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
-<text x="534.4" y="314" textLength="67.2" lengthAdjust="spacingAndGlyphs">Zverev…)</text>
-<text x="660.4" y="314" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn,</text>
-<text x="710.8" y="314" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="190.0" y="314" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="206.8" y="314" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="316.0" y="314" textLength="25.2" lengthAdjust="spacingAndGlyphs">128</text>
+<text x="349.6" y="314" textLength="58.8" lengthAdjust="spacingAndGlyphs">players</text>
+<text x="416.8" y="314" textLength="33.6" lengthAdjust="spacingAndGlyphs">([1]</text>
+<text x="458.8" y="314" textLength="16.8" lengthAdjust="spacingAndGlyphs">J.</text>
+<text x="484.0" y="314" textLength="58.8" lengthAdjust="spacingAndGlyphs">Sinner,</text>
+<text x="551.2" y="314" textLength="25.2" lengthAdjust="spacingAndGlyphs">[2]</text>
+<text x="584.8" y="314" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="610.0" y="314" textLength="67.2" lengthAdjust="spacingAndGlyphs">Zverev…)</text>
+<text x="736.0" y="314" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn,</text>
+<text x="786.4" y="314" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
 <text x="22.0" y="334" textLength="58.8" lengthAdjust="spacingAndGlyphs">results</text>
-<text x="114.4" y="334" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
-<text x="131.2" y="334" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
-<text x="240.4" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">J.</text>
-<text x="265.6" y="334" textLength="50.4" lengthAdjust="spacingAndGlyphs">Sinner</text>
-<text x="324.4" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">d.</text>
-<text x="349.6" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
-<text x="374.8" y="334" textLength="50.4" lengthAdjust="spacingAndGlyphs">Zverev</text>
-<text x="433.6" y="334" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
-<text x="450.4" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">SF</text>
-<text x="475.6" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
-<text x="500.8" y="334" textLength="42.0" lengthAdjust="spacingAndGlyphs">Fery,</text>
-<text x="551.2" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">N.</text>
-<text x="576.4" y="334" textLength="67.2" lengthAdjust="spacingAndGlyphs">Djokovic</text>
-<text x="660.4" y="334" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn,</text>
-<text x="710.8" y="334" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
-<text x="22.0" y="374" fill="#ff7b72" textLength="92.4" lengthAdjust="spacingAndGlyphs">unavailable</text>
-<text x="122.8" y="374" fill="#ff7b72" textLength="67.2" lengthAdjust="spacingAndGlyphs">sources:</text>
-<text x="198.4" y="374" textLength="50.4" lengthAdjust="spacingAndGlyphs">slams:</text>
-<text x="257.2" y="374" textLength="142.8" lengthAdjust="spacingAndGlyphs">www.wimbledon.com</text>
-<text x="408.4" y="374" textLength="84.0" lengthAdjust="spacingAndGlyphs">redirected</text>
-<text x="500.8" y="374" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</text>
-<text x="534.4" y="374" textLength="58.8" lengthAdjust="spacingAndGlyphs">request</text>
-<text x="601.6" y="374" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</text>
-<text x="626.8" y="374" textLength="92.4" lengthAdjust="spacingAndGlyphs">robots.txt:</text>
-<text x="727.6" y="374" fill="#8b98a9" textLength="235.2" lengthAdjust="spacingAndGlyphs">https://www.wimbledon.com/en</text>
-<text x="38.8" y="394" textLength="294.0" lengthAdjust="spacingAndGlyphs">_GB/scores/feeds/2026/draws/MS.json</text>
+<text x="190.0" y="334" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="206.8" y="334" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="316.0" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">J.</text>
+<text x="341.2" y="334" textLength="50.4" lengthAdjust="spacingAndGlyphs">Sinner</text>
+<text x="400.0" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">d.</text>
+<text x="425.2" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="450.4" y="334" textLength="50.4" lengthAdjust="spacingAndGlyphs">Zverev</text>
+<text x="509.2" y="334" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="526.0" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">SF</text>
+<text x="551.2" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">A.</text>
+<text x="576.4" y="334" textLength="42.0" lengthAdjust="spacingAndGlyphs">Fery,</text>
+<text x="626.8" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">N.</text>
+<text x="652.0" y="334" textLength="67.2" lengthAdjust="spacingAndGlyphs">Djokovic</text>
+<text x="736.0" y="334" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn,</text>
+<text x="786.4" y="334" textLength="126.0" lengthAdjust="spacingAndGlyphs">tennisabstract,</text>
+<text x="920.8" y="334" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="22.0" y="354" textLength="151.2" lengthAdjust="spacingAndGlyphs">first_round_losers</text>
+<text x="190.0" y="354" fill="#3fb950" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="206.8" y="354" fill="#3fb950" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="316.0" y="354" textLength="16.8" lengthAdjust="spacingAndGlyphs">64</text>
+<text x="341.2" y="354" textLength="58.8" lengthAdjust="spacingAndGlyphs">players</text>
+<text x="408.4" y="354" textLength="25.2" lengthAdjust="spacingAndGlyphs">(F.</text>
+<text x="442.0" y="354" textLength="42.0" lengthAdjust="spacingAndGlyphs">Gill,</text>
+<text x="492.4" y="354" textLength="16.8" lengthAdjust="spacingAndGlyphs">D.</text>
+<text x="517.6" y="354" textLength="92.4" lengthAdjust="spacingAndGlyphs">Shapovalov,</text>
+<text x="618.4" y="354" textLength="16.8" lengthAdjust="spacingAndGlyphs">E.</text>
+<text x="643.6" y="354" textLength="50.4" lengthAdjust="spacingAndGlyphs">Nava…)</text>
+<text x="736.0" y="354" textLength="42.0" lengthAdjust="spacingAndGlyphs">espn,</text>
+<text x="786.4" y="354" textLength="126.0" lengthAdjust="spacingAndGlyphs">tennisabstract,</text>
+<text x="920.8" y="354" textLength="75.6" lengthAdjust="spacingAndGlyphs">wikipedia</text>
+<text x="22.0" y="394" fill="#ff7b72" textLength="92.4" lengthAdjust="spacingAndGlyphs">unavailable</text>
+<text x="122.8" y="394" fill="#ff7b72" textLength="67.2" lengthAdjust="spacingAndGlyphs">sources:</text>
+<text x="198.4" y="394" textLength="50.4" lengthAdjust="spacingAndGlyphs">slams:</text>
+<text x="257.2" y="394" textLength="142.8" lengthAdjust="spacingAndGlyphs">www.wimbledon.com</text>
+<text x="408.4" y="394" textLength="84.0" lengthAdjust="spacingAndGlyphs">redirected</text>
+<text x="500.8" y="394" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</text>
+<text x="534.4" y="394" textLength="58.8" lengthAdjust="spacingAndGlyphs">request</text>
+<text x="601.6" y="394" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</text>
+<text x="626.8" y="394" textLength="92.4" lengthAdjust="spacingAndGlyphs">robots.txt:</text>
+<text x="727.6" y="394" fill="#8b98a9" textLength="336.0" lengthAdjust="spacingAndGlyphs">https://www.wimbledon.com/en_GB/scores/f</text>
+<text x="38.8" y="414" textLength="193.2" lengthAdjust="spacingAndGlyphs">eeds/2026/draws/MS.json</text>
 </g>
 </svg>

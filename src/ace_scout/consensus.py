@@ -37,11 +37,11 @@ DRAW_AGREEMENT = 0.9
 # consulted for that field. "registry" is the curated tournament list shipped with ace-scout.
 WEIGHTS: dict[str, dict[str, float]] = {
     "registry": {"name": 0.6, "category": 0.6, "surface": 0.6, "indoor": 0.6, "city": 1.0, "country": 1.0, "timezone": 1.0},
-    "wikipedia": {"name": 0.8, "category": 1.0, "surface": 1.0, "indoor": 1.0, "draw": 0.7, "results": 0.8, "round_losers": 0.7, "week": 1.0, "qualifying_size": 1.0},
-    "espn": {"name": 0.5, "first_day": 1.0, "starts_at": 1.0, "ends_at": 0.8, "draw": 0.9, "results": 0.9, "round_losers": 0.9, "event_start": 1.0},
-    "usopen": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "starts_at": 1.0},
-    "wimbledon": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "starts_at": 1.0},
-    "tennisabstract": {"results": 0.8, "round_losers": 0.8},
+    "wikipedia": {"name": 0.8, "category": 1.0, "surface": 1.0, "indoor": 1.0, "draw": 0.7, "results": 0.8, "round_losers": 0.7, "matches": 0.7, "week": 1.0, "qualifying_size": 1.0},
+    "espn": {"name": 0.5, "first_day": 1.0, "starts_at": 1.0, "ends_at": 0.8, "draw": 0.9, "results": 0.9, "round_losers": 0.9, "matches": 0.9, "event_start": 1.0},
+    "usopen": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "matches": 1.0, "starts_at": 1.0},
+    "wimbledon": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "matches": 1.0, "starts_at": 1.0},
+    "tennisabstract": {"results": 0.8, "round_losers": 0.8, "matches": 0.8},
 }
 
 
@@ -49,6 +49,9 @@ def weight(source: str, field: str) -> float:
     # The losers of each round ("losers_R32", "losers_QF"...) share one weight per source
     if field.startswith("losers_"):
         field = "round_losers"
+    # The winner and the score of each match share the weight of the source's matches
+    if field in ("match_winner", "match_score"):
+        field = "matches"
     return WEIGHTS.get(source, {}).get(field, 0.0)
 
 

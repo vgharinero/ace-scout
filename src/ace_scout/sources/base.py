@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
-from ..models import ROUNDS, Observation
+from ..models import ROUNDS, MatchReport, Observation
 
 if TYPE_CHECKING:
     from ..http import HttpClient
@@ -133,3 +134,53 @@ def draw_round_losers(draw: Draw | None, id_key: str) -> dict[str, list[Player]]
 
 def round_observations(subj: str, source: str, url: str | None, losers: dict[str, list[Player]]) -> list[Observation]:
     return [Observation(subject=subj, field=f"losers_{name}", value=players, source=source, url=url) for name, players in losers.items()]
+
+
+_SET = re.compile(r"(\d+)-(\d+)(?:\s*\((\d+)(?:-(\d+))?\))?")
+
+
+def score_text(sets: list[tuple[int, int, int | None]]) -> str | None:
+    """A score from the winner's side, each set as (winner's games, loser's games, loser's
+    tie-break points or None): ``[(6, 2, None), (7, 6, 1)]`` -> ``"6-2 7-6(1)"``."""
+    # The tie-break shows only for sets decided by one game (7-6), as the scoreboards write it
+    parts = [f"{a}-{b}" + (f"({tb})" if tb is not None and abs(a - b) == 1 else "") for a, b, tb in sets]
+    return " ".join(parts) or None
+
+
+def parse_score(text: str | None) -> str | None:
+    """Normalize a score written from the winner's side ("6-2 7-6 (7-1)", "6-3 2-1 RET") to the
+    form ``score_text`` gives. Retirements and walkovers keep the games played only."""
+    if not text:
+        return None
+    sets = []
+    for a, b, first, second in _SET.findall(text):
+        tb = None
+        if first:
+            tb = min(int(first), int(second)) if second else int(first)
+        sets.append((int(a), int(b), tb))
+    return score_text(sets)
+
+
+def match_reports(matches: list[Match], players: dict[str, Player]) -> list[MatchReport]:
+    """A source's matches with players instead of its ids, for those whose two players are known."""
+    reports = []
+    for match in matches:
+        a, b = match.players
+        if a not in players or b not in players:
+            continue
+        reports.append(
+            MatchReport(
+                round=match.round,
+                players=(players[a], players[b]),
+                winner=players.get(match.winner) if match.completed and match.winner else None,
+                score=match.score if match.completed else None,
+                scheduled_at=match.scheduled_at,
+                completed=match.completed,
+            )
+        )
+    return reports
+
+
+def match_observation(subj: str, source: str, url: str | None, matches: list[Match], players: dict[str, Player]) -> list[Observation]:
+    reports = match_reports(matches, players)
+    return [Observation(subject=subj, field="matches", value=reports, source=source, url=url)] if reports else []

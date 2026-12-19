@@ -6,6 +6,6 @@ Responses saved from the real sources, so the tests run offline. They are cut do
 | --- | --- | --- |
 | `wikipedia_*.json` | [English Wikipedia](https://en.wikipedia.org/) through the MediaWiki API: the pages *2026 ATP Tour*, *2027 ATP Tour*, *2026 Brisbane International – Men's singles*, *2026 BNP Paribas Open – Men's singles* and *2026 ATP Finals – Singles* | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), by the Wikipedia contributors |
 | `wikidata_brisbane_ids.json` | [Wikidata](https://www.wikidata.org/) Query Service, ATP player ids (P536) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| `espn_scoreboard_*.json` | ESPN's public scoreboard API, Brisbane International only | Match facts (players, dates, results) |
-| `usopen_2026_ms.json` | The US Open's public draw feed, men's singles | Match facts (players, ids, results) |
+| `espn_scoreboard_*.json` | ESPN's public scoreboard API, Brisbane International only | Match facts (players, dates, results, scores) |
+| `usopen_2026_ms.json` | The US Open's public draw feed, men's singles | Match facts (players, ids, results, scores) |
 | `tennisabstract_2026_brisbane.html` | [Tennis Abstract](https://www.tennisabstract.com/)'s results page for Brisbane 2026: the title and the first columns of the singles results table | Match facts (players, rounds, scores) |
