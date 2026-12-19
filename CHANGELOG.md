@@ -4,6 +4,8 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
 ### Added
 
 - Matches: `Edition.matches` lists every main-draw match with its round, players, winner, score and start time, each settled by consensus among the sources that report it. Scores are written from the winner's side (`6-2 7-6(1)`).
@@ -63,7 +65,8 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
-[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/vgharinero/ace-scout/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/vgharinero/ace-scout/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/vgharinero/ace-scout/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/vgharinero/ace-scout/releases/tag/v0.1.0
