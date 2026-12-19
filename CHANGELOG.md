@@ -4,6 +4,8 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Added
 
 - `first_round_losers`: the players who lost their first main-draw match, from Wikipedia, ESPN and the Grand Slam feeds, reported once every first-round match is over and written to Ace Masters' `results` when confirmed.
@@ -33,5 +35,6 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
-[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/vgharinero/ace-scout/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/vgharinero/ace-scout/releases/tag/v0.1.0
