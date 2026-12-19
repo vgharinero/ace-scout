@@ -1,11 +1,14 @@
 <div align="center">
 
-# ace-scout
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/logo-dark.svg">
+  <img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/logo-light.svg" alt="ace-scout" width="380">
+</picture>
 
 **Tennis calendar, draws and results from free public sources, reconciled by consensus.**
 
-[![PyPI](https://img.shields.io/pypi/v/ace-scout?color=4fb3e8)](https://pypi.org/project/ace-scout/)
-[![Python](https://img.shields.io/pypi/pyversions/ace-scout?color=4fb3e8)](https://pypi.org/project/ace-scout/)
+[![PyPI](https://img.shields.io/pypi/v/ace-scout?color=0073e5)](https://pypi.org/project/ace-scout/)
+[![Python](https://img.shields.io/pypi/pyversions/ace-scout?color=0073e5)](https://pypi.org/project/ace-scout/)
 [![CI](https://github.com/vgharinero/ace-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/vgharinero/ace-scout/actions/workflows/ci.yml)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-3fb950)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff7a1a)](LICENSE)
