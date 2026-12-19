@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ace-scout"
+dynamic = ["version"]
+description = "Tennis calendar, draws and results from free public sources (Wikipedia, ESPN, Wikidata, Grand Slam feeds), reconciled by consensus. CLI and library, no dependencies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "vgharinero" }]
+keywords = [
+  "tennis", "atp", "wta", "grand-slam", "tennis-data", "sports-data", "sports-analytics", "open-data",
+  "draws", "tournaments", "scraper", "web-scraping", "data-aggregation", "consensus", "wikipedia", "wikidata",
+  "espn", "cli", "firestore",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Games/Entertainment",
+  "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+firestore = ["firebase-admin>=6"]
+dev = ["pytest>=8", "ruff>=0.8", "build>=1.2", "twine>=6"]
+
+[project.urls]
+Homepage = "https://github.com/vgharinero/ace-scout"
+Documentation = "https://github.com/vgharinero/ace-scout#readme"
+Repository = "https://github.com/vgharinero/ace-scout"
+Issues = "https://github.com/vgharinero/ace-scout/issues"
+Changelog = "https://github.com/vgharinero/ace-scout/blob/main/CHANGELOG.md"
+
+[project.scripts]
+ace-scout = "ace_scout.cli:main"
+
+[tool.hatch.version]
+path = "src/ace_scout/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ace_scout"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "scripts", "docs", "examples", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "CITATION.cff", "LICENSE"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

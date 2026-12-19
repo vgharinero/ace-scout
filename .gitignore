@@ -1,3 +1,13 @@
-app/service-account-key.json
-app/__pycache__
+__pycache__/
+*.py[cod]
+.venv/
 venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.cache/
+*.sqlite
+service-account*.json
+.env*

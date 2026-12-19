@@ -1,7 +1,0 @@
-firebase-admin
-pytz
-datetime
-geopy
-timezonefinder
-cachetools
-bs4

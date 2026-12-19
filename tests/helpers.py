@@ -1,0 +1,43 @@
+"""Offline client: answers ace-scout's requests with responses saved from the real sources."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from ace_scout.http import SourceError
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def load(name: str) -> Any:
+    return json.loads((FIXTURES / name).read_text())
+
+
+class FixtureClient:
+    def __init__(self) -> None:
+        self.requests: list[tuple[str, dict[str, Any] | None]] = []
+
+    def get_json(self, url: str, params: dict[str, Any] | None = None, ttl: float = 0, api_policy: str | None = None, **options: Any) -> Any:
+        self.requests.append((url, params))
+        params = params or {}
+        if "site.api.espn.com" in url:
+            return load(f"espn_scoreboard_{params['dates']}.json")
+        if "wikipedia.org" in url:
+            page = {
+                "2026 ATP Tour": "wikipedia_2026_atp_tour.json",
+                "2027 ATP Tour": "wikipedia_2027_atp_tour.json",
+                "2026 Brisbane International – Men's singles": "wikipedia_2026_brisbane_ms.json",
+                "2026 BNP Paribas Open – Men's singles": "wikipedia_2026_indian_wells_ms.json",
+                "2026 ATP Finals – Singles": "wikipedia_2026_atp_finals_singles.json",
+            }.get(params.get("page"))
+            return load(page) if page else {"error": {"code": "missingtitle"}}
+        if "wikidata.org" in url:
+            ids = load("wikidata_brisbane_ids.json")
+            rows = [
+                {"article": {"value": "https://en.wikipedia.org/wiki/" + title.replace(" ", "_")}, "id": {"value": value}}
+                for title, value in ids.items()
+            ]
+            return {"results": {"bindings": rows}}
+        raise SourceError(f"offline: {url}")

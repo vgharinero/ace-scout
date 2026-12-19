@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 398" width="850" height="398" role="img" aria-label="Output of ace-scout calendar --season 2027">
+<rect width="850" height="398" rx="10" fill="#10223a"/>
+<rect width="850" height="40" rx="10" fill="#0b1726"/><rect y="30" width="850" height="10" fill="#0b1726"/>
+<circle cx="22" cy="20.0" r="6" fill="#ff5f57"/>
+<circle cx="42" cy="20.0" r="6" fill="#febc2e"/>
+<circle cx="62" cy="20.0" r="6" fill="#28c840"/>
+<text x="425.0" y="25.0" fill="#8b98a9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" text-anchor="middle">ace-scout</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#e6edf3">
+<text x="22" y="74" fill="#ff7a1a">$</text>
+<text x="38.8" y="74" font-weight="bold" textLength="268.8" lengthAdjust="spacingAndGlyphs">ace-scout calendar --season 2027</text>
+<text x="22.0" y="94" textLength="42.0" lengthAdjust="spacingAndGlyphs">start</text>
+<text x="89.2" y="94" textLength="25.2" lengthAdjust="spacingAndGlyphs">key</text>
+<text x="232.0" y="94" textLength="33.6" lengthAdjust="spacingAndGlyphs">name</text>
+<text x="542.8" y="94" textLength="25.2" lengthAdjust="spacingAndGlyphs">cat</text>
+<text x="593.2" y="94" textLength="58.8" lengthAdjust="spacingAndGlyphs">surface</text>
+<text x="668.8" y="94" textLength="42.0" lengthAdjust="spacingAndGlyphs">phase</text>
+<text x="761.2" y="94" textLength="67.2" lengthAdjust="spacingAndGlyphs">champion</text>
+<text x="22.0" y="114" fill="#8b98a9" textLength="50.4" lengthAdjust="spacingAndGlyphs">------</text>
+<text x="89.2" y="114" fill="#8b98a9" textLength="126.0" lengthAdjust="spacingAndGlyphs">---------------</text>
+<text x="232.0" y="114" fill="#8b98a9" textLength="294.0" lengthAdjust="spacingAndGlyphs">-----------------------------------</text>
+<text x="542.8" y="114" fill="#8b98a9" textLength="33.6" lengthAdjust="spacingAndGlyphs">----</text>
+<text x="593.2" y="114" fill="#8b98a9" textLength="58.8" lengthAdjust="spacingAndGlyphs">-------</text>
+<text x="668.8" y="114" fill="#8b98a9" textLength="75.6" lengthAdjust="spacingAndGlyphs">---------</text>
+<text x="761.2" y="114" fill="#8b98a9" textLength="67.2" lengthAdjust="spacingAndGlyphs">--------</text>
+<text x="22.0" y="134" textLength="16.8" lengthAdjust="spacingAndGlyphs">04</text>
+<text x="47.2" y="134" textLength="25.2" lengthAdjust="spacingAndGlyphs">Jan</text>
+<text x="89.2" y="134" textLength="67.2" lengthAdjust="spacingAndGlyphs">brisbane</text>
+<text x="232.0" y="134" textLength="67.2" lengthAdjust="spacingAndGlyphs">Brisbane</text>
+<text x="307.6" y="134" textLength="109.2" lengthAdjust="spacingAndGlyphs">International</text>
+<text x="542.8" y="134" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="593.2" y="134" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="134" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="154" textLength="16.8" lengthAdjust="spacingAndGlyphs">04</text>
+<text x="47.2" y="154" textLength="25.2" lengthAdjust="spacingAndGlyphs">Jan</text>
+<text x="89.2" y="154" textLength="75.6" lengthAdjust="spacingAndGlyphs">hong-kong</text>
+<text x="232.0" y="154" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hong</text>
+<text x="274.0" y="154" textLength="33.6" lengthAdjust="spacingAndGlyphs">Kong</text>
+<text x="316.0" y="154" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="154" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="593.2" y="154" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="154" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="174" textLength="16.8" lengthAdjust="spacingAndGlyphs">11</text>
+<text x="47.2" y="174" textLength="25.2" lengthAdjust="spacingAndGlyphs">Jan</text>
+<text x="89.2" y="174" textLength="67.2" lengthAdjust="spacingAndGlyphs">auckland</text>
+<text x="232.0" y="174" textLength="25.2" lengthAdjust="spacingAndGlyphs">ASB</text>
+<text x="265.6" y="174" textLength="58.8" lengthAdjust="spacingAndGlyphs">Classic</text>
+<text x="542.8" y="174" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="593.2" y="174" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="174" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="194" textLength="16.8" lengthAdjust="spacingAndGlyphs">11</text>
+<text x="47.2" y="194" textLength="25.2" lengthAdjust="spacingAndGlyphs">Jan</text>
+<text x="89.2" y="194" textLength="67.2" lengthAdjust="spacingAndGlyphs">adelaide</text>
+<text x="232.0" y="194" textLength="67.2" lengthAdjust="spacingAndGlyphs">Adelaide</text>
+<text x="307.6" y="194" textLength="109.2" lengthAdjust="spacingAndGlyphs">International</text>
+<text x="542.8" y="194" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="593.2" y="194" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="194" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="214" textLength="16.8" lengthAdjust="spacingAndGlyphs">17</text>
+<text x="47.2" y="214" textLength="25.2" lengthAdjust="spacingAndGlyphs">Jan</text>
+<text x="89.2" y="214" textLength="126.0" lengthAdjust="spacingAndGlyphs">australian-open</text>
+<text x="232.0" y="214" textLength="84.0" lengthAdjust="spacingAndGlyphs">Australian</text>
+<text x="324.4" y="214" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="214" textLength="16.8" lengthAdjust="spacingAndGlyphs">GS</text>
+<text x="593.2" y="214" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="214" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="234" textLength="16.8" lengthAdjust="spacingAndGlyphs">01</text>
+<text x="47.2" y="234" textLength="25.2" lengthAdjust="spacingAndGlyphs">Feb</text>
+<text x="89.2" y="234" textLength="92.4" lengthAdjust="spacingAndGlyphs">montpellier</text>
+<text x="232.0" y="234" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="274.0" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">Occitanie</text>
+<text x="542.8" y="234" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="593.2" y="234" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="234" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs">07</text>
+<text x="47.2" y="254" textLength="25.2" lengthAdjust="spacingAndGlyphs">Feb</text>
+<text x="89.2" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">rotterdam</text>
+<text x="232.0" y="254" textLength="25.2" lengthAdjust="spacingAndGlyphs">ABN</text>
+<text x="265.6" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs">AMRO</text>
+<text x="307.6" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="254" textLength="25.2" lengthAdjust="spacingAndGlyphs">500</text>
+<text x="593.2" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="254" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="274" textLength="16.8" lengthAdjust="spacingAndGlyphs">07</text>
+<text x="47.2" y="274" textLength="25.2" lengthAdjust="spacingAndGlyphs">Feb</text>
+<text x="89.2" y="274" textLength="100.8" lengthAdjust="spacingAndGlyphs">buenos-aires</text>
+<text x="232.0" y="274" textLength="75.6" lengthAdjust="spacingAndGlyphs">Argentina</text>
+<text x="316.0" y="274" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="274" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="593.2" y="274" textLength="33.6" lengthAdjust="spacingAndGlyphs">Clay</text>
+<text x="668.8" y="274" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="294" textLength="16.8" lengthAdjust="spacingAndGlyphs">07</text>
+<text x="47.2" y="294" textLength="25.2" lengthAdjust="spacingAndGlyphs">Feb</text>
+<text x="89.2" y="294" textLength="50.4" lengthAdjust="spacingAndGlyphs">dallas</text>
+<text x="232.0" y="294" textLength="50.4" lengthAdjust="spacingAndGlyphs">Dallas</text>
+<text x="290.8" y="294" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="294" textLength="25.2" lengthAdjust="spacingAndGlyphs">500</text>
+<text x="593.2" y="294" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="294" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="314" textLength="16.8" lengthAdjust="spacingAndGlyphs">14</text>
+<text x="47.2" y="314" textLength="25.2" lengthAdjust="spacingAndGlyphs">Feb</text>
+<text x="89.2" y="314" textLength="33.6" lengthAdjust="spacingAndGlyphs">doha</text>
+<text x="232.0" y="314" textLength="42.0" lengthAdjust="spacingAndGlyphs">Qatar</text>
+<text x="282.4" y="314" textLength="84.0" lengthAdjust="spacingAndGlyphs">ExxonMobil</text>
+<text x="374.8" y="314" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="314" textLength="25.2" lengthAdjust="spacingAndGlyphs">500</text>
+<text x="593.2" y="314" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="314" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="334" textLength="16.8" lengthAdjust="spacingAndGlyphs">14</text>
+<text x="47.2" y="334" textLength="25.2" lengthAdjust="spacingAndGlyphs">Feb</text>
+<text x="89.2" y="334" textLength="117.6" lengthAdjust="spacingAndGlyphs">rio-de-janeiro</text>
+<text x="232.0" y="334" textLength="25.2" lengthAdjust="spacingAndGlyphs">Rio</text>
+<text x="265.6" y="334" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="334" textLength="25.2" lengthAdjust="spacingAndGlyphs">500</text>
+<text x="593.2" y="334" textLength="33.6" lengthAdjust="spacingAndGlyphs">Clay</text>
+<text x="668.8" y="334" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="354" textLength="16.8" lengthAdjust="spacingAndGlyphs">14</text>
+<text x="47.2" y="354" textLength="25.2" lengthAdjust="spacingAndGlyphs">Feb</text>
+<text x="89.2" y="354" textLength="100.8" lengthAdjust="spacingAndGlyphs">delray-beach</text>
+<text x="232.0" y="354" textLength="50.4" lengthAdjust="spacingAndGlyphs">Delray</text>
+<text x="290.8" y="354" textLength="42.0" lengthAdjust="spacingAndGlyphs">Beach</text>
+<text x="341.2" y="354" textLength="33.6" lengthAdjust="spacingAndGlyphs">Open</text>
+<text x="542.8" y="354" textLength="25.2" lengthAdjust="spacingAndGlyphs">250</text>
+<text x="593.2" y="354" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hard</text>
+<text x="668.8" y="354" textLength="75.6" lengthAdjust="spacingAndGlyphs">scheduled</text>
+<text x="22.0" y="374" textLength="8.4" lengthAdjust="spacingAndGlyphs">…</text>
+</g>
+</svg>

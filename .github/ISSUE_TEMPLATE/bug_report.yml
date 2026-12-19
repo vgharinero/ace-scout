@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work (a crash, a wrong command, a packaging problem).
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and its full output.
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `ace-scout --version` and `python --version`, and your OS.
+    validations:
+      required: true

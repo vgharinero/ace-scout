@@ -1,0 +1,60 @@
+# Architecture
+
+```mermaid
+flowchart LR
+    subgraph sources
+        W[Wikipedia] & E[ESPN] & S[Grand Slam feeds]
+    end
+    R[(registry)] --> O
+    sources -- observations --> O[observations]
+    O --> C{consensus}
+    C -- facts --> I[identity] --> Ed[Edition]
+    WD[Wikidata] -. official ids .-> I
+    Ed --> L[lifecycle]
+    Ed --> sinks[JSON · CSV · Firestore]
+```
+
+| Module | Role |
+| --- | --- |
+| `http.py` | The only door to the network: rate limit per host, retries with backoff, disk cache, robots.txt, blocks reported as `SourceBlocked` |
+| `registry.py`, `data/tournaments.toml` | The tournaments of a tour with stable keys, city, time zone and the ids each source uses for them |
+| `sources/` | One module per source. A source **reports observations and decides nothing** |
+| `consensus.py` | Weights per source and field, equivalence, statuses |
+| `identity.py` | Player matching across sources and canonical keys (`atp:S0AG`, else `name:j-sinner`) |
+| `lifecycle.py` | Draw state and tournament phase |
+| `scout.py` | The `Scout` facade: asks the sources, resolves, assembles `Edition`s |
+| `sinks/` | Output formats. The Firestore sink writes the Ace Masters schema |
+
+## Observations and facts
+
+An `Observation` is one source's claim about one field of one tournament:
+
+```python
+Observation(subject="atp/2026/wimbledon", field="draw", value=Draw(...), source="espn", url="https://...")
+```
+
+`consensus.resolve(field, observations)` turns a list of them into a `Fact`:
+
+1. Values are grouped by equivalence. Strings compare without case, results compare player by player whatever the order of the semifinalists and the spelling of the names, and draws compare by overlap.
+2. Each group scores the sum of `WEIGHTS[source][field]`.
+3. The best group wins. If it has two sources or more, or one with weight 1.0 (the authority for that field), it is `confirmed`, otherwise `provisional`. If the runner-up group scores at least half as much, it is `disputed`, and `dissent` says who disagreed and with what.
+
+For draws, the winning group returns its most complete member: a draw with the qualifiers already placed beats one that still has open slots.
+
+## Identity
+
+Sources disagree on names: accents, middle names, family name first, hyphens. `same_name` compares names token by token, without accents, allowing missing middle names and initials, a different order, and joined tokens ("SoonWoo" and "Soon-woo"). `PlayerIndex` merges the players of every observation of an edition, using the country to keep namesakes apart, and keeps every id it has seen. Official ATP ids come from the Grand Slam feeds or from Wikidata, through the Wikipedia article each draw links to.
+
+## Adding a source
+
+1. Create `sources/<name>.py` with a `Source` subclass and its `SourceInfo` (name, license, fields).
+2. `season()` returns cheap season-wide observations, and `edition()` returns detail for one tournament. Either can return `[]`.
+3. Map the source's tournaments to registry keys with `self.registry.find(...)`. If the source has its own ids, add them to the registry builder.
+4. Give it weights in `consensus.WEIGHTS`, field by field, and register it in `scout.SOURCES`.
+5. Save one real response in `tests/fixtures` and test the parser against it.
+
+Rules for any source: public and free, an honest User-Agent, robots.txt honoured unless the operator publishes an API policy for bots (the `api_policy` argument of `HttpClient`), and no bypassing of bot protection. If a source blocks ace-scout or does not answer, the edition lists it in `errors` and the others carry on. For a source that is often slow or unavailable, pass `timeout`, `retries=0` and `failure_ttl` to `HttpClient.get_json`, so a failure is remembered instead of paid for on every run.
+
+## Tournaments the registry does not know
+
+Wikipedia's season table is read first. A row whose category is tour-level and that matches no registry entry by id, name or city is *discovered*: `Registry.discover()` keeps it for the run with `registered=False` and a timezone of UTC+14, the earliest on Earth, so that estimated voting closes can only be early. The other sources then match it by name and city like any other tournament. The CLI marks discovered tournaments with `*`; the fix is a registry entry.

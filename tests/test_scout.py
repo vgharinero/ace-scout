@@ -1,0 +1,85 @@
+import unittest
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
+
+from ace_scout import Scout
+from ace_scout.lifecycle import phase
+from ace_scout.models import Fact
+from ace_scout.sinks.firestore import ace_masters_document, flag
+from ace_scout.sinks.json_sink import edition_dict
+
+from .helpers import FixtureClient
+
+
+class ScoutTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = FixtureClient()
+        self.scout = Scout(client=self.client)
+
+    def test_calendar(self) -> None:
+        editions = {e.key: e for e in self.scout.calendar(2026)}
+        brisbane = editions["brisbane"]
+        self.assertEqual(brisbane.facts["category"].status, "confirmed")
+        self.assertEqual(brisbane.facts["results"].sources, ["espn", "wikipedia"])
+        self.assertEqual(brisbane.phase(), "completed")
+        # Season-wide requests only: one per source
+        self.assertEqual(len(self.client.requests), 2)
+
+    def test_edition_merges_players_across_sources(self) -> None:
+        edition = self.scout.edition("brisbane", 2026)
+        self.assertEqual(edition.facts["draw"].status, "confirmed")
+        self.assertEqual(edition.draw_state, "complete")
+        players = edition.draw.players
+        self.assertEqual(len(players), 32)
+        self.assertTrue(all(p.key.startswith("atp:") for p in players), [p.name for p in players if not p.key.startswith("atp:")])
+        medvedev = edition.results.champion
+        self.assertEqual(medvedev.key, "atp:MM58")
+        self.assertIn("espn", medvedev.ids)
+
+    def test_voting_closes_at_first_match(self) -> None:
+        edition = self.scout.edition("brisbane", 2026)
+        facts = edition.facts
+        no_results = Fact(value=None, status="unknown")
+        before = datetime(2026, 1, 3, tzinfo=UTC)
+        after = datetime(2026, 1, 4, 8, tzinfo=UTC)
+        self.assertEqual(phase(facts["draw"], no_results, facts["starts_at"], edition.draw_state, before), "voting")
+        self.assertEqual(phase(facts["draw"], no_results, facts["starts_at"], edition.draw_state, after), "live")
+
+    def test_upcoming_edition_is_estimated(self) -> None:
+        edition = self.scout.edition("brisbane", 2027)
+        self.assertEqual(edition.phase(datetime(2026, 12, 17, tzinfo=UTC)), "scheduled")
+        start = edition.facts["starts_at"]
+        self.assertEqual(start.status, "provisional")
+        self.assertIn("estimate", start.sources)
+        local = start.value.astimezone(ZoneInfo("Australia/Brisbane"))
+        self.assertEqual((local.date().isoformat(), local.hour), ("2027-01-04", 0))
+
+    def test_disabled_source(self) -> None:
+        edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026)
+        self.assertEqual(edition.facts["draw"].status, "provisional")
+        self.assertEqual(edition.facts["draw"].sources, ["espn"])
+
+
+class SinksTest(unittest.TestCase):
+    def test_ace_masters_document(self) -> None:
+        edition = Scout(client=FixtureClient()).edition("brisbane", 2026)
+        doc = ace_masters_document(edition)
+        self.assertEqual(doc["id"], edition.tournament.ids["atp"])
+        self.assertEqual((doc["type"], doc["surface"], doc["outdoor"], doc["flag"]), ("250", "Hard", True, "aus"))
+        self.assertEqual(doc["start"], int(datetime(2026, 1, 4, 7, 5, tzinfo=UTC).timestamp()))
+        self.assertEqual(len(doc["players"]), 32)
+        self.assertEqual(doc["results"]["winner"], "D. Medvedev")
+        self.assertIn({"draw_name": "D. Medvedev", "flag": "rus-deactive"}, doc["players"])
+
+    def test_unconfirmed_draw_is_not_published(self) -> None:
+        edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026)
+        self.assertNotIn("players", ace_masters_document(edition))
+
+    def test_flags(self) -> None:
+        self.assertEqual((flag("ESP"), flag("BLR"), flag(None)), ("esp", "blr-deactive", "wld"))
+
+    def test_json_document(self) -> None:
+        doc = edition_dict(Scout(client=FixtureClient()).edition("brisbane", 2026))
+        self.assertEqual(doc["phase"], "completed")
+        self.assertEqual(doc["provenance"]["draw"]["sources"], ["espn", "wikipedia"])
+        self.assertEqual(len(doc["draw"]["entries"]), 32)
