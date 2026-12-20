@@ -4,7 +4,7 @@ The public API is what this module exports (``__all__``). Everything else, submo
 is internal and can change in any release. See the README, "Stability".
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 # The client reads __version__ for its User-Agent, so these come after it
 from .http import HttpClient, SourceBlocked, SourceError, SourceNotFound  # noqa: E402
