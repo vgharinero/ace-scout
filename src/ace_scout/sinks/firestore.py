@@ -1,20 +1,17 @@
-"""Firestore output in the schema of Ace Masters, the prediction game ace-scout was born for.
+"""Firestore output for a prediction game on the ATP tour, so ATP tournaments only.
 
     tournaments/{season}/tour/{tournamentId}
 
-Ace Masters is an ATP game, so the sink only writes ATP tournaments.
-
-Writes follow the game's rules:
+Writes follow the tournament lifecycle:
 
 * the calendar fields are always written (name, place, category, dates),
-* ``players`` only once the main draw is confirmed, which is what opens voting in the app,
-* ``start`` is the first main draw match, which is when the app closes voting,
-* ``results`` only once the result is confirmed, which is what the scoring script reads, with
+* ``players`` only once the main draw is confirmed, which is what opens voting,
+* ``start`` is the first main draw match, which is when voting closes,
+* ``results`` only once the result is confirmed, which is what scoring reads, with
   ``first_round_losers`` when the sources also agree on them, and ``most_aces`` and
-  ``most_double_faults`` when they are confirmed (a tie has no leader, and the game scores
-  without them).
+  ``most_double_faults`` when they are confirmed (a tie has no leader).
 
-Documents are merged, so fields written by the app itself are never touched. Requires the
+Documents are merged, so fields written by anyone else are never touched. Requires the
 ``firestore`` extra: ``pip install "ace-scout[firestore]"``.
 """
 
@@ -26,7 +23,7 @@ from typing import Any
 from ..models import Player
 from ..scout import Edition
 
-# Categories the game is played on
+# The categories written
 PLAYABLE = ("250", "500", "1000", "GS", "WC", "OS")
 # Flags of players competing as neutrals
 NEUTRAL = {"RUS": "rus-deactive", "BLR": "blr-deactive"}
@@ -46,8 +43,8 @@ def _player(player: Player) -> dict[str, str]:
     return {"draw_name": player.short_name, "flag": flag(player.country)}
 
 
-def ace_masters_document(edition: Edition) -> dict[str, Any] | None:
-    """The Ace Masters document for an edition, or None if the game does not use it."""
+def firestore_document(edition: Edition) -> dict[str, Any] | None:
+    """The document of an edition, or None for one the sink does not write."""
     if edition.tour != "atp":
         return None
     category = edition["category"]
@@ -96,8 +93,8 @@ def ace_masters_document(edition: Edition) -> dict[str, Any] | None:
 def write(editions: list[Edition], *, dry_run: bool = False) -> list[dict[str, Any]]:
     """Merge the documents into Firestore. Returns what was (or would be) written."""
     if any(e.tour != "atp" for e in editions):
-        raise ValueError("Ace Masters is an ATP game: the Firestore sink only writes ATP tournaments")
-    documents = [(e, doc) for e in editions if (doc := ace_masters_document(e)) is not None]
+        raise ValueError("the Firestore sink only writes ATP tournaments")
+    documents = [(e, doc) for e in editions if (doc := firestore_document(e)) is not None]
     written = [{"path": f"tournaments/{e.season}/tour/{doc['id']}", "document": doc} for e, doc in documents]
     if dry_run or not documents:
         return written
@@ -125,7 +122,7 @@ def _client() -> Any:
     if not firebase_admin._apps:
         project = os.environ.get("FIREBASE_PROJECT_ID")
         if os.environ.get("FIRESTORE_EMULATOR_HOST"):
-            firebase_admin.initialize_app(options={"projectId": project or "demo-ace-masters"})
+            firebase_admin.initialize_app(options={"projectId": project or "demo-ace-scout"})
         elif os.environ.get("FIREBASE_ADMIN_PRIVATE_KEY"):
             if not os.environ.get("FIREBASE_ADMIN_CLIENT_EMAIL"):
                 raise SystemExit("ace-scout: error: FIREBASE_ADMIN_PRIVATE_KEY is set, but not FIREBASE_ADMIN_CLIENT_EMAIL")

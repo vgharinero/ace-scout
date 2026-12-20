@@ -33,7 +33,7 @@ from ace_scout import (
     edition_dict,
 )
 from ace_scout.cli import main
-from ace_scout.sinks.firestore import ace_masters_document
+from ace_scout.sinks.firestore import firestore_document
 from ace_scout.sinks.json_sink import calendar_csv, draw_csv
 
 from .helpers import FixtureClient
@@ -192,7 +192,7 @@ class OutputTest(unittest.TestCase):
         self.assertEqual({frozenset(d) for d in calendar}, {frozenset(EDITION_KEYS - {"draw", "matches"})})
 
     def test_firestore_document(self) -> None:
-        doc = ace_masters_document(self.edition)
+        doc = firestore_document(self.edition)
         self.assertEqual(set(doc), FIRESTORE_KEYS)
         self.assertEqual(set(doc["results"]), FIRESTORE_RESULTS_KEYS)
         self.assertEqual({frozenset(p) for p in doc["players"]}, {frozenset({"draw_name", "flag"})})
@@ -213,7 +213,7 @@ class OutputTest(unittest.TestCase):
             main(["sync", "--tour", "atp", "--season", "2026", "--out", tmp, "--report", str(report)])
             files = json.loads(report.read_text())
             written = json.loads((Path(tmp) / "atp-2026-brisbane.json").read_text())
-        # Ace Masters reads id, season, detailed and results: they never change
+        # The fields readers select tournaments by: they never change
         self.assertEqual(set(firestore[0]), {"key", "tour", "season", "detailed", "phase", "id", "players", "results"})
         self.assertEqual(next(r for r in firestore if r["key"] == "brisbane")["id"], "339")
         self.assertEqual(set(files[0]), {"key", "tour", "season", "detailed", "phase"})

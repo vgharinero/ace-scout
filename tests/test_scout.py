@@ -7,7 +7,7 @@ from ace_scout.lifecycle import phase
 from ace_scout.models import Fact, MatchReport, Observation, Player
 from ace_scout.scout import _player_index, _settle_matches
 from ace_scout.sinks import firestore
-from ace_scout.sinks.firestore import ace_masters_document, flag
+from ace_scout.sinks.firestore import firestore_document, flag
 from ace_scout.sinks.json_sink import edition_dict
 
 from .helpers import FixtureClient
@@ -79,13 +79,13 @@ class SinksTest(unittest.TestCase):
     def test_firestore_is_atp_only(self) -> None:
         wta = Scout(client=FixtureClient()).calendar(2026, "wta")
         self.assertTrue(wta)
-        self.assertIsNone(ace_masters_document(wta[0]))
+        self.assertIsNone(firestore_document(wta[0]))
         with self.assertRaisesRegex(ValueError, "ATP"):
             firestore.write(wta, dry_run=True)
 
-    def test_ace_masters_document(self) -> None:
+    def test_firestore_document(self) -> None:
         edition = Scout(client=FixtureClient()).edition("brisbane", 2026, "atp")
-        doc = ace_masters_document(edition)
+        doc = firestore_document(edition)
         self.assertEqual(doc["id"], edition.tournament.ids["atp"])
         self.assertEqual((doc["type"], doc["surface"], doc["outdoor"], doc["flag"]), ("250", "Hard", True, "aus"))
         self.assertEqual(doc["start"], int(datetime(2026, 1, 4, 7, 5, tzinfo=UTC).timestamp()))
@@ -135,7 +135,7 @@ class SinksTest(unittest.TestCase):
 
     def test_unconfirmed_draw_is_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia",)).edition("brisbane", 2026, "atp")
-        self.assertNotIn("players", ace_masters_document(edition))
+        self.assertNotIn("players", firestore_document(edition))
 
     def test_stats_need_results_from_the_same_page(self) -> None:
         edition = Scout(client=FixtureClient()).edition("brisbane", 2026, "atp")
@@ -153,7 +153,7 @@ class SinksTest(unittest.TestCase):
     def test_unconfirmed_first_round_losers_are_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia", "tennisabstract")).edition("brisbane", 2026, "atp")
         self.assertEqual(edition.facts["first_round_losers"].status, "provisional")
-        self.assertNotIn("first_round_losers", ace_masters_document(edition).get("results", {}))
+        self.assertNotIn("first_round_losers", firestore_document(edition).get("results", {}))
 
     def test_flags(self) -> None:
         self.assertEqual((flag("ESP"), flag("BLR"), flag(None)), ("esp", "blr-deactive", "wld"))

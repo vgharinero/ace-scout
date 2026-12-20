@@ -13,7 +13,7 @@ TOURS: tuple[Tour, ...] = ("atp", "wta")
 # second event of the same tournament (see docs/architecture.md, "Doubles").
 Event = Literal["singles"]
 
-# Tournament categories, using the codes Ace Masters already used:
+# Tournament categories:
 # 250 / 500 / 1000 (Masters), GS (Grand Slam), WC (ATP or WTA Finals), OS (Olympics),
 # NG (Next Gen Finals) and TEAM (United Cup, Davis Cup, Laver Cup...).
 Category = Literal["250", "500", "1000", "GS", "WC", "OS", "NG", "TEAM"]

@@ -4,6 +4,11 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The GitHub Actions example is now [`examples/github-actions/firestore-sync.yml`](examples/github-actions/firestore-sync.yml): a general hourly sync to Firestore that lists the tournaments whose results just landed.
+- With `FIRESTORE_EMULATOR_HOST` and no `FIREBASE_PROJECT_ID`, the Firestore sink uses the project `demo-ace-scout`.
+
 ## [1.0.0rc1] - 2026-12-20
 
 The candidate for 1.0: a review of the frozen API, the CLI against the live sources, the package and the documentation. The API and the output formats do not change.
@@ -24,7 +29,7 @@ The candidate for 1.0: a review of the frozen API, the CLI against the live sour
 - `tests/test_api.py` pins the whole stable surface: the fields of every model, the signatures of the public methods, every key of the JSON documents (players, entries, matches, provenance), the JSON of `show`, `draw`, `matches` and `calendar`, and the Firestore documents.
 - The README links work on PyPI, the package description names every source, and `docs/schema.md` documents the Firestore flags. CONTRIBUTING describes releasing through a pull request, pre-releases included.
 - The CI lists what the sdist and the wheel contain, checks that the wheel has `py.typed` and both registries, and that `ace-scout --version` gives the package version.
-- The GitHub Actions example uses the same action versions as Ace Masters' workflow.
+- The GitHub Actions example uses the current versions of its actions.
 
 ## [0.8.0] - 2026-12-20
 
@@ -45,7 +50,7 @@ The API freeze before 1.0: everything public is now as it is meant to stay. The 
 - **Breaking:** the JSON document has `schema_version` (1) and `event` (`"singles"`); it drops `voting`, which repeated `phase` and `starts_at`; `provenance` always has `dissent`, `errors` is always there, and `draw` and `matches` are `null` and `[]` when there are none (the calendar still leaves them out).
 - **Breaking:** the calendar CSV has the country's name in `country`, as the JSON does, and its IOC code in a new `country_code` column. `country` held the code.
 - **Breaking:** `--disable` accepts only source names, and `matches --round` only round names, in any case: a typo used to be ignored.
-- The `sync` report has the same fields with both sinks: `key`, `tour`, `season`, `detailed` and `phase`, plus `id`, `players` and `results` with Firestore. The Firestore report gains `tour` and `phase`; the fields Ace Masters reads do not change.
+- The `sync` report has the same fields with both sinks: `key`, `tour`, `season`, `detailed` and `phase`, plus `id`, `players` and `results` with Firestore. The Firestore report gains `tour` and `phase`; its other fields do not change.
 - `Edition.event` is `"singles"`, and `TournamentInfo.category` and `surface`, `Match.round` and `Entry.placeholder` have literal types. `docs/architecture.md` explains how doubles would fit in a 1.x release without breaking anything: a second event of each tournament, with teams in the place of players.
 
 ## [0.7.0] - 2026-12-20
@@ -77,7 +82,7 @@ The API freeze before 1.0: everything public is now as it is meant to stay. The 
 - **Breaking:** the tour is always named. `--tour atp` or `--tour wta` is required by every command but `sources`, and `Scout.calendar(season, tour)` and `Scout.edition(key, season, tour)` have no default tour.
 - **Breaking:** the registry has one file per tour (`data/atp.toml` replaces `data/tournaments.toml`), keys are unique within a tour, `TournamentInfo.tour` replaces `tours` and `Registry.get(tour, key)` takes the tour.
 - **Breaking:** the JSON sink names its files `{tour}-{season}-{key}.json`, and the calendar CSV and the `sync` report have a `tour` column.
-- The Firestore sink writes ATP tournaments only, Ace Masters being an ATP game: `sync --sink firestore --tour wta` stops with an error.
+- The Firestore sink writes ATP tournaments only: `sync --sink firestore --tour wta` stops with an error.
 
 ### Fixed
 
@@ -129,7 +134,7 @@ The API freeze before 1.0: everything public is now as it is meant to stay. The 
 
 ### Added
 
-- `first_round_losers`: the players who lost their first main-draw match, from Wikipedia, ESPN and the Grand Slam feeds, reported once every first-round match is over and written to Ace Masters' `results` when confirmed.
+- `first_round_losers`: the players who lost their first main-draw match, from Wikipedia, ESPN and the Grand Slam feeds, reported once every first-round match is over and written to the Firestore `results` when confirmed.
 
 ### Fixed
 
@@ -142,7 +147,7 @@ The API freeze before 1.0: everything public is now as it is meant to stay. The 
 
 ## [0.1.0] - 2026-12-18
 
-First public release: a rewrite of the Ace Masters crawler as a multi-source aggregator.
+First public release: a single-site crawler rewritten as a multi-source aggregator.
 
 ### Added
 
@@ -153,7 +158,7 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - A registry of the 60 ATP tour-level tournaments, with fallbacks for renamed, renumbered or moved events, and discovery of tournaments it does not know.
 - Round robin events (ATP Finals) and Wikipedia seasons still being written.
 - CLI: `calendar`, `show`, `draw`, `explain`, `sources` and `sync`, with table, CSV and JSON output and colours in terminals.
-- Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
+- Sinks: JSON files, CSV, and Firestore.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
 [Unreleased]: https://github.com/vgharinero/ace-scout/compare/v1.0.0rc1...HEAD

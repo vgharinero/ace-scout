@@ -77,7 +77,7 @@ Would write 59 documents (0 with players, 59 with results)
 [ { "path": "tournaments/2026/tour/339", "document": { "name": "Brisbane International", … } }, … ]
 ```
 
-Files are named by tour, season and key (`atp-2027-brisbane.json`), so both tours can share a directory. The JSON documents, the CSV tables, the report and the Firestore documents are described in [docs/schema.md](https://github.com/vgharinero/ace-scout/blob/main/docs/schema.md). `sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](https://github.com/vgharinero/ace-scout/blob/main/examples/github-actions/ace-masters-sync.yml).
+Files are named by tour, season and key (`atp-2027-brisbane.json`), so both tours can share a directory. The JSON documents, the CSV tables, the report and the Firestore documents are described in [docs/schema.md](https://github.com/vgharinero/ace-scout/blob/main/docs/schema.md). `sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](https://github.com/vgharinero/ace-scout/blob/main/examples/github-actions/firestore-sync.yml).
 
 | Command | What it does |
 | --- | --- |
@@ -183,7 +183,7 @@ ace-scout started as the data pipeline of [Ace Masters](https://github.com/vghar
 - **`results`** is written once confirmed, which is what the game's scoring reads. It includes `first_round_losers` once the sources agree on every first-round match, spelled like `players[].draw_name`.
 - **`results.most_aces`** and **`results.most_double_faults`** are written once confirmed, which can be after the rest of `results` (merges add them later). They come from Tennis Abstract's tournament statistics, the only open source for them, read only for a finished tournament whose every match is in the table, and only when the same page backs the confirmed results. A tie has no leader, and the game scores without one.
 
-Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development. Ace Masters runs the sync every hour from GitHub Actions, then scores the tournaments that have results: see its [`sync.yml`](https://github.com/vgharinero/ace-masters/blob/main/.github/workflows/sync.yml), or the copy in [`examples/github-actions`](https://github.com/vgharinero/ace-scout/blob/main/examples/github-actions/ace-masters-sync.yml).
+Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development. Ace Masters runs the sync every hour from GitHub Actions, then scores the tournaments that have results: see its [`sync.yml`](https://github.com/vgharinero/ace-masters/blob/main/.github/workflows/sync.yml), or the general example in [`examples/github-actions`](https://github.com/vgharinero/ace-scout/blob/main/examples/github-actions/firestore-sync.yml).
 
 ## Contributing
 

@@ -23,7 +23,7 @@ flowchart LR
 | `identity.py` | Player matching across sources and canonical keys (`atp:S0AG`, `wta:320760`, else `name:j-sinner`) |
 | `lifecycle.py` | Draw state and tournament phase |
 | `scout.py` | The `Scout` facade: asks the sources, resolves, assembles `Edition`s |
-| `sinks/` | Output formats, described in [schema.md](schema.md). The Firestore sink writes the Ace Masters schema, ATP only |
+| `sinks/` | Output formats, described in [schema.md](schema.md). The Firestore sink writes ATP tournaments only |
 
 The public API is what `ace_scout` exports (`ace_scout.__all__`). The modules above are internal, even where their names have no underscore: see "Stability" in the README.
 
@@ -73,13 +73,5 @@ ace-scout reads singles only. Doubles are not implemented, but the models leave 
 
 - **An edition is one event.** `Edition.event`, and `event` in the JSON document, are `"singles"`. Doubles would be a second event of the same tournament: `Scout.edition(key, season, tour, event="doubles")`, a keyword argument whose default stays singles, with `"doubles"` added to `Event`. Each event has its own facts, under the same names (`draw`, `results`, `losers_QF`...), its own matches and its own phase, since the doubles draw comes out later. `Scout.calendar` keeps one singles edition per tournament.
 - **A team takes the place of a player.** In a doubles edition, every place that holds a `Player` holds a team instead: `Entry.player`, `Match.players` and `Match.winner`, `Results`, the losers of each round and `Edition.exits`. A team is a `Player` with one more field, `members`: its two players, in draw order. Its key joins the members' keys, sorted, with `+` (`atp:M0AH+atp:P0B5`), its name and short name join theirs with ` / `, and its country is theirs if they share one. Singles players have no members. `Draw`, `Entry`, `Match` and `Results` keep their types, so code that reads a singles draw reads a doubles one.
-- **Outputs only grow.** A doubles JSON document has `"event": "doubles"` and `members` in each team; `sync` names its file `{tour}-{season}-{key}-doubles.json`, and singles files keep their names. The calendar and the Firestore sink stay singles: Ace Masters plays singles.
+- **Outputs only grow.** A doubles JSON document has `"event": "doubles"` and `members` in each team; `sync` names its file `{tour}-{season}-{key}-doubles.json`, and singles files keep their names. The calendar and the Firestore sink stay singles.
 - Statistics leaders (`most_aces`, `most_double_faults`) belong to one player, and stay singles only.
-
-Rejected:
-
-- A `partner` field on `Entry`, `Match` and `Results`: every reader would look in two places, and `Results` would need a partner for each of its players.
-- A `Team` type beside `Player` (`Entry.player: Player | Team`): it changes the type of fields that singles code already reads, which breaks type-checked programs.
-- Generic containers (`Draw[Team]`): a lot of machinery for one more event.
-
-What 0.8.0 changed for this: `Edition.event` and the `event` key; keyword-only models, so that `members` or any other field can be added in any position; and player keys documented as opaque strings, since a team's key holds two.
