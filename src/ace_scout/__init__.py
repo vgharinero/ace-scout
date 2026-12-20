@@ -1,6 +1,6 @@
 """ace-scout: tennis calendar, draws and results from several public sources, reconciled by consensus."""
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 from .scout import Edition, Scout  # noqa: E402
 
