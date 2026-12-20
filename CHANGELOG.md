@@ -4,6 +4,26 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+The API freeze before 1.0: everything public is now as it is meant to stay. The README's new "Stability" section says what semantic versioning covers from 1.0, and [docs/schema.md](docs/schema.md) describes the output formats. No new features.
+
+### Changed
+
+- **Breaking:** the public API is what `ace_scout` exports. Besides `Scout` and `Edition`, it now exports `Fact`, the models (`Player`, `Draw`, `Entry`, `Match`, `MatchReport`, `Results`, `StatLeader`, `Observation`), `Registry`, `TournamentInfo`, `HttpClient`, `SourceError`, `SourceNotFound`, `SourceBlocked`, `edition_dict`, `SCHEMA_VERSION`, and the types and constants beside them (`Tour`, `Event`, `Round`, `Category`, `Surface`, `Placeholder`, `FactStatus`, `Phase`, `DrawState`, `TOURS`, `ROUNDS`, `CATEGORIES`, `SURFACES`). The modules inside the package are internal, `ace_scout.sources` included: sources are added to this repository, not plugged in.
+- **Breaking:** `SettledMatch`, the match of `Edition.matches`, is now `Match`. The old `Match`, a match as a source lists it with the source's ids, is internal (`BracketMatch` in `sources/base.py`).
+- **Breaking:** `Draw.matches` is gone. It held the matches of whichever source's draw won, with that source's player ids, which matched nothing else; `Edition.matches` has them settled.
+- **Breaking:** the models, `Edition`, `TournamentInfo` and `HttpClient` take keyword arguments only, so that fields can be added in any order, doubles' among them.
+- **Breaking:** `Scout(client=..., registry=..., disabled=...)` takes keyword arguments only. `disabled` takes any iterable of names and raises `ValueError` for an unknown one, which it used to ignore. `Scout.sources` and `Scout.disabled` are internal; `client` and `registry` stay.
+- **Breaking:** `Scout.calendar` and `Scout.edition` raise `ValueError` for an unknown tour, instead of returning nothing or a `KeyError`.
+- **Breaking:** `Fact.score` is now `Fact.support`: it is the summed weight of the sources behind the value, and `score` already meant a match's score.
+- **Breaking:** `HttpClient.get_json` and `get_text` take everything after `params` as keyword arguments, and `get_json` names them instead of passing `**options` on.
+- **Breaking:** `edition_dict(edition, *, now=None, with_draw=True)` takes `now` and `with_draw` as keywords.
+- **Breaking:** `Registry.discover` is internal: only the sources that read season calendars add tournaments.
+- **Breaking:** the JSON document has `schema_version` (1) and `event` (`"singles"`); it drops `voting`, which repeated `phase` and `starts_at`; `provenance` always has `dissent`, `errors` is always there, and `draw` and `matches` are `null` and `[]` when there are none (the calendar still leaves them out).
+- **Breaking:** the calendar CSV has the country's name in `country`, as the JSON does, and its IOC code in a new `country_code` column. `country` held the code.
+- **Breaking:** `--disable` accepts only source names, and `matches --round` only round names, in any case: a typo used to be ignored.
+- The `sync` report has the same fields with both sinks: `key`, `tour`, `season`, `detailed` and `phase`, plus `id`, `players` and `results` with Firestore. The Firestore report gains `tour` and `phase`; the fields Ace Masters reads do not change.
+- `Edition.event` is `"singles"`, and `TournamentInfo.category` and `surface`, `Match.round` and `Entry.placeholder` have literal types. `docs/architecture.md` explains how doubles would fit in a 1.x release without breaking anything: a second event of each tournament, with teams in the place of players.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added
