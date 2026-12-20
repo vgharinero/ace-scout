@@ -8,6 +8,7 @@ from ace_scout.models import Draw, Entry, Match, Player
 from ace_scout.sources.base import draw_round_losers, parse_score, round_losers
 from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from, stat_leaders
 from ace_scout.sources.wikipedia import parse_bracket, parse_draw_page, parse_season, parse_week
+from ace_scout.sources.wtatennis import WtaTennis, main_singles, parse_results, stat_leaders as wta_stat_leaders
 
 from .helpers import FIXTURES, FixtureClient, load
 
@@ -139,6 +140,51 @@ class TennisAbstractTest(unittest.TestCase):
         # A tie has no leader
         tied = page.replace('<td class="num">77</td>', '<td class="num">65</td>', 1)
         self.assertNotIn("most_aces", stat_leaders(tied, matches))
+
+
+class WtaTennisTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.matches = main_singles(load("wtatennis_2026_brisbane_matches.json"))
+        self.stats = load("wtatennis_2026_brisbane_stats.json")
+
+    def test_results(self) -> None:
+        self.assertEqual(len(self.matches), 47)  # qualifying and doubles left out
+        results = parse_results(self.matches)
+        self.assertEqual((results.champion.name, results.champion.ids, results.runner_up.name), ("Aryna Sabalenka", {"wta": "320760"}, "Marta Kostyuk"))
+        self.assertEqual({p.name for p in results.semifinalists}, {"Karolina Muchova", "Jessica Pegula"})
+
+    def test_stat_leaders(self) -> None:
+        leaders = wta_stat_leaders(self.matches, self.stats)
+        self.assertEqual((leaders["most_aces"].player.name, leaders["most_aces"].value), ("Elena Rybakina", 28))
+        self.assertEqual((leaders["most_double_faults"].player.name, leaders["most_double_faults"].value), ("Paula Badosa", 22))
+        # Not while a match played has no statistics
+        missing = {k: v for k, v in self.stats.items() if k != "LS001"}
+        self.assertEqual(wta_stat_leaders(self.matches, missing), {})
+        # A walkover is not played: it has no statistics and counts for nothing
+        walkover = [dict(m, Winner="6") if m["MatchID"] == "LS001" else m for m in self.matches]
+        self.assertIn("most_aces", wta_stat_leaders(walkover, missing))
+        # A tie has no leader: three double faults fewer and Paula Badosa ties Linda Noskova at 19
+        side, match = next((s, m) for m in self.matches for s in "ab" if m["PlayerNameLast" + s.upper()] == "Badosa" and self.stats[m["MatchID"]][0]["dblflt" + s] >= 3)
+        row = self.stats[match["MatchID"]][0]
+        tied = dict(self.stats, **{match["MatchID"]: [dict(row, **{"dblflt" + side: row["dblflt" + side] - 3})]})
+        self.assertNotIn("most_double_faults", wta_stat_leaders(self.matches, tied))
+
+    def test_edition(self) -> None:
+        client = FixtureClient()
+        source = WtaTennis(client, Registry.load())
+        registry = source.registry
+        fields = {o.field for o in source.edition(2026, "wta", registry.get("wta", "brisbane"))}
+        self.assertEqual(fields, {"results", "most_aces", "most_double_faults"})
+        self.assertEqual(len(client.requests), 1 + 47)
+        # The ATP is not covered, and a tournament the WTA has no id for asks nothing
+        self.assertEqual(source.edition(2026, "atp", registry.get("atp", "brisbane")), [])
+        self.assertEqual(source.edition(2026, "wta", registry.get("wta", "chennai")), [])
+        self.assertEqual(len(client.requests), 1 + 47)
+
+    def test_no_statistics_before_the_final(self) -> None:
+        unfinished = [dict(m, MatchState="P", Winner="") if m["RoundID"] == "F" else m for m in self.matches]
+        source = WtaTennis(FixtureClient(), Registry.load())
+        self.assertEqual(source.parse(unfinished, self.stats, "wta/2026/brisbane"), [])
 
 
 class ScoreTest(unittest.TestCase):

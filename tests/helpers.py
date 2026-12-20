@@ -36,6 +36,15 @@ class FixtureClient:
                 "2026 ATP Finals – Singles": "wikipedia_2026_atp_finals_singles.json",
             }.get(params.get("page"))
             return load(page) if page else {"error": {"code": "missingtitle"}}
+        if "api.wtatennis.com" in url:
+            prefix = "https://api.wtatennis.com/tennis/tournaments/800/2026/matches"
+            if url == prefix:
+                return load("wtatennis_2026_brisbane_matches.json")
+            stats = load("wtatennis_2026_brisbane_stats.json")
+            match = url.removeprefix(prefix + "/").removesuffix("/stats")
+            if url.startswith(prefix) and match in stats:
+                return stats[match]
+            raise SourceNotFound(f"offline: {url}")
         if "wikidata.org" in url:
             ids = load("wikidata_brisbane_ids.json")
             rows = [

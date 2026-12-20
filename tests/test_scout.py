@@ -144,6 +144,12 @@ class SinksTest(unittest.TestCase):
         alone = Scout(client=FixtureClient(), disabled=("wikipedia", "espn")).edition("brisbane", 2026, "atp")
         self.assertEqual(alone.facts["most_aces"].status, "provisional")
 
+    def test_wta_statistics(self) -> None:
+        edition = Scout(client=FixtureClient()).edition("brisbane", 2026, "wta")
+        self.assertIn("wtatennis", edition.facts["results"].sources)
+        self.assertEqual((edition.facts["most_aces"].status, edition.most_aces.player.name, edition.most_aces.value), ("confirmed", "Elena Rybakina", 28))
+        self.assertEqual(edition.most_aces.player.key, "wta:324166")
+
     def test_unconfirmed_first_round_losers_are_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia", "tennisabstract")).edition("brisbane", 2026, "atp")
         self.assertEqual(edition.facts["first_round_losers"].status, "provisional")
