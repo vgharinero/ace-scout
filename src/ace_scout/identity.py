@@ -80,7 +80,7 @@ def _same_name(a: str, b: str) -> bool:
 
 
 def short_name(full_name: str) -> str:
-    """``"Alejandro Davidovich Fokina"`` -> ``"A. Davidovich Fokina"`` (the format Ace Masters uses)."""
+    """``"Alejandro Davidovich Fokina"`` -> ``"A. Davidovich Fokina"``."""
     full_name = re.sub(r"\s*\(.*?\)", "", full_name).strip()
     first, _, rest = full_name.partition(" ")
     if not rest:

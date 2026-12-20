@@ -40,13 +40,12 @@ The public API, the CLI and the output formats are listed under "Stability" in t
 - Prefer adding to changing: a new keyword argument with a default, a new model field, a new JSON key, a new CSV column at the end.
 - Mark a change that breaks with **Breaking:** in `CHANGELOG.md`. From 1.0 on it waits for the next major version.
 - A JSON change that breaks readers also raises `SCHEMA_VERSION` in `sinks/json_sink.py`.
-- Never change the Firestore documents or the `sync` report fields Ace Masters reads (`id`, `season`, `detailed`, `results`) without a matching change in Ace Masters.
 
 Everything else (modules, helpers, the registry's content, consensus weights) is internal and can change in any release.
 
 ## Releasing
 
-1. In a pull request named "Release X.Y.Z": move the "Unreleased" entries of `CHANGELOG.md` under the new version and date, with its compare link at the end of the file, bump `__version__` in `src/ace_scout/__init__.py`, and, for a final release, the version that [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml) installs.
+1. In a pull request named "Release X.Y.Z": move the "Unreleased" entries of `CHANGELOG.md` under the new version and date, with its compare link at the end of the file, bump `__version__` in `src/ace_scout/__init__.py`, and, for a final release, the version that [the GitHub Actions example](examples/github-actions/firestore-sync.yml) installs.
 2. Once it is merged, tag `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 The [release workflow](.github/workflows/release.yml) checks that the tag matches the version, builds, publishes to PyPI through trusted publishing and creates the GitHub release with the changelog entry.

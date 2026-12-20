@@ -131,7 +131,7 @@ CITIES = {
     "Charlotte": ("America/New_York", "USA", "United States"),
 }
 
-# Display names Ace Masters showed for the host cities, where Wikipedia uses the venue's municipality
+# Display names of the host cities, where Wikipedia uses the venue's municipality
 DISPLAY_CITY = {"Miami Gardens": "Miami", "Mason": "Cincinnati", "Nanterre": "Paris", "Roquebrune-Cap-Martin": "Monte Carlo", "Hong Kong SAR": "Hong Kong", "New York City": "New York", "Santa Ponsa": "Mallorca", "Washington, D.C.": "Washington", "Washington DC": "Washington", "Rosmalen": "'s-Hertogenbosch", "Marrakech": "Marrakesh", "Wimbledon": "London"}
 ALTERNATING = {"Montreal": ("Montreal", "Toronto"), "Toronto": ("Toronto", "Montreal")}
 # Short keys, close to the code names the ATP uses. Everything else is keyed by its city.

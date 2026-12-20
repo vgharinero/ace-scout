@@ -245,7 +245,7 @@ def cmd_sources(args: argparse.Namespace) -> None:
 
 def cmd_sync(args: argparse.Namespace) -> None:
     if args.sink == "firestore" and args.tour != "atp":
-        _fail("the Firestore sink writes the schema of Ace Masters, an ATP game: use --tour atp")
+        _fail("the Firestore sink writes ATP tournaments only: use --tour atp")
     # Paths first: a mistake there should not wait for the sources
     if args.report and not Path(args.report).resolve().parent.is_dir():
         _fail(f"no such directory for the report: {Path(args.report).parent}")
@@ -268,8 +268,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
                 _warn_unavailable(unavailable)
         editions.append(edition)
 
-    # The report: one entry per tournament written. Ace Masters reads id, season, detailed and
-    # results of the Firestore one to decide what to score.
+    # The report: one entry per tournament written (docs/schema.md)
     by_key = {e.key: e for e in editions}
     if args.sink == "firestore":
         written = firestore.write(editions, dry_run=args.dry_run)
@@ -362,7 +361,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("sources", help="the sources ace-scout reads, with their licenses")
     p.set_defaults(func=cmd_sources)
 
-    p = sub.add_parser("sync", parents=[common], help="write a season to a sink (JSON files or Ace Masters' Firestore)")
+    p = sub.add_parser("sync", parents=[common], help="write a season to a sink (JSON files or Firestore)")
     p.add_argument("--sink", choices=["json", "firestore"], default="json")
     p.add_argument("--out", default="ace-scout-data", help="output directory for the json sink")
     p.add_argument("--dry-run", action="store_true", help="firestore: print what would be written")

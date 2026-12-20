@@ -1,0 +1,36 @@
+# Keeps a Firestore database up to date with the ATP season, every hour.
+#
+# Copy it to .github/workflows/ and add three secrets: FIREBASE_PROJECT_ID,
+# FIREBASE_ADMIN_CLIENT_EMAIL and FIREBASE_ADMIN_PRIVATE_KEY. The documents are described in
+# docs/schema.md. The last step lists the tournaments whose results just landed: replace it
+# with whatever should happen then, such as scoring predictions.
+name: Sync tournaments
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly: draws come out and voting closes at any time of day
+  workflow_dispatch:
+
+concurrency: sync-tournaments
+
+env:
+  FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+  FIREBASE_ADMIN_CLIENT_EMAIL: ${{ secrets.FIREBASE_ADMIN_CLIENT_EMAIL }}
+  FIREBASE_ADMIN_PRIVATE_KEY: ${{ secrets.FIREBASE_ADMIN_PRIVATE_KEY }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ace-scout
+          key: ace-scout-${{ github.run_id }}
+          restore-keys: ace-scout-
+      - run: pip install "ace-scout[firestore]~=0.8.0"
+      - run: ace-scout sync --tour atp --sink firestore --report report.json
+      - name: Tournaments whose results just landed
+        run: jq -r '.[] | select(.detailed and .results) | "\(.season) \(.id)"' report.json

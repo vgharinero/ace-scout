@@ -1,6 +1,6 @@
 # Output formats
 
-What ace-scout writes for other programs: JSON documents, CSV tables, the `sync` report and the Firestore documents of Ace Masters. They are covered by the stability policy in the README: from 1.0, a change that breaks a reader of them comes with a new major version. New keys and new CSV columns (at the end) can come in any minor release, so readers should ignore what they do not know.
+What ace-scout writes for other programs: JSON documents, CSV tables, the `sync` report and the Firestore documents. They are covered by the stability policy in the README: from 1.0, a change that breaks a reader of them comes with a new major version. New keys and new CSV columns (at the end) can come in any minor release, so readers should ignore what they do not know.
 
 Times are ISO 8601 in UTC (`2026-01-04T07:05:00Z`). Rounds are `R128`, `R64`, `R32`, `R16`, `QF`, `SF` and `F`. Statuses are `confirmed`, `provisional`, `disputed` and `unknown`. Player keys (`atp:S0AG`, `wta:320760`, `name:j-sinner`) are opaque: compare them, never parse them.
 
@@ -54,7 +54,7 @@ slot,seed,player,short_name,country,player_key,placeholder,exit
 
 ## The `sync` report
 
-`sync --report FILE` writes a list with one entry per tournament written: `{key, tour, season, detailed, phase}`, `detailed` being whether it got the full multi-source treatment. With `--sink firestore`, each entry adds `id` (the document id), `players` and `results` (whether the document has them). Ace Masters scores the entries with `detailed` and `results`.
+`sync --report FILE` writes a list with one entry per tournament written: `{key, tour, season, detailed, phase}`, `detailed` being whether it got the full multi-source treatment. With `--sink firestore`, each entry adds `id` (the document id), `players` and `results` (whether the document has them). The entries with `detailed` and `results` are the tournaments whose results just landed.
 
 ## Firestore
 
