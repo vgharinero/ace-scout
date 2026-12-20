@@ -17,6 +17,11 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(name_key("Jiří Lehečka"), name_key("Jiri Lehecka"))
         self.assertTrue(same_name("Tomáš Macháč", "Tomas Machac"))
 
+    def test_umlauts_spelled_out(self) -> None:
+        # Wikipedia and ESPN for the 2026 Next Gen ATP Finals
+        self.assertTrue(same_name("Joel Schwärzler", "Joel Josef Schwaerzler"))
+        self.assertTrue(same_name("Alexandre Müller", "Alexandre Muller"))
+
     def test_middle_names_and_order(self) -> None:
         self.assertTrue(same_name("Chak Lam Coleman Wong", "Coleman Wong"))
         self.assertTrue(same_name("Tseng Chun-hsin", "Chun-Hsin Tseng"))

@@ -34,10 +34,19 @@ jobs:
       - run: pip install build twine
       - run: python -m build
       - run: twine check --strict dist/*
+      - name: List what the sdist and the wheel contain
+        run: |
+          tar -tzf dist/*.tar.gz | sort
+          python -m zipfile -l dist/*.whl
+          for file in ace_scout/py.typed ace_scout/data/atp.toml ace_scout/data/wta.toml; do
+            python -m zipfile -l dist/*.whl | grep -q " *$file " || { echo "The wheel has no $file"; exit 1; }
+          done
+          tar -tzf dist/*.tar.gz | grep -q "/tests/fixtures/" || { echo "The sdist has no test fixtures"; exit 1; }
       - name: Install the wheel in a clean environment
         run: |
           python -m venv /tmp/venv
           /tmp/venv/bin/pip install dist/*.whl
-          /tmp/venv/bin/ace-scout --version
+          version=$(/tmp/venv/bin/python -c "import ace_scout; print(ace_scout.__version__)")
+          test "$(/tmp/venv/bin/ace-scout --version)" = "ace-scout $version"
           /tmp/venv/bin/ace-scout sources
-          /tmp/venv/bin/python -c "from ace_scout.registry import Registry; assert len(Registry.load().tournaments) >= 60"
+          /tmp/venv/bin/python -c "from ace_scout import Registry; r = Registry.load(); assert len(r.for_tour('atp')) >= 60 and len(r.for_tour('wta')) >= 50"

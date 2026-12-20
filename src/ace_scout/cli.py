@@ -14,7 +14,7 @@ import re
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 from zoneinfo import ZoneInfo
 
 from . import __version__
@@ -76,6 +76,16 @@ def _local(edition: Edition, moment: datetime | None, fmt: str = "%a %d %b %H:%M
     return moment.astimezone(ZoneInfo(edition.tournament.timezone)).strftime(fmt)
 
 
+def _fail(message: str) -> NoReturn:
+    """Stop with a message for the user, without a traceback."""
+    raise SystemExit(f"ace-scout: error: {message}")
+
+
+def _warn_unavailable(errors: dict[str, str]) -> None:
+    if errors:
+        print("unavailable sources: " + "; ".join(f"{k}: {v}" for k, v in errors.items()), file=sys.stderr)
+
+
 def _emit(data: Any) -> None:
     print(json.dumps(to_jsonable(data), indent=2, ensure_ascii=False))
 
@@ -87,11 +97,29 @@ def _scout(args: argparse.Namespace) -> Scout:
     return Scout(client=client, disabled=tuple(args.disable or ()))
 
 
+def _calendar(scout: Scout, args: argparse.Namespace) -> list[Edition]:
+    editions, errors = scout._calendar(args.season, args.tour)
+    _warn_unavailable(errors)
+    if not editions:
+        _fail(f"no {args.tour.upper()} tournaments found for {args.season}" + ("; see the unavailable sources above" if errors else ""))
+    return editions
+
+
+def _edition(args: argparse.Namespace) -> Edition:
+    scout = _scout(args)
+    try:
+        return scout.edition(args.key, args.season, args.tour)
+    except KeyError as error:
+        if scout.registry.get(args.tour, args.key) is not None:
+            raise  # not an unknown key: a bug, worth its traceback
+        _fail(f"unknown {args.tour.upper()} tournament {args.key!r}: `ace-scout calendar --tour {args.tour} --season {args.season}` lists them")
+
+
 # -- commands -----------------------------------------------------------------------------------
 
 
 def cmd_calendar(args: argparse.Namespace) -> None:
-    editions = _scout(args).calendar(args.season, args.tour)
+    editions = _calendar(_scout(args), args)
     if args.format == "json":
         return _emit([edition_dict(e, with_draw=False) for e in editions])
     if args.format == "csv":
@@ -116,7 +144,7 @@ def _warn_discovered(editions: list[Edition]) -> None:
 
 
 def cmd_show(args: argparse.Namespace) -> None:
-    edition = _scout(args).edition(args.key, args.season, args.tour)
+    edition = _edition(args)
     if args.format == "json":
         return _emit(edition_dict(edition))
     t = edition.tournament
@@ -137,7 +165,8 @@ def cmd_show(args: argparse.Namespace) -> None:
 
 
 def cmd_draw(args: argparse.Namespace) -> None:
-    edition = _scout(args).edition(args.key, args.season, args.tour)
+    edition = _edition(args)
+    _warn_unavailable(edition.errors)
     if args.format == "json":
         return _emit(draw_dict(edition))
     if args.format == "csv":
@@ -161,7 +190,8 @@ def cmd_draw(args: argparse.Namespace) -> None:
 
 
 def cmd_matches(args: argparse.Namespace) -> None:
-    edition = _scout(args).edition(args.key, args.season, args.tour)
+    edition = _edition(args)
+    _warn_unavailable(edition.errors)
     matches = [m for m in edition.matches if not args.round or m.round == args.round]
     if args.format == "json":
         return _emit([match_dict(m) for m in matches])
@@ -184,12 +214,12 @@ def cmd_matches(args: argparse.Namespace) -> None:
 
 
 def cmd_explain(args: argparse.Namespace) -> None:
-    edition = _scout(args).edition(args.key, args.season, args.tour)
+    edition = _edition(args)
     fields = [args.field] if args.field else ["category", "surface", "starts_at", "draw", "results", "first_round_losers", "most_aces", "most_double_faults"]
     for name in fields:
         fact = edition.facts.get(name)
         if fact is None:
-            raise SystemExit(f"Unknown field {name!r}")
+            _fail(f"unknown field {name!r}: choose from {', '.join(sorted(edition.facts))}")
         print(f"{name}: {STATUS_MARK[fact.status]} {fact.status} → {_summary(fact.value)}")
         observations = edition.explain(name)
         if name == "starts_at" and "estimate" in fact.sources:
@@ -215,10 +245,15 @@ def cmd_sources(args: argparse.Namespace) -> None:
 
 def cmd_sync(args: argparse.Namespace) -> None:
     if args.sink == "firestore" and args.tour != "atp":
-        raise SystemExit("ace-scout: the Firestore sink writes the schema of Ace Masters, an ATP game: use --tour atp")
+        _fail("the Firestore sink writes the schema of Ace Masters, an ATP game: use --tour atp")
+    # Paths first: a mistake there should not wait for the sources
+    if args.report and not Path(args.report).resolve().parent.is_dir():
+        _fail(f"no such directory for the report: {Path(args.report).parent}")
+    if args.sink == "json":
+        Path(args.out).mkdir(parents=True, exist_ok=True)
     scout = _scout(args)
     now = datetime.now(UTC)
-    calendar = scout.calendar(args.season, args.tour)
+    calendar = _calendar(scout, args)
     # Tournaments around now get the detailed, multi-source treatment; the rest stay at calendar level
     editions: list[Edition] = []
     detailed: set[str] = set()
@@ -228,6 +263,9 @@ def cmd_sync(args: argparse.Namespace) -> None:
         if args.all or around_now:
             edition = scout.edition(edition.key, args.season, args.tour)
             detailed.add(edition.key)
+            unavailable = {name: f"{message} ({edition.key})" for name, message in edition.errors.items() if name not in calendar[0].errors}
+            if unavailable:
+                _warn_unavailable(unavailable)
         editions.append(edition)
 
     # The report: one entry per tournament written. Ace Masters reads id, season, detailed and
@@ -250,7 +288,6 @@ def cmd_sync(args: argparse.Namespace) -> None:
             _emit(written)
     else:
         out = Path(args.out)
-        out.mkdir(parents=True, exist_ok=True)
         for edition in editions:
             (out / f"{edition.tour}-{edition.season}-{edition.key}.json").write_text(json.dumps(edition_dict(edition, now=now), indent=2, ensure_ascii=False))
         report = [_report_entry(e, detailed, now) for e in editions]
@@ -343,7 +380,9 @@ def main(argv: list[str] | None = None) -> None:
         sys.stdout = _Painter(sys.stdout)  # type: ignore[assignment]
     try:
         args.func(args)
-    except KeyError as error:
-        raise SystemExit(str(error).strip("'\"")) from None
     except BrokenPipeError:  # piping into head and similar
         sys.exit(0)
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as error:  # an output or cache path that cannot be written, for example
+        _fail(f"{error.strerror}: {error.filename}" if error.strerror and error.filename else str(error))

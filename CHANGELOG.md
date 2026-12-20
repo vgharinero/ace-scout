@@ -4,6 +4,26 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+The candidate for 1.0: a review of the frozen API, the CLI against the live sources, the package and the documentation. The API and the output formats do not change.
+
+### Fixed
+
+- The Next Gen ATP Finals get their draw from Wikipedia too: it is on the edition page, as the event has no separate singles page. The 2026 draw was provisional, from ESPN alone.
+- Names with German umlauts match their spelled-out form ("Schwärzler" and ESPN's "Schwaerzler"), so draws, results and players agree across sources.
+- `show`, `draw`, `matches` and `explain` work for a tournament the registry does not know yet (marked `*` by `calendar`): `Scout.edition` reads the season calendars before it looks the key up.
+- The CLI stops with a message, never a traceback, when a path cannot be written (`--out`, `--report`, `--cache-dir`) or when interrupted (exit status 130). `sync` checks `--out` and `--report` before reading the sources.
+- `calendar` and `sync` report the sources they could not read, on standard error, and stop with an error when no tournament is found (a season without tournaments, or every source failing) instead of printing an empty table or writing nothing. `draw` and `matches` report their unavailable sources too.
+- `explain` lists the fields it knows when given an unknown one. Error messages start with `ace-scout: error:`.
+- The Firestore sink says which variable is missing when `FIREBASE_ADMIN_PRIVATE_KEY` is set without `FIREBASE_ADMIN_CLIENT_EMAIL`.
+- The GitHub release of a pre-release (`1.0.0rc1`) is marked as a pre-release.
+
+### Changed
+
+- `tests/test_api.py` pins the whole stable surface: the fields of every model, the signatures of the public methods, every key of the JSON documents (players, entries, matches, provenance), the JSON of `show`, `draw`, `matches` and `calendar`, and the Firestore documents.
+- The README links work on PyPI, the package description names every source, and `docs/schema.md` documents the Firestore flags. CONTRIBUTING describes releasing through a pull request, pre-releases included.
+- The CI lists what the sdist and the wheel contain, checks that the wheel has `py.typed` and both registries, and that `ace-scout --version` gives the package version.
+- The GitHub Actions example uses the same action versions as Ace Masters' workflow.
+
 ## [0.8.0] - 2026-12-20
 
 The API freeze before 1.0: everything public is now as it is meant to stay. The README's new "Stability" section says what semantic versioning covers from 1.0, and [docs/schema.md](docs/schema.md) describes the output formats. No new features.

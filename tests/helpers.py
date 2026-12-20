@@ -25,7 +25,9 @@ class FixtureClient:
         if "site.api.espn.com" in url:
             if "/wta/" in url:
                 raise SourceError(f"offline: {url}")
-            return load(f"espn_scoreboard_{params['dates']}.json")
+            name = f"espn_scoreboard_{params['dates']}.json"
+            # A season ESPN has no events for yet: what it answers, without the league details
+            return load(name) if (FIXTURES / name).exists() else {"events": []}
         if "wikipedia.org" in url:
             page = {
                 "2026 ATP Tour": "wikipedia_2026_atp_tour.json",
@@ -34,6 +36,7 @@ class FixtureClient:
                 "2026 Brisbane International – Men's singles": "wikipedia_2026_brisbane_ms.json",
                 "2026 BNP Paribas Open – Men's singles": "wikipedia_2026_indian_wells_ms.json",
                 "2026 ATP Finals – Singles": "wikipedia_2026_atp_finals_singles.json",
+                "2026 Next Gen ATP Finals": "wikipedia_2026_next_gen_finals.json",
             }.get(params.get("page"))
             return load(page) if page else {"error": {"code": "missingtitle"}}
         if "api.wtatennis.com" in url:

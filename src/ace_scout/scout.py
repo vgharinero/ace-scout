@@ -137,29 +137,20 @@ class Scout:
 
     def calendar(self, season: int, tour: Tour) -> list[Edition]:
         """Every tournament of a season, from season-wide requests only (a handful in total)."""
-        _check_tour(tour)
-        observations, errors = self._season_observations(season, tour)
-        by_subject: dict[str, list[Observation]] = defaultdict(list)
-        for obs in observations:
-            by_subject[obs.subject].append(obs)
-
-        editions = []
-        for tournament in self.registry.for_tour(tour):
-            found = by_subject.get(subject(tour, season, tournament.key))
-            if found:
-                editions.append(self._assemble(tournament, season, tour, found, errors))
-        return sorted(editions, key=lambda e: (e.starts_at or datetime.max.replace(tzinfo=UTC), e.key))
+        return self._calendar(season, tour)[0]
 
     def edition(self, key: str, season: int, tour: Tour) -> Edition:
         """One tournament with every detail: draw pages, official feeds and player ids.
 
-        Raises ``KeyError`` for a key the registry does not have for the tour.
+        Raises ``KeyError`` for a key the registry does not have for the tour, nor the season's
+        calendar (see ``TournamentInfo.registered``).
         """
         _check_tour(tour)
+        observations, errors = self._season_observations(season, tour)
+        # After the season calendars, which add the tournaments the registry does not know yet
         tournament = self.registry.get(tour, key)
         if tournament is None:
             raise KeyError(f"Unknown {tour.upper()} tournament {key!r}. Run `ace-scout calendar --tour {tour}` to list them.")
-        observations, errors = self._season_observations(season, tour)
         observations = [obs for obs in observations if obs.subject == subject(tour, season, key)]
         for source in self._sources:
             try:
@@ -171,6 +162,21 @@ class Scout:
         return self._assemble(tournament, season, tour, observations, errors)
 
     # -- internals ----------------------------------------------------------------------------
+
+    def _calendar(self, season: int, tour: Tour) -> tuple[list[Edition], dict[str, str]]:
+        """The calendar, and the sources that could not be read for it."""
+        _check_tour(tour)
+        observations, errors = self._season_observations(season, tour)
+        by_subject: dict[str, list[Observation]] = defaultdict(list)
+        for obs in observations:
+            by_subject[obs.subject].append(obs)
+
+        editions = []
+        for tournament in self.registry.for_tour(tour):
+            found = by_subject.get(subject(tour, season, tournament.key))
+            if found:
+                editions.append(self._assemble(tournament, season, tour, found, errors))
+        return sorted(editions, key=lambda e: (e.starts_at or datetime.max.replace(tzinfo=UTC), e.key)), errors
 
     def _season_observations(self, season: int, tour: Tour) -> tuple[list[Observation], dict[str, str]]:
         observations: list[Observation] = []

@@ -19,7 +19,7 @@ Times are ISO 8601 in UTC (`2026-01-04T07:05:00Z`). Rounds are `R128`, `R64`, `R
 | `event` | `singles` (see "Doubles" in [architecture.md](architecture.md)) |
 | `name`, `category`, `surface`, `indoor` | Settled by consensus. Categories: `250`, `500`, `1000`, `GS`, `WC` (tour finals), `OS` (Olympics), `NG` (Next Gen Finals), `TEAM`. Surfaces: `Hard`, `Clay`, `Grass` |
 | `city`, `country`, `country_code`, `timezone` | From the registry: country name, IOC code, IANA time zone |
-| `ids` | The tournament's id in each source, by source name |
+| `ids` | The tournament's identifiers in each source, by source name (`atp` or `wta`, `espn`, `wikipedia`...) |
 | `registered` | `false` for a tournament the registry does not know yet |
 | `phase` | `scheduled`, `voting`, `live` or `completed` |
 | `draw_state` | `none`, `partial`, `awaiting_qualifiers` or `complete` |
@@ -63,7 +63,7 @@ slot,seed,player,short_name,country,player_key,placeholder,exit
 | Field | Value |
 | --- | --- |
 | `id`, `code_name` | The document id and the tournament key |
-| `name`, `cities`, `country`, `flag`, `surface`, `type`, `outdoor`, `season` | Calendar fields: `type` is the category, `flag` a lower case country code |
+| `name`, `cities`, `country`, `flag`, `surface`, `type`, `outdoor`, `season` | Calendar fields: `type` is the category, `flag` the lower case IOC code of the country |
 | `start`, `end` | Unix seconds: `start` is when voting closes |
-| `players` | `[{draw_name, flag}]`, once the draw is confirmed, with a `Qualifier` entry while qualifier slots are open |
+| `players` | `[{draw_name, flag}]`, once the draw is confirmed, with a `Qualifier` entry (flag `other`) while qualifier slots are open. A player's `flag` is the lower case IOC code, `wld` when unknown, `rus-deactive` or `blr-deactive` for players competing as neutrals |
 | `results` | `{winner, finalist, semifinalists}`, once confirmed, plus `first_round_losers`, `most_aces` and `most_double_faults` once each is confirmed. Players are written as `draw_name` |

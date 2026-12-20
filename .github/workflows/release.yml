@@ -61,4 +61,6 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && (/^## \[/ || /^\[/) {exit} on' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/* --title "ace-scout $version" --notes-file notes.md
+          # 1.0.0rc1, 1.1.0b2...: a pre-release, never shown as the latest release
+          prerelease=$([[ "$version" =~ (a|b|rc)[0-9]+$ ]] && echo --prerelease || true)
+          gh release create "$GITHUB_REF_NAME" dist/* --title "ace-scout $version" --notes-file notes.md $prerelease

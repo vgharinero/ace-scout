@@ -10,8 +10,8 @@
 [![PyPI](https://img.shields.io/pypi/v/ace-scout?color=0073e5)](https://pypi.org/project/ace-scout/)
 [![Python](https://img.shields.io/pypi/pyversions/ace-scout?color=0073e5)](https://pypi.org/project/ace-scout/)
 [![CI](https://github.com/vgharinero/ace-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/vgharinero/ace-scout/actions/workflows/ci.yml)
-[![Dependencies: none](https://img.shields.io/badge/dependencies-none-3fb950)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-ff7a1a)](LICENSE)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-3fb950)](https://github.com/vgharinero/ace-scout/blob/main/pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ff7a1a)](https://github.com/vgharinero/ace-scout/blob/main/LICENSE)
 
 <img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/show.svg" alt="ace-scout show wimbledon --tour atp: every field of Wimbledon 2026 with its status, the sources that agree and the one that was unavailable" width="100%">
 
@@ -58,7 +58,7 @@ Every observation links back to the page it came from.
 
 <img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/draw.svg" alt="ace-scout draw wta-finals --tour wta: the nine players of the 2026 WTA Finals, the alternate included, with seeds, countries and WTA ids" width="100%">
 
-`--format csv` and `--format json` give one row per draw slot, byes and qualifier slots included. Once rounds are played, an `out` column says where each player went out.
+`--format csv` and `--format json` give one entry per draw slot, byes and qualifier slots included. Once rounds are played, an `out` column says where each player went out.
 
 ### Every match, with times and scores
 
@@ -77,7 +77,7 @@ Would write 59 documents (0 with players, 59 with results)
 [ { "path": "tournaments/2026/tour/339", "document": { "name": "Brisbane International", … } }, … ]
 ```
 
-Files are named by tour, season and key (`atp-2027-brisbane.json`), so both tours can share a directory. The JSON documents, the CSV tables, the report and the Firestore documents are described in [docs/schema.md](docs/schema.md). `sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml).
+Files are named by tour, season and key (`atp-2027-brisbane.json`), so both tours can share a directory. The JSON documents, the CSV tables, the report and the Firestore documents are described in [docs/schema.md](https://github.com/vgharinero/ace-scout/blob/main/docs/schema.md). `sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](https://github.com/vgharinero/ace-scout/blob/main/examples/github-actions/ace-masters-sync.yml).
 
 | Command | What it does |
 | --- | --- |
@@ -123,7 +123,7 @@ From 1.0, ace-scout follows [semantic versioning](https://semver.org/): a releas
 
 - **The Python API:** the names `ace_scout` exports (`ace_scout.__all__`), with their documented attributes, methods and parameters. That is `Scout`, `Edition`, `Fact`, the models (`Player`, `Draw`, `Entry`, `Match`, `Results`, `StatLeader`, `Observation`, `MatchReport`), `Registry`, `TournamentInfo`, `HttpClient` and its errors, `edition_dict`, and the types and constants beside them.
 - **The CLI:** its commands, their flags and the values the flags take.
-- **The formats:** the JSON documents (with their `schema_version`), the CSV columns, the `sync` report and the Firestore documents, as [docs/schema.md](docs/schema.md) describes them.
+- **The formats:** the JSON documents (with their `schema_version`), the CSV columns, the `sync` report and the Firestore documents, as [docs/schema.md](https://github.com/vgharinero/ace-scout/blob/main/docs/schema.md) describes them.
 
 Minor releases can add names, keyword arguments with defaults, model fields, JSON keys, CSV columns at the end, and values to the literal types (a new event, a new category). Player keys are opaque strings: compare them, never parse them.
 
@@ -138,7 +138,7 @@ Not covered: the modules inside `ace_scout` (`ace_scout.sources`, `ace_scout.con
 3. **Identity.** Players from every source are merged and keyed by official ATP or WTA id (`atp:S0AG`, `wta:320760`), or by name when no id is known yet.
 4. **Lifecycle.** The draw state and the start of the main draw give each edition its phase.
 
-Tournaments come from a [registry](src/ace_scout/data/), one file per tour, that ties each source's identifiers together. Identifiers drift (sponsors come and go, ESPN renumbers events, the Paris Masters moves to Nanterre in 2027), so lookups fall back from ids to names to cities. A tour-level tournament the registry does not know shows up marked `*` instead of being dropped. More in [docs/architecture.md](docs/architecture.md).
+Tournaments come from a [registry](https://github.com/vgharinero/ace-scout/tree/main/src/ace_scout/data), one file per tour, that ties each source's identifiers together. Identifiers drift (sponsors come and go, ESPN renumbers events, the Paris Masters moves to Nanterre in 2027), so lookups fall back from ids to names to cities. A tour-level tournament the registry does not know shows up marked `*` instead of being dropped. More in [docs/architecture.md](https://github.com/vgharinero/ace-scout/blob/main/docs/architecture.md).
 
 ## Sources
 
@@ -183,11 +183,11 @@ ace-scout started as the data pipeline of [Ace Masters](https://github.com/vghar
 - **`results`** is written once confirmed, which is what the game's scoring reads. It includes `first_round_losers` once the sources agree on every first-round match, spelled like `players[].draw_name`.
 - **`results.most_aces`** and **`results.most_double_faults`** are written once confirmed, which can be after the rest of `results` (merges add them later). They come from Tennis Abstract's tournament statistics, the only open source for them, read only for a finished tournament whose every match is in the table, and only when the same page backs the confirmed results. A tie has no leader, and the game scores without one.
 
-Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development. Ace Masters runs the sync every hour from GitHub Actions, then scores the tournaments that have results: see its [`sync.yml`](https://github.com/vgharinero/ace-masters/blob/main/.github/workflows/sync.yml), or the copy in [`examples/github-actions`](examples/github-actions/ace-masters-sync.yml).
+Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR_HOST` is honoured for local development. Ace Masters runs the sync every hour from GitHub Actions, then scores the tournaments that have results: see its [`sync.yml`](https://github.com/vgharinero/ace-masters/blob/main/.github/workflows/sync.yml), or the copy in [`examples/github-actions`](https://github.com/vgharinero/ace-scout/blob/main/examples/github-actions/ace-masters-sync.yml).
 
 ## Contributing
 
-Wrong data is the most useful bug report: [open a data issue](https://github.com/vgharinero/ace-scout/issues/new?template=data_issue.yml) with the tournament, the field and a link to the right value. To add a source, fix the registry or run the tests, see [CONTRIBUTING.md](CONTRIBUTING.md). Tests run offline against real responses saved in `tests/fixtures`.
+Wrong data is the most useful bug report: [open a data issue](https://github.com/vgharinero/ace-scout/issues/new?template=data_issue.yml) with the tournament, the field and a link to the right value. To add a source, fix the registry or run the tests, see [CONTRIBUTING.md](https://github.com/vgharinero/ace-scout/blob/main/CONTRIBUTING.md). Tests run offline against real responses saved in `tests/fixtures`.
 
 **Roadmap:** more sources (TheSportsDB, Tennis Abstract Elo forecasts, more official draw feeds), a second source of ATP statistics, doubles and qualifying draws.
 
