@@ -4,6 +4,8 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
 The API freeze before 1.0: everything public is now as it is meant to stay. The README's new "Stability" section says what semantic versioning covers from 1.0, and [docs/schema.md](docs/schema.md) describes the output formats. No new features.
 
 ### Changed
@@ -132,7 +134,8 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
-[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/vgharinero/ace-scout/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/vgharinero/ace-scout/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/vgharinero/ace-scout/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/vgharinero/ace-scout/compare/v0.4.0...v0.5.0
