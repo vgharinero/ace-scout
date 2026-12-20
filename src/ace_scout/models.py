@@ -9,21 +9,33 @@ from typing import Any, Literal
 Tour = Literal["atp", "wta"]
 TOURS: tuple[Tour, ...] = ("atp", "wta")
 
+# The event of a tournament an edition describes. Only singles for now: doubles would be a
+# second event of the same tournament (see docs/architecture.md, "Doubles").
+Event = Literal["singles"]
+
 # Tournament categories, using the codes Ace Masters already used:
 # 250 / 500 / 1000 (Masters), GS (Grand Slam), WC (ATP or WTA Finals), OS (Olympics),
 # NG (Next Gen Finals) and TEAM (United Cup, Davis Cup, Laver Cup...).
-CATEGORIES = ("250", "500", "1000", "GS", "WC", "OS", "NG", "TEAM")
-SURFACES = ("Hard", "Clay", "Grass")
+Category = Literal["250", "500", "1000", "GS", "WC", "OS", "NG", "TEAM"]
+CATEGORIES: tuple[Category, ...] = ("250", "500", "1000", "GS", "WC", "OS", "NG", "TEAM")
+Surface = Literal["Hard", "Clay", "Grass"]
+SURFACES: tuple[Surface, ...] = ("Hard", "Clay", "Grass")
 
 # Main draw rounds, from the first possible round to the final.
-ROUNDS = ("R128", "R64", "R32", "R16", "QF", "SF", "F")
+Round = Literal["R128", "R64", "R32", "R16", "QF", "SF", "F"]
+ROUNDS: tuple[Round, ...] = ("R128", "R64", "R32", "R16", "QF", "SF", "F")
 
 FactStatus = Literal["confirmed", "provisional", "disputed", "unknown"]
+Placeholder = Literal["qualifier", "bye", "tbd"]
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Player:
-    """A player as seen across sources. ``key`` is the canonical id (see :mod:`ace_scout.identity`)."""
+    """A player as seen across sources.
+
+    ``key`` is the canonical id: ``atp:S0AG`` or ``wta:320760`` from the official id, else one
+    derived from the name. Treat it as an opaque string: compare keys, do not parse them.
+    """
 
     key: str
     name: str
@@ -32,30 +44,21 @@ class Player:
     ids: dict[str, str] = field(default_factory=dict)  # per-source ids: {"atp": "S0AG", "espn": "...", ...}
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Entry:
     """One slot of a main draw: a player, or a placeholder while the draw is not complete."""
 
     player: Player | None
     seed: str | None = None  # "1".."32", or WC / Q / LL / PR / SE / ALT
-    placeholder: Literal["qualifier", "bye", "tbd"] | None = None
+    placeholder: Placeholder | None = None
 
 
-@dataclass
-class Match:
-    round: str  # one of ROUNDS
-    players: tuple[str | None, str | None]  # player keys
-    winner: str | None = None
-    scheduled_at: datetime | None = None
-    completed: bool = False
-    score: str | None = None  # games of each set from the winner's side: "6-2 7-6(1)"
-
-
-@dataclass
+@dataclass(kw_only=True)
 class Draw:
+    """A main draw: ``size`` slots, in draw order (byes and open slots included)."""
+
     size: int
     entries: list[Entry]
-    matches: list[Match] = field(default_factory=list)
 
     @property
     def players(self) -> list[Player]:
@@ -66,11 +69,11 @@ class Draw:
         return sum(1 for entry in self.entries if entry.player is None and entry.placeholder != "bye")
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MatchReport:
-    """One main draw match as a source reports it, with players instead of the source's ids."""
+    """One main draw match as one source reports it: the value of a ``matches`` observation."""
 
-    round: str
+    round: Round
     players: tuple[Player, Player]
     winner: Player | None = None
     score: str | None = None
@@ -78,21 +81,24 @@ class MatchReport:
     completed: bool = False
 
 
-@dataclass
-class SettledMatch:
-    """A match after consensus: the winner and the score agreed by the sources that report it.
+@dataclass(kw_only=True)
+class Match:
+    """A main draw match after consensus: the winner and the score agreed by the sources that
+    report it.
 
-    ``status`` is the status of the winner (``unknown`` until the match is over); ``score_status``
-    that of the score. ``scheduled_at`` is the start time in UTC, when a source gives one.
+    ``players`` puts the winner first once there is one. ``score`` is written from the winner's
+    side (``"6-2 7-6(1)"``). ``status`` is the status of the winner (``unknown`` until the match
+    is over); ``score_status`` that of the score. ``scheduled_at`` is the start time in UTC, when
+    a source gives one.
     """
 
-    round: str
+    round: Round
     players: tuple[Player, Player]
-    winner: Player | None
-    score: str | None
-    scheduled_at: datetime | None
-    status: FactStatus
-    score_status: FactStatus
+    winner: Player | None = None
+    score: str | None = None
+    scheduled_at: datetime | None = None
+    status: FactStatus = "unknown"
+    score_status: FactStatus = "unknown"
     sources: list[str] = field(default_factory=list)
 
     @property
@@ -100,7 +106,7 @@ class SettledMatch:
         return self.winner is not None
 
 
-@dataclass
+@dataclass(kw_only=True)
 class StatLeader:
     """The player with the highest total of a statistic in a tournament: most aces, most double
     faults. Ties have no leader."""
@@ -109,14 +115,16 @@ class StatLeader:
     value: int
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Results:
+    """The last three rounds of a finished tournament."""
+
     champion: Player
     runner_up: Player
     semifinalists: tuple[Player, Player]  # the two players who lost in the semifinals
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Observation:
     """One claim made by one source: "``source`` says ``field`` of ``subject`` is ``value``"."""
 
@@ -128,15 +136,18 @@ class Observation:
     observed_at: datetime | None = None
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Fact:
-    """The value ace-scout settled on for one field, with how sure it is and why."""
+    """The value ace-scout settled on for one field, with how sure it is and why.
+
+    ``support`` is the summed weight of the sources backing the value.
+    """
 
     value: Any
     status: FactStatus
     sources: list[str] = field(default_factory=list)  # sources backing the value
     dissent: dict[str, Any] = field(default_factory=dict)  # source -> the different value it reported
-    score: float = 0.0
+    support: float = 0.0
 
     @property
     def confirmed(self) -> bool:
@@ -154,3 +165,26 @@ def to_jsonable(value: Any) -> Any:
     if isinstance(value, list | tuple | set):
         return [to_jsonable(item) for item in value]
     return value
+
+__all__ = [
+    "CATEGORIES",
+    "ROUNDS",
+    "SURFACES",
+    "TOURS",
+    "Category",
+    "Draw",
+    "Entry",
+    "Event",
+    "Fact",
+    "FactStatus",
+    "Match",
+    "MatchReport",
+    "Observation",
+    "Placeholder",
+    "Player",
+    "Results",
+    "Round",
+    "StatLeader",
+    "Surface",
+    "Tour",
+]

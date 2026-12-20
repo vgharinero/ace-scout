@@ -17,9 +17,9 @@ import re
 
 from ..http import SourceNotFound
 from ..identity import short_name
-from ..models import ROUNDS, Match, Observation, Player, Results, StatLeader, Tour
+from ..models import ROUNDS, Observation, Player, Results, StatLeader, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, match_observation, parse_score, round_losers, round_observations, subject
+from .base import BracketMatch, Source, SourceInfo, match_observation, parse_score, round_losers, round_observations, subject
 
 URL = "https://www.tennisabstract.com/cgi-bin/tourney.cgi"
 
@@ -53,9 +53,9 @@ def _player(cell: str) -> Player | None:
     return Player(key="", name=name, short_name=short_name(name), country=country, ids={"tennisabstract": number})
 
 
-def parse_tourney(page: str) -> tuple[int | None, list[Match], dict[str, Player]]:
+def parse_tourney(page: str) -> tuple[int | None, list[BracketMatch], dict[str, Player]]:
     """The draw size, the finished main draw matches and their players."""
-    matches: list[Match] = []
+    matches: list[BracketMatch] = []
     players: dict[str, Player] = {}
     for row in _ROW.findall(_table(page, "singles-results")):
         cells = _CELL.findall(row)
@@ -69,7 +69,7 @@ def parse_tourney(page: str) -> tuple[int | None, list[Match], dict[str, Player]
             players.setdefault(player.ids["tennisabstract"], player)
         a, b = winner.ids["tennisabstract"], loser.ids["tennisabstract"]
         score = parse_score(html.unescape(re.sub(r"<[^>]+>", "", cells[6]))) if len(cells) > 6 else None
-        matches.append(Match(round=name, players=(a, b), winner=a, completed=True, score=score))
+        matches.append(BracketMatch(round=name, players=(a, b), winner=a, completed=True, score=score))
     if not matches:
         return None, [], players
     first = min(ROUNDS.index(m.round) for m in matches)
@@ -109,7 +109,7 @@ def parse_stats(page: str) -> tuple[dict[str, tuple[Player, dict[str, int]]], in
     return players, covered
 
 
-def stat_leaders(page: str, matches: list[Match]) -> dict[str, StatLeader]:
+def stat_leaders(page: str, matches: list[BracketMatch]) -> dict[str, StatLeader]:
     """The leaders of each statistic, once the tournament is over and its statistics are whole.
 
     Whole means the table covers every row of the results table (round robin matches and
@@ -129,13 +129,13 @@ def stat_leaders(page: str, matches: list[Match]) -> dict[str, StatLeader]:
     return leaders
 
 
-def results_from(matches: list[Match], players: dict[str, Player]) -> Results | None:
+def results_from(matches: list[BracketMatch], players: dict[str, Player]) -> Results | None:
     final = [m for m in matches if m.round == "F"]
     semis = [m for m in matches if m.round == "SF"]
     if len(final) != 1 or len(semis) != 2:
         return None
     loser = lambda m: players[m.players[1]]  # noqa: E731 - the winner comes first in each row
-    return Results(players[final[0].winner], loser(final[0]), (loser(semis[0]), loser(semis[1])))
+    return Results(champion=players[final[0].winner], runner_up=loser(final[0]), semifinalists=(loser(semis[0]), loser(semis[1])))
 
 
 class TennisAbstract(Source):

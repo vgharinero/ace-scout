@@ -16,9 +16,9 @@ from datetime import UTC, date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
+from ..models import ROUNDS, Draw, Entry, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, draw_round_losers, match_observation, parse_score, round_observations, score_text, subject
+from .base import BracketMatch, Source, SourceInfo, draw_round_losers, match_observation, parse_score, round_observations, score_text, subject
 
 BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/tennis/{tour}/scoreboard"
 SINGLES = {"atp": "Men's Singles", "wta": "Women's Singles"}
@@ -101,8 +101,9 @@ def _score(competition: dict[str, Any]) -> str | None:
     return None
 
 
-def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None, datetime | None]:
-    """Extract the main draw, the results (once the final is played) and the first match time."""
+def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, list[BracketMatch], Results | None, datetime | None]:
+    """Extract the main draw and its matches, the results (once the final is played) and the
+    first match time."""
     competitions = grouping.get("competitions", [])
     main_rounds = sorted(
         {c["round"]["displayName"] for c in competitions if re.fullmatch(r"Round \d", c["round"]["displayName"])}
@@ -111,7 +112,7 @@ def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None
         1 for name in ("Quarterfinal", "Semifinal", "Final") if any(c["round"]["displayName"] == name for c in competitions)
     )
     if rounds_in_draw == 0:
-        return None, None, None
+        return None, [], None, None
 
     group_stage = [c for c in competitions if c["round"]["displayName"] in ("Group Stage", "Round Robin")]
 
@@ -129,7 +130,7 @@ def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None
     first_round = ROUNDS[len(ROUNDS) - rounds_in_draw]
     players: dict[str, Player] = {}
     entries: list[Entry] = []
-    matches: list[Match] = []
+    matches: list[BracketMatch] = []
     first_match: datetime | None = None
 
     for canonical in ROUNDS[ROUNDS.index(first_round) :]:
@@ -159,7 +160,7 @@ def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None
             scheduled = parse_time(competition.get("date")) if competition.get("timeValid") else None
             completed = bool(competition.get("status", {}).get("type", {}).get("completed"))
             score = _score(competition) if completed and winner else None
-            matches.append(Match(round=canonical, players=(pair + [None, None])[:2], winner=winner, scheduled_at=scheduled, completed=completed, score=score))
+            matches.append(BracketMatch(round=canonical, players=(*pair, None, None)[:2], winner=winner, scheduled_at=scheduled, completed=completed, score=score))
             if canonical == first_round and scheduled and (first_match is None or scheduled < first_match):
                 first_match = scheduled
 
@@ -180,7 +181,7 @@ def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None
 
     byes = size - len(entries)
     entries.extend(Entry(player=None, placeholder="bye") for _ in range(max(byes, 0)))
-    draw = Draw(size=size, entries=entries, matches=matches) if any(e.player for e in entries) else None
+    draw = Draw(size=size, entries=entries) if any(e.player for e in entries) else None
 
     results = None
     final = next((m for m in matches if m.round == "F" and m.completed and m.winner), None)
@@ -190,7 +191,7 @@ def parse_singles(grouping: dict[str, Any]) -> tuple[Draw | None, Results | None
         losers = [next(key for key in m.players if key and key != m.winner) for m in semis]
         results = Results(champion=players[final.winner], runner_up=players[runner_up], semifinalists=(players[losers[0]], players[losers[1]]))
 
-    return draw, results, first_match
+    return draw, matches, results, first_match
 
 
 class Espn(Source):
@@ -247,12 +248,12 @@ class Espn(Source):
             add("event_start", parse_time(event.get("date")))
             add("ends_at", parse_time(event.get("endDate")))
             if grouping:
-                draw, results, first_match = parse_singles(grouping)
+                draw, matches, results, first_match = parse_singles(grouping)
                 add("draw", draw)
                 add("results", results)
-                observations.extend(round_observations(subj, self.name, url, draw_round_losers(draw, self.name)))
+                observations.extend(round_observations(subj, self.name, url, draw_round_losers(draw, matches, self.name)))
                 if draw:
-                    observations.extend(match_observation(subj, self.name, url, draw.matches, {p.ids[self.name]: p for p in draw.players}))
+                    observations.extend(match_observation(subj, self.name, url, matches, {p.ids[self.name]: p for p in draw.players}))
                 add("starts_at", first_match)
                 add("first_day", first_day(grouping))
         return [obs for obs in observations if obs.value is not None]

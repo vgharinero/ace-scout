@@ -33,6 +33,17 @@ Early in a season the sources are incomplete: Wikidata has no items for the new 
 
 Read [docs/architecture.md](docs/architecture.md#adding-a-source). In short: a `Source` subclass that reports observations and decides nothing, weights per field in `consensus.WEIGHTS`, a saved response and its tests. Sources must be public and free, read with an honest User-Agent, respect robots.txt unless the operator publishes an API policy for bots, and never bypass bot protection.
 
+## Change the public API
+
+The public API, the CLI and the output formats are listed under "Stability" in the README; the formats are described in [docs/schema.md](docs/schema.md). `tests/test_api.py` pins them: the names `ace_scout` exports, the keys of the JSON documents, the CSV columns and the `sync` report. When one of those tests fails, the change is visible to users:
+
+- Prefer adding to changing: a new keyword argument with a default, a new model field, a new JSON key, a new CSV column at the end.
+- Mark a change that breaks with **Breaking:** in `CHANGELOG.md`. From 1.0 on it waits for the next major version.
+- A JSON change that breaks readers also raises `SCHEMA_VERSION` in `sinks/json_sink.py`.
+- Never change the Firestore documents or the `sync` report fields Ace Masters reads (`id`, `season`, `detailed`, `results`) without a matching change in Ace Masters.
+
+Everything else (modules, helpers, the registry's content, consensus weights) is internal and can change in any release.
+
 ## Releasing
 
 1. Move the "Unreleased" entries of `CHANGELOG.md` under the new version and date.

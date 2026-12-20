@@ -93,7 +93,7 @@ def ace_masters_document(edition: Edition) -> dict[str, Any] | None:
     return document
 
 
-def write(editions: list[Edition], dry_run: bool = False) -> list[dict[str, Any]]:
+def write(editions: list[Edition], *, dry_run: bool = False) -> list[dict[str, Any]]:
     """Merge the documents into Firestore. Returns what was (or would be) written."""
     if any(e.tour != "atp" for e in editions):
         raise ValueError("Ace Masters is an ATP game: the Firestore sink only writes ATP tournaments")

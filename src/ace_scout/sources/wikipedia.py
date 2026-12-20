@@ -18,9 +18,9 @@ from datetime import date
 from typing import Any
 
 from ..identity import short_name
-from ..models import ROUNDS, Draw, Entry, Match, Observation, Player, Results, Tour
+from ..models import ROUNDS, Draw, Entry, Observation, Player, Results, Tour
 from ..registry import TournamentInfo
-from .base import Source, SourceInfo, first_round, match_observation, round_losers, round_observations, score_text, subject
+from .base import BracketMatch, Source, SourceInfo, first_round, match_observation, round_losers, round_observations, score_text, subject
 
 API_URL = "https://en.wikipedia.org/w/api.php"
 API_POLICY = "https://www.mediawiki.org/wiki/API:Etiquette"
@@ -335,7 +335,7 @@ def _games(value: str) -> tuple[int, int | None] | None:
     return (int(found.group(1)), int(found.group(2)) if found.group(2) else None) if found else None
 
 
-def parse_bracket(wikitext: str, size: int) -> tuple[list[Match], dict[str, Player]]:
+def parse_bracket(wikitext: str, size: int) -> tuple[list[BracketMatch], dict[str, Player]]:
     """Every main draw match of the brackets, keyed by Wikipedia article, with winners (in bold)
     and scores.
 
@@ -351,7 +351,7 @@ def parse_bracket(wikitext: str, size: int) -> tuple[list[Match], dict[str, Play
     if first is None:
         return [], {}
     offset = ROUNDS.index(first)
-    matches: dict[tuple[str, frozenset[str | None]], Match] = {}
+    matches: dict[tuple[str, frozenset[str | None]], BracketMatch] = {}
     players: dict[str, Player] = {}
     for block in _brackets(wikitext):
         labels = {int(n): plain(label).casefold() for n, label in _ROUND_LABEL.findall(block)}
@@ -392,7 +392,7 @@ def parse_bracket(wikitext: str, size: int) -> tuple[list[Match], dict[str, Play
                 key = (name, frozenset(ids))
                 known = matches.get(key)
                 if known is None or (winner and not known.completed):
-                    matches[key] = Match(round=name, players=(ids[0], ids[1]), winner=winner, completed=winner is not None, score=score)
+                    matches[key] = BracketMatch(round=name, players=(ids[0], ids[1]), winner=winner, completed=winner is not None, score=score)
     return list(matches.values()), players
 
 
@@ -470,7 +470,7 @@ class Wikipedia(Source):
         found = self.registry.find(tour, wikipedia=edition, city=row["city"], category=row["category"])
         if found or row["category"] not in DISCOVERABLE:
             return found
-        return self.registry.discover(
+        return self.registry._discover(
             tour,
             name=row["name"],
             city=row["city"],

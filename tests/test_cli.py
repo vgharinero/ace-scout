@@ -28,7 +28,7 @@ class ParserTest(unittest.TestCase):
         args = parser.parse_args(["show", "wimbledon", "--tour", "wta", "--season", "2026", "--disable", "espn", "--disable", "slams"])
         self.assertEqual((args.key, args.tour, args.season, args.disable), ("wimbledon", "wta", 2026, ["espn", "slams"]))
         self.assertEqual(parser.parse_args(["sync", "--tour", "atp", "--sink", "firestore", "--dry-run"]).sink, "firestore")
-        self.assertEqual(parser.parse_args(["matches", "brisbane", "--tour", "atp", "--round", "qf"]).round, "qf")
+        self.assertEqual(parser.parse_args(["matches", "brisbane", "--tour", "atp", "--round", "qf"]).round, "QF")
         self.assertEqual(parser.parse_args(["sources"]).command, "sources")
 
     def test_the_tour_is_required(self) -> None:

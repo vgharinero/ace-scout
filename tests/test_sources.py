@@ -4,8 +4,8 @@ from datetime import UTC, date, datetime
 from ace_scout.registry import Registry
 from ace_scout.sources.espn import Espn
 from ace_scout.sources.slams import parse_feed
-from ace_scout.models import Draw, Entry, Match, Player
-from ace_scout.sources.base import draw_round_losers, parse_score, round_losers
+from ace_scout.models import Draw, Entry, Player
+from ace_scout.sources.base import BracketMatch, draw_round_losers, parse_score, round_losers
 from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from, stat_leaders
 from ace_scout.sources.wikipedia import parse_bracket, parse_draw_page, parse_season, parse_week
 from ace_scout.sources.wtatennis import WtaTennis, main_singles, parse_results, stat_leaders as wta_stat_leaders
@@ -97,15 +97,15 @@ class EspnTest(unittest.TestCase):
 
 class GrandSlamFeedTest(unittest.TestCase):
     def test_us_open_feed(self) -> None:
-        draw, results = parse_feed(load("usopen_2026_ms.json"), "atp")
+        draw, _, results = parse_feed(load("usopen_2026_ms.json"), "atp")
         self.assertEqual(len(draw.players), 128)
         self.assertEqual(results.champion.ids["atp"], "Z355")
         self.assertTrue(all(p.ids.get("atp") for p in draw.players))
 
     def test_us_open_round_losers_count_retirements(self) -> None:
-        draw, _ = parse_feed(load("usopen_2026_ms.json"), "atp")
-        self.assertEqual(next(m for m in draw.matches if m.round == "F").score, "6-3 7-6(2) 5-7 6-2")
-        losers = draw_round_losers(draw, "feed")
+        draw, matches, _ = parse_feed(load("usopen_2026_ms.json"), "atp")
+        self.assertEqual(next(m for m in matches if m.round == "F").score, "6-3 7-6(2) 5-7 6-2")
+        losers = draw_round_losers(draw, matches, "feed")
         self.assertEqual((len(losers["R128"]), len(losers["F"])), (64, 1))
 
 
@@ -196,16 +196,16 @@ class ScoreTest(unittest.TestCase):
 
 
 class RoundLosersTest(unittest.TestCase):
-    def draw(self, *matches: Match) -> Draw:
+    def losers(self, *matches: BracketMatch) -> dict[str, list[Player]]:
         players = [Player(key="", name=n, short_name=n, country=None, ids={"x": n}) for n in "ABCD"]
-        return Draw(size=4, entries=[Entry(player=pl) for pl in players], matches=list(matches))
+        return draw_round_losers(Draw(size=4, entries=[Entry(player=pl) for pl in players]), list(matches), "x")
 
     def test_only_once_every_match_of_the_round_is_over(self) -> None:
-        sf1 = Match(round="SF", players=("A", "B"), winner="A", completed=True)
-        sf2 = Match(round="SF", players=("C", "D"), winner="D", completed=True)
-        final = Match(round="F", players=("A", "D"), winner=None, completed=False)
-        self.assertEqual([p.name for p in draw_round_losers(self.draw(sf1, sf2, final), "x")["SF"]], ["B", "C"])
-        self.assertNotIn("F", draw_round_losers(self.draw(sf1, sf2, final), "x"))
-        self.assertEqual(draw_round_losers(self.draw(sf1, Match(round="SF", players=("C", "D"), winner=None, completed=False)), "x"), {})
-        self.assertEqual(draw_round_losers(self.draw(sf1, Match(round="SF", players=("C", None), winner=None, completed=False)), "x"), {})
-        self.assertEqual(draw_round_losers(None, "x"), {})
+        sf1 = BracketMatch(round="SF", players=("A", "B"), winner="A", completed=True)
+        sf2 = BracketMatch(round="SF", players=("C", "D"), winner="D", completed=True)
+        final = BracketMatch(round="F", players=("A", "D"), winner=None, completed=False)
+        self.assertEqual([p.name for p in self.losers(sf1, sf2, final)["SF"]], ["B", "C"])
+        self.assertNotIn("F", self.losers(sf1, sf2, final))
+        self.assertEqual(self.losers(sf1, BracketMatch(round="SF", players=("C", "D"), winner=None, completed=False)), {})
+        self.assertEqual(self.losers(sf1, BracketMatch(round="SF", players=("C", None), winner=None, completed=False)), {})
+        self.assertEqual(draw_round_losers(None, [], "x"), {})

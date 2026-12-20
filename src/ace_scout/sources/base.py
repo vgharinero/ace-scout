@@ -1,16 +1,21 @@
-"""What every source looks like."""
+"""What every source looks like.
+
+Sources are part of ace-scout, not plug-ins: this module is internal, and can change in any
+release. See docs/architecture.md, "Adding a source".
+"""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import datetime
 from typing import TYPE_CHECKING, ClassVar
 
-from ..models import ROUNDS, MatchReport, Observation
+from ..models import ROUNDS, MatchReport, Observation, Round
 
 if TYPE_CHECKING:
     from ..http import HttpClient
-    from ..models import Draw, Match, Player, Tour
+    from ..models import Draw, Player, Tour
     from ..registry import Registry, TournamentInfo
 
 
@@ -22,6 +27,18 @@ class SourceInfo:
     license: str
     notes: str
     fields: tuple[str, ...]
+
+
+@dataclass(kw_only=True)
+class BracketMatch:
+    """A main draw match as a source lists it, with the source's own player ids."""
+
+    round: Round
+    players: tuple[str | None, str | None]  # the source's ids, None for an open slot or a bye
+    winner: str | None = None
+    scheduled_at: datetime | None = None
+    completed: bool = False
+    score: str | None = None  # games of each set from the winner's side: "6-2 7-6(1)"
 
 
 class Source:
@@ -53,7 +70,7 @@ def subject(tour: str, season: int, key: str) -> str:
     return f"{tour}/{season}/{key}"
 
 
-def round_losers(size: int, matches: list[Match], players: dict[str, Player], lists_all: bool = True) -> dict[str, list[Player]]:
+def round_losers(size: int, matches: list[BracketMatch], players: dict[str, Player], lists_all: bool = True) -> dict[str, list[Player]]:
     """The losers of every round whose matches are all over, keyed by round ("R32", "QF"...).
 
     ``players`` maps the ids that ``matches`` use to players. A round counts only when complete:
@@ -103,7 +120,7 @@ def round_losers(size: int, matches: list[Match], players: dict[str, Player], li
 _BYES = (4, 8, 16, 32)
 
 
-def _byes(rounds: tuple[str, ...], matches: list[Match], decided: dict[str, list[Player]], open_rounds: set[str], first_matches: int) -> int | None:
+def _byes(rounds: tuple[str, ...], matches: list[BracketMatch], decided: dict[str, list[Player]], open_rounds: set[str], first_matches: int) -> int | None:
     """Byes of a draw whose source lists finished matches only, once the second round is over.
 
     The players of the second round who did not win a first round match had a bye. The count
@@ -124,12 +141,12 @@ def first_round(size: int) -> str | None:
     return ROUNDS[len(ROUNDS) - (size.bit_length() - 1)]
 
 
-def draw_round_losers(draw: Draw | None, id_key: str) -> dict[str, list[Player]]:
-    """``round_losers`` for a draw whose matches refer to players by ``ids[id_key]``."""
-    if draw is None or not draw.matches:
+def draw_round_losers(draw: Draw | None, matches: list[BracketMatch], id_key: str) -> dict[str, list[Player]]:
+    """``round_losers`` for the matches of a draw that refer to players by ``ids[id_key]``."""
+    if draw is None or not matches:
         return {}
     players = {p.ids[id_key]: p for p in draw.players if id_key in p.ids}
-    return round_losers(draw.size, draw.matches, players)
+    return round_losers(draw.size, matches, players)
 
 
 def round_observations(subj: str, source: str, url: str | None, losers: dict[str, list[Player]]) -> list[Observation]:
@@ -161,7 +178,7 @@ def parse_score(text: str | None) -> str | None:
     return score_text(sets)
 
 
-def match_reports(matches: list[Match], players: dict[str, Player]) -> list[MatchReport]:
+def match_reports(matches: list[BracketMatch], players: dict[str, Player]) -> list[MatchReport]:
     """A source's matches with players instead of its ids, for those whose two players are known."""
     reports = []
     for match in matches:
@@ -181,6 +198,6 @@ def match_reports(matches: list[Match], players: dict[str, Player]) -> list[Matc
     return reports
 
 
-def match_observation(subj: str, source: str, url: str | None, matches: list[Match], players: dict[str, Player]) -> list[Observation]:
+def match_observation(subj: str, source: str, url: str | None, matches: list[BracketMatch], players: dict[str, Player]) -> list[Observation]:
     reports = match_reports(matches, players)
     return [Observation(subject=subj, field="matches", value=reports, source=source, url=url)] if reports else []

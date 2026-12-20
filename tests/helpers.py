@@ -19,7 +19,7 @@ class FixtureClient:
     def __init__(self) -> None:
         self.requests: list[tuple[str, dict[str, Any] | None]] = []
 
-    def get_json(self, url: str, params: dict[str, Any] | None = None, ttl: float = 0, api_policy: str | None = None, **options: Any) -> Any:
+    def get_json(self, url: str, params: dict[str, Any] | None = None, **options: Any) -> Any:
         self.requests.append((url, params))
         params = params or {}
         if "site.api.espn.com" in url:
@@ -54,7 +54,7 @@ class FixtureClient:
             return {"results": {"bindings": rows}}
         raise SourceError(f"offline: {url}")
 
-    def get_text(self, url: str, params: dict[str, Any] | None = None, ttl: float = 0, api_policy: str | None = None, **options: Any) -> str:
+    def get_text(self, url: str, params: dict[str, Any] | None = None, **options: Any) -> str:
         self.requests.append((url, params))
         if "tennisabstract.com" in url:
             page = {"2026-0339/2026-brisbane": "tennisabstract_2026_brisbane.html"}.get((params or {}).get("t"))

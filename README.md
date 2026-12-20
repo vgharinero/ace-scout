@@ -77,7 +77,7 @@ Would write 59 documents (0 with players, 59 with results)
 [ { "path": "tournaments/2026/tour/339", "document": { "name": "Brisbane International", … } }, … ]
 ```
 
-Files are named by tour, season and key (`atp-2027-brisbane.json`), so both tours can share a directory. `sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml).
+Files are named by tour, season and key (`atp-2027-brisbane.json`), so both tours can share a directory. The JSON documents, the CSV tables, the report and the Firestore documents are described in [docs/schema.md](docs/schema.md). `sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml).
 
 | Command | What it does |
 | --- | --- |
@@ -94,9 +94,9 @@ Every command but `sources` needs `--tour atp` or `--tour wta`. Common options: 
 ## Library
 
 ```python
-from ace_scout import Scout
+from ace_scout import Scout, edition_dict
 
-scout = Scout()                         # Scout(disabled=("espn",)) to skip a source
+scout = Scout()                         # Scout(disabled=["espn"]) to skip a source
 
 for edition in scout.calendar(2027, "atp"):  # or "wta"
     print(edition.key, edition["category"], edition.starts_at, edition.phase())
@@ -112,9 +112,22 @@ us_open.matches[-1].score               # the final, from the winner's side: '6-
 us_open.most_aces                       # StatLeader(player=..., value=...): the tournament's leader
 us_open.explain("results")              # the raw observations behind a field
 us_open.errors                          # sources that could not be read this time
+edition_dict(us_open)                   # the JSON document, as `show --format json` prints it
 ```
 
-Each field of an `Edition` is a `Fact` with `value`, `status`, `sources` and `dissent`. The losers of each round are facts too (`losers_R32`, `losers_QF`...), settled once every match of the round is over. The package is typed (`py.typed`).
+Each field of an `Edition` is a `Fact` with `value`, `status`, `sources` and `dissent`. The losers of each round are facts too (`losers_R32`, `losers_QF`...), settled once every match of the round is over. `Scout(client=HttpClient(cache_dir=None))` reads without a cache, and `Scout(client=HttpClient(offline=True))` from the cache only. The package is typed (`py.typed`), and its models take keyword arguments only.
+
+## Stability
+
+From 1.0, ace-scout follows [semantic versioning](https://semver.org/): a release that breaks any of these is a new major version.
+
+- **The Python API:** the names `ace_scout` exports (`ace_scout.__all__`), with their documented attributes, methods and parameters. That is `Scout`, `Edition`, `Fact`, the models (`Player`, `Draw`, `Entry`, `Match`, `Results`, `StatLeader`, `Observation`, `MatchReport`), `Registry`, `TournamentInfo`, `HttpClient` and its errors, `edition_dict`, and the types and constants beside them.
+- **The CLI:** its commands, their flags and the values the flags take.
+- **The formats:** the JSON documents (with their `schema_version`), the CSV columns, the `sync` report and the Firestore documents, as [docs/schema.md](docs/schema.md) describes them.
+
+Minor releases can add names, keyword arguments with defaults, model fields, JSON keys, CSV columns at the end, and values to the literal types (a new event, a new category). Player keys are opaque strings: compare them, never parse them.
+
+Not covered: the modules inside `ace_scout` (`ace_scout.sources`, `ace_scout.consensus`...), even names without an underscore; the tables, messages and colours of the CLI; the content of the registry; the consensus weights and thresholds, and so the status a given set of observations gets; and the data itself.
 
 ## How it works
 

@@ -59,9 +59,13 @@ def default_cache_dir() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "ace-scout"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HttpClient:
-    """Rate limited, cached, robots-aware HTTP client built on the standard library."""
+    """Rate limited, cached, robots-aware HTTP client built on the standard library.
+
+    ``cache_dir=None`` disables the cache; ``offline=True`` answers from the cache only.
+    ``min_interval`` is the pause between two requests to the same host, in seconds.
+    """
 
     cache_dir: Path | None = field(default_factory=default_cache_dir)
     min_interval: float = 1.0
@@ -73,21 +77,32 @@ class HttpClient:
     _last_request: dict[str, float] = field(default_factory=dict, init=False, repr=False)
     _robots: dict[str, urllib.robotparser.RobotFileParser | None] = field(default_factory=dict, init=False, repr=False)
 
-    def get_json(self, url: str, params: dict[str, Any] | None = None, ttl: float = 3600, api_policy: str | None = None, **options: Any) -> Any:
-        return json.loads(self.get_text(url, params, ttl, api_policy, **options))
+    def get_json(
+        self,
+        url: str,
+        params: dict[str, Any] | None = None,
+        *,
+        ttl: float = 3600,
+        api_policy: str | None = None,
+        timeout: float | None = None,
+        retries: int | None = None,
+        failure_ttl: float = 0,
+    ) -> Any:
+        """``get_text``, parsed as JSON."""
+        return json.loads(self.get_text(url, params, ttl=ttl, api_policy=api_policy, timeout=timeout, retries=retries, failure_ttl=failure_ttl))
 
     def get_text(
         self,
         url: str,
         params: dict[str, Any] | None = None,
+        *,
         ttl: float = 3600,
         api_policy: str | None = None,
-        *,
         timeout: float | None = None,
         retries: int | None = None,
         failure_ttl: float = 0,
     ) -> str:
-        """Fetch ``url``.
+        """Fetch ``url``, from the cache when the copy there is younger than ``ttl`` seconds.
 
         ``api_policy`` is the URL of the operator's published policy for API clients. robots.txt
         is written for crawlers of web pages; when an operator documents how bots should use its
@@ -217,3 +232,6 @@ class HttpClient:
             return
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
+
+
+__all__ = ["HttpClient", "SourceBlocked", "SourceError", "SourceNotFound"]
