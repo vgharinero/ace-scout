@@ -31,7 +31,8 @@ class ScoutTest(unittest.TestCase):
         editions = {e.key: e for e in self.scout.calendar(2026, "wta")}
         self.assertEqual(set(editions), {"brisbane", "auckland", "us-open", "wta-finals"})
         finals = editions["wta-finals"]
-        self.assertEqual((finals.tour, finals["category"], finals.tournament.timezone), ("wta", "WC", "America/Los_Angeles"))
+        # The registry holds the 2027 host, Charlotte
+        self.assertEqual((finals.tour, finals["category"], finals.tournament.timezone), ("wta", "WC", "America/New_York"))
         self.assertEqual(finals.results.champion.name, "Mirra Andreeva")
         self.assertIn("espn", finals.errors)
 

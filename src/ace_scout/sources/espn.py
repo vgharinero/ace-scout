@@ -27,6 +27,9 @@ SINGLES = {"atp": "Men's Singles", "wta": "Women's Singles"}
 SEASON_LIMIT = 1000
 # ESPN uses a few non-IOC country codes
 _COUNTRY_FIXES = {"SER": "SRB", "ROM": "ROU", "TPO": "TPE"}
+# ESPN names WTA 125 events with their tier ("125 Philippine Women's Open", "Austin 125 2"). They
+# are below tour level, and some share a city or a name with a tour-level event
+_WTA_125 = re.compile(r"\b125\b")
 _SEED_NOTE = re.compile(r"\((\d+|WC|Q|LL|PR|SE|ALT)\)\s+([^()]+?)\s+\(([A-Z]{3})\)")
 
 
@@ -222,6 +225,8 @@ class Espn(Source):
         # match by id, then by name and venue, and keep the most complete event per tournament
         events: dict[str, tuple[TournamentInfo, dict[str, Any]]] = {}
         for event in data.get("events", []):
+            if _WTA_125.search(event.get("name", "")):
+                continue
             venue = (event.get("venue") or {}).get("displayName", "")
             tournament = self.registry.find(tour, espn=event["id"].split("-")[0], name=event.get("name", ""), city=venue.split(",")[0] or None)
             if tournament is None:

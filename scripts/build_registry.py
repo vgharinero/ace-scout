@@ -47,6 +47,7 @@ CITIES = {
     "Miami Gardens": ("America/New_York", "USA", "United States"),
     "Houston": ("America/Chicago", "USA", "United States"),
     "Marrakesh": ("Africa/Casablanca", "MAR", "Morocco"),
+    "Marrakech": ("Africa/Casablanca", "MAR", "Morocco"),
     "Bucharest": ("Europe/Bucharest", "ROU", "Romania"),
     "Roquebrune-Cap-Martin": ("Europe/Monaco", "MON", "Monaco"),
     "Barcelona": ("Europe/Madrid", "ESP", "Spain"),
@@ -122,10 +123,15 @@ CITIES = {
     "Guangzhou": ("Asia/Shanghai", "CHN", "China"),
     "Chennai": ("Asia/Kolkata", "IND", "India"),
     "New York": ("America/New_York", "USA", "United States"),
+    "Miami": ("America/New_York", "USA", "United States"),
+    "Wimbledon": ("Europe/London", "GBR", "United Kingdom"),
+    "Cincinnati": ("America/New_York", "USA", "United States"),
+    "Manila": ("Asia/Manila", "PHI", "Philippines"),
+    "Charlotte": ("America/New_York", "USA", "United States"),
 }
 
 # Display names Ace Masters showed for the host cities, where Wikipedia uses the venue's municipality
-DISPLAY_CITY = {"Miami Gardens": "Miami", "Mason": "Cincinnati", "Nanterre": "Paris", "Roquebrune-Cap-Martin": "Monte Carlo", "Hong Kong SAR": "Hong Kong", "New York City": "New York", "Santa Ponsa": "Mallorca", "Washington, D.C.": "Washington", "Washington DC": "Washington", "Rosmalen": "'s-Hertogenbosch"}
+DISPLAY_CITY = {"Miami Gardens": "Miami", "Mason": "Cincinnati", "Nanterre": "Paris", "Roquebrune-Cap-Martin": "Monte Carlo", "Hong Kong SAR": "Hong Kong", "New York City": "New York", "Santa Ponsa": "Mallorca", "Washington, D.C.": "Washington", "Washington DC": "Washington", "Rosmalen": "'s-Hertogenbosch", "Marrakech": "Marrakesh", "Wimbledon": "London"}
 ALTERNATING = {"Montreal": ("Montreal", "Toronto"), "Toronto": ("Toronto", "Montreal")}
 # Short keys, close to the code names the ATP uses. Everything else is keyed by its city.
 KEYS = {
@@ -134,11 +140,13 @@ KEYS = {
     "Wimbledon Championships": "wimbledon",
     "US Open (tennis)": "us-open",
     "Rolex Paris Masters": "paris-masters",
+    "Paris Masters": "paris-masters",
     "Queen's Club Championships": "queens",
     "ATP Finals": "atp-finals",
     "WTA Finals": "wta-finals",
     "Next Gen ATP Finals": "next-gen-finals",
     "National Bank Open": "canada",
+    "Canadian Open (tennis)": "canada",
     "Monte-Carlo Masters": "monte-carlo",
 }
 SLAM_FEEDS = {"US Open": "usopen", "Wimbledon Championships": "wimbledon"}
@@ -186,14 +194,14 @@ def tour_ids_by_series(client: HttpClient, prop: str) -> dict[str, str]:
 
 
 # Tour ids the joins above miss: Wikidata has them under older series names, or they come
-# from the tournament URLs on atptour.com
+# from the tournament URLs on atptour.com and wtatennis.com
 MANUAL_IDS = {
     "atp": {
         "indian-wells": "404", "acapulco": "807", "queens": "311", "tokyo": "329", "los-cabos": "7480", "estoril": "7290",
         "doha": "451", "miami": "403", "barcelona": "425", "stuttgart": "321", "s-hertogenbosch": "440", "gstaad": "314",
         "umag": "439", "kitzbuhel": "319", "washington": "418", "lyon": "7694",
     },
-    "wta": {},
+    "wta": {"manila": "1183"},
 }
 
 
@@ -207,7 +215,9 @@ def main() -> None:
     client = HttpClient()
     rows = parse_season(client.get_json(API_URL, api_params(f"{args.season} {tour.upper()} Tour"), api_policy=API_POLICY)["parse"]["wikitext"], args.season)
     events = client.get_json(BASE_URL.format(tour=tour), {"dates": args.season, "limit": SEASON_LIMIT})["events"]
-    events = [e for e in events if any(g["grouping"]["displayName"] == SINGLES[tour] for g in e.get("groupings", []))]
+    # Events of the tour's singles, and future events, which ESPN lists without draws
+    events = [e for e in events if not e.get("groupings") or any(g["grouping"]["displayName"] == SINGLES[tour] for g in e["groupings"])]
+    events = [e for e in events if not re.search(r"\b125\b", e["name"])]  # WTA 125 events, below tour level
 
     ids = {unquote(k): v for k, v in tour_ids(client, [r["edition"] for r in rows], TOURNAMENT_ID[tour]).items()}
     by_series = tour_ids_by_series(client, TOURNAMENT_ID[tour])

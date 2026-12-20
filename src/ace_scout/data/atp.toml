@@ -187,7 +187,7 @@ espn_name = "Dubai Duty Free Tennis Championships"
 wikipedia = "Dubai Tennis Championships"
 
 [acapulco]
-name = "Abierto Mexicano Telcel"
+name = "Mexican Open"
 city = "Acapulco"
 country = "Mexico"
 country_code = "MEX"
@@ -198,7 +198,7 @@ surface = "Hard"
 atp = "807"
 espn = "711"
 espn_name = "Abierto Mexicano Telcel presentado por HSBC"
-wikipedia = "Abierto Mexicano Telcel"
+wikipedia = "Mexican Open"
 
 [santiago]
 name = "Chile Open"
@@ -396,7 +396,7 @@ espn_name = "Roland Garros"
 wikipedia = "French Open"
 
 [stuttgart]
-name = "BOSS Open"
+name = "Stuttgart Open"
 city = "Stuttgart"
 country = "Germany"
 country_code = "GER"
@@ -407,7 +407,7 @@ surface = "Grass"
 atp = "321"
 espn = "49"
 espn_name = "Boss Open"
-wikipedia = "BOSS Open"
+wikipedia = "Stuttgart Open"
 
 [s-hertogenbosch]
 name = "Libéma Open"
@@ -504,7 +504,7 @@ category = "250"
 surface = "Clay"
 [bastad.ids]
 atp = "316"
-espn = "306"
+espn = "941"
 espn_name = "Nordea Open"
 wikipedia = "Swedish Open"
 
@@ -537,7 +537,7 @@ espn_name = "Plava Laguna Croatia Open Umag"
 wikipedia = "Croatia Open Umag"
 
 [kitzbuhel]
-name = "Generali Open Kitzbühel"
+name = "Austrian Open Kitzbühel"
 city = "Kitzbühel"
 country = "Austria"
 country_code = "AUT"
@@ -548,7 +548,7 @@ surface = "Clay"
 atp = "319"
 espn = "304"
 espn_name = "Generali Open"
-wikipedia = "Generali Open Kitzbühel"
+wikipedia = "Austrian Open Kitzbühel"
 
 [estoril]
 name = "Estoril Open"
@@ -565,7 +565,7 @@ espn_name = "Millennium Estoril Open"
 wikipedia = "Estoril Open"
 
 [washington]
-name = "Mubadala Citi DC Open"
+name = "Washington Open"
 city = "Washington"
 country = "United States"
 country_code = "USA"
@@ -576,7 +576,7 @@ surface = "Hard"
 atp = "418"
 espn = "888"
 espn_name = "Mubadala Citi DC Open"
-wikipedia = "Mubadala Citi DC Open"
+wikipedia = "Washington Open"
 
 [los-cabos]
 name = "Los Cabos Open"
@@ -593,9 +593,9 @@ espn_name = "Mifel Tennis Open by Telcel Oppo"
 wikipedia = "Los Cabos Open"
 
 [canada]
-name = "National Bank Open"
-city = "Montreal"
-cities = ["Montreal", "Toronto"]
+name = "Canadian Open"
+city = "Toronto"
+cities = ["Toronto", "Montreal"]
 country = "Canada"
 country_code = "CAN"
 timezone = "America/Toronto"
@@ -605,7 +605,7 @@ surface = "Hard"
 atp = "421"
 espn = "421"
 espn_name = "Omnium Banque Nationale présenté par Rogers"
-wikipedia = "National Bank Open"
+wikipedia = "Canadian Open (tennis)"
 
 [cincinnati]
 name = "Cincinnati Open"
@@ -706,7 +706,7 @@ espn_name = "Kinoshita Group Japan Open Tennis Championships"
 wikipedia = "Japan Open Tennis Championships"
 
 [shanghai]
-name = "Rolex Shanghai Masters"
+name = "Shanghai Masters"
 city = "Shanghai"
 country = "China"
 country_code = "CHN"
@@ -717,7 +717,7 @@ surface = "Hard"
 atp = "5014"
 espn = "315"
 espn_name = "Rolex Shanghai Masters"
-wikipedia = "Rolex Shanghai Masters"
+wikipedia = "Shanghai Masters"
 
 [almaty]
 name = "Almaty Open"
@@ -735,7 +735,7 @@ espn_name = "Almaty Open"
 wikipedia = "Almaty Open"
 
 [lyon]
-name = "Grand Prix Auvergne-Rhône-Alpes"
+name = "Lyon Open"
 city = "Lyon"
 country = "France"
 country_code = "FRA"
@@ -747,7 +747,7 @@ indoor = true
 atp = "7694"
 espn = "110"
 espn_name = "Grand Prix Auvergne-Rhône-Alpes"
-wikipedia = "Grand Prix Auvergne-Rhône-Alpes"
+wikipedia = "Lyon Open"
 
 [brussels]
 name = "European Open"
@@ -780,7 +780,7 @@ espn_name = "Swiss Indoors Basel"
 wikipedia = "Swiss Indoors"
 
 [vienna]
-name = "Erste Bank Open"
+name = "Vienna Open"
 city = "Vienna"
 country = "Austria"
 country_code = "AUT"
@@ -792,10 +792,10 @@ indoor = true
 atp = "337"
 espn = "10"
 espn_name = "Erste Bank Open"
-wikipedia = "Erste Bank Open"
+wikipedia = "Vienna Open"
 
 [paris-masters]
-name = "Rolex Paris Masters"
+name = "Paris Masters"
 city = "Paris"
 country = "France"
 country_code = "FRA"
@@ -807,7 +807,7 @@ indoor = true
 atp = "352"
 espn = "13"
 espn_name = "Rolex Paris Masters"
-wikipedia = "Rolex Paris Masters"
+wikipedia = "Paris Masters"
 
 [stockholm]
 name = "Stockholm Open"

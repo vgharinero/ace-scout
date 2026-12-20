@@ -116,7 +116,7 @@ espn_name = "Transylvania Open powered by Kaufland"
 wikipedia = "Transylvania Open"
 
 [doha]
-name = "Qatar TotalEnergies Open"
+name = "Qatar Doha Bank Open"
 city = "Doha"
 country = "Qatar"
 country_code = "QAT"
@@ -127,7 +127,7 @@ surface = "Hard"
 wta = "1003"
 espn = "256"
 espn_name = "Qatar Ladies Open"
-wikipedia = "Qatar TotalEnergies Open"
+wikipedia = "Qatar Doha Bank Open"
 
 [dubai]
 name = "Dubai Tennis Championships"
@@ -198,7 +198,7 @@ espn_name = "Miami Open presented by Itau"
 wikipedia = "Miami Open"
 
 [charleston]
-name = "Credit One Charleston Open"
+name = "Charleston Open"
 city = "Charleston"
 country = "United States"
 country_code = "USA"
@@ -209,7 +209,7 @@ surface = "Clay"
 wta = "804"
 espn = "228"
 espn_name = "Credit One Charleston Open"
-wikipedia = "Credit One Charleston Open"
+wikipedia = "Charleston Open"
 
 [bogota]
 name = "Copa Colsanitas"
@@ -450,7 +450,7 @@ espn_name = "Unicredit Iasi Open"
 wikipedia = "Iași Open"
 
 [athens]
-name = "Athens Open"
+name = "Vanda Pharmaceuticals Athens Open"
 city = "Athens"
 country = "Greece"
 country_code = "GRE"
@@ -460,10 +460,10 @@ surface = "Hard"
 [athens.ids]
 espn = "1069"
 espn_name = "Vanda Pharmaceuticals Athens Open"
-wikipedia = "Athens Open"
+wikipedia = "Vanda Pharmaceuticals Athens Open"
 
 [hamburg]
-name = "Hamburg Open"
+name = "Hamburg European Open"
 city = "Hamburg"
 country = "Germany"
 country_code = "GER"
@@ -474,7 +474,7 @@ surface = "Clay"
 wta = "2042"
 espn = "1002"
 espn_name = "MSC Hamburg Ladies Open"
-wikipedia = "Hamburg Open"
+wikipedia = "Hamburg European Open"
 
 [prague]
 name = "Prague Open"
@@ -491,7 +491,7 @@ espn_name = "Livesport Prague Open"
 wikipedia = "Prague Open"
 
 [washington]
-name = "Mubadala Citi DC Open"
+name = "Washington Open"
 city = "Washington"
 country = "United States"
 country_code = "USA"
@@ -501,7 +501,7 @@ surface = "Hard"
 [washington.ids]
 espn = "888"
 espn_name = "Mubadala Citi DC Open"
-wikipedia = "Mubadala Citi DC Open"
+wikipedia = "Washington Open"
 
 [memphis]
 name = "Memphis Classic"
@@ -518,9 +518,9 @@ espn_name = "The Memphis Classic"
 wikipedia = "Memphis Classic"
 
 [canada]
-name = "National Bank Open"
-city = "Toronto"
-cities = ["Toronto", "Montreal"]
+name = "Canadian Open"
+city = "Montreal"
+cities = ["Montreal", "Toronto"]
 country = "Canada"
 country_code = "CAN"
 timezone = "America/Toronto"
@@ -530,7 +530,7 @@ surface = "Hard"
 wta = "806"
 espn = "421"
 espn_name = "Omnium Banque Nationale présenté par Rogers"
-wikipedia = "National Bank Open"
+wikipedia = "Canadian Open (tennis)"
 
 [cincinnati]
 name = "Cincinnati Open"
@@ -687,7 +687,7 @@ espn_name = "Kinoshita Group Japan Open"
 wikipedia = "Japan Women's Open"
 
 [tokyo]
-name = "Toray Pan Pacific Open"
+name = "Pan Pacific Open"
 city = "Tokyo"
 country = "Japan"
 country_code = "JPN"
@@ -698,7 +698,7 @@ surface = "Hard"
 wta = "1056"
 espn = "264"
 espn_name = "Toray Pan Pacific Open Tennis"
-wikipedia = "Toray Pan Pacific Open"
+wikipedia = "Pan Pacific Open"
 
 [guangzhou]
 name = "Guangzhou Open"
@@ -713,6 +713,20 @@ wta = "1023"
 espn = "232"
 espn_name = "Guangzhou Open"
 wikipedia = "Guangzhou Open"
+
+[manila]
+name = "Philippine Women's Open"
+city = "Manila"
+country = "Philippines"
+country_code = "PHI"
+timezone = "Asia/Manila"
+category = "250"
+surface = "Hard"
+[manila.ids]
+wta = "1183"
+espn = "1089"
+espn_name = "Philippine Women's Open"
+wikipedia = "Philippine Women's Open"
 
 [hong-kong]
 name = "Hong Kong Tennis Open"
@@ -742,12 +756,13 @@ wikipedia = "Chennai Open"
 
 [wta-finals]
 name = "WTA Finals"
-city = "Indian Wells"
+city = "Charlotte"
 country = "United States"
 country_code = "USA"
-timezone = "America/Los_Angeles"
+timezone = "America/New_York"
 category = "WC"
 surface = "Hard"
+indoor = true
 [wta-finals.ids]
 wta = "808"
 espn = "382"
