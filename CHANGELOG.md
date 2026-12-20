@@ -4,6 +4,8 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
 ### Added
 
 - The WTA's scores API (`wtatennis`) as a source for WTA tournaments: results with WTA player ids, and each match's aces and double faults. `most_aces` and `most_double_faults` now cover the WTA: they are read once the final is over (one request per main draw singles match, cached for good) and reported only when every match played has its statistics.
@@ -110,7 +112,8 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
-[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/vgharinero/ace-scout/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/vgharinero/ace-scout/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/vgharinero/ace-scout/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/vgharinero/ace-scout/compare/v0.3.0...v0.4.0
