@@ -152,7 +152,7 @@ def _decide(field: str, groups: list[tuple[Any, list[Observation]]], pick: Calla
     else:
         status = "provisional"
 
-    return Fact(value=pick(best), status=status, sources=sources, dissent=dissent, score=round(best_score, 2))
+    return Fact(value=pick(best), status=status, sources=sources, dissent=dissent, support=round(best_score, 2))
 
 
 def _resolve_draw(observations: list[Observation]) -> Fact:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
@@ -10,7 +11,7 @@ from typing import Any
 from . import consensus, lifecycle
 from .http import HttpClient, SourceError
 from .identity import PlayerIndex
-from .models import ROUNDS, Draw, Entry, Fact, MatchReport, Observation, Player, Results, SettledMatch, StatLeader, Tour
+from .models import ROUNDS, TOURS, Draw, Entry, Event, Fact, Match, MatchReport, Observation, Player, Results, Round, StatLeader, Tour
 from .registry import Registry, TournamentInfo
 from .sources.base import Source, first_round, subject
 from .sources.espn import Espn
@@ -22,24 +23,32 @@ from .sources.wtatennis import WtaTennis
 
 # Wikipedia goes first: its season table is where tournaments missing from the registry are discovered
 SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds, "tennisabstract": TennisAbstract, "wtatennis": WtaTennis}
+# Every name ``disabled`` accepts: the sources, plus Wikidata, which only adds official player ids
+SOURCE_NAMES = (*SOURCES, "wikidata")
 FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results")
 STAT_FIELDS = ("most_aces", "most_double_faults")
 ROUND_FIELDS = tuple(f"losers_{name}" for name in ROUNDS)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Edition:
-    """One tournament in one season, with every field settled by consensus."""
+    """One event of a tournament in one season, with every field settled by consensus.
+
+    ``facts`` holds every field by name (``draw``, ``results``, ``losers_QF``...); the properties
+    are shortcuts to their values. ``errors`` names the sources that could not be read, with why.
+    """
 
     tournament: TournamentInfo
     season: int
     tour: Tour
+    event: Event = "singles"
     facts: dict[str, Fact]
     observations: list[Observation] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
-    matches: list[SettledMatch] = field(default_factory=list)  # main draw matches, by round and time
+    matches: list[Match] = field(default_factory=list)  # main draw matches, by round and time
 
     def __getitem__(self, name: str) -> Any:
+        """The value of a field, or None when nobody reported it."""
         return self.facts[name].value if name in self.facts else None
 
     @property
@@ -58,7 +67,7 @@ class Edition:
     def first_round_losers(self) -> list[Player] | None:
         return self["first_round_losers"]
 
-    def losers(self, round: str) -> list[Player] | None:
+    def losers(self, round: Round) -> list[Player] | None:
         """The players who lost in ``round`` ("R32", "QF"...), once every match of it is over."""
         return self[f"losers_{round}"]
 
@@ -95,9 +104,11 @@ class Edition:
         return lifecycle.draw_state(self.draw, self["qualifying_size"])
 
     def phase(self, now: datetime | None = None) -> lifecycle.Phase:
+        """The phase of the edition at ``now`` (default: the current time)."""
         return lifecycle.phase(self.facts["draw"], self.facts["results"], self.facts["starts_at"], self.draw_state, now)
 
     def explain(self, name: str) -> list[Observation]:
+        """The observations behind a field, from every source that reported it."""
         if name == "first_round_losers" and self.draw and first_round(self.draw.size):
             name = f"losers_{first_round(self.draw.size)}"
         return [obs for obs in self.observations if obs.field == name]
@@ -111,21 +122,22 @@ class Scout:
     ...     print(edition.key, edition["category"], edition.phase())
     """
 
-    def __init__(
-        self,
-        client: HttpClient | None = None,
-        registry: Registry | None = None,
-        disabled: tuple[str, ...] = (),
-    ) -> None:
+    def __init__(self, *, client: HttpClient | None = None, registry: Registry | None = None, disabled: Iterable[str] = ()) -> None:
+        """``disabled`` names sources to skip: wikipedia, espn, slams, tennisabstract, wtatennis
+        or wikidata. Unknown names raise ``ValueError``."""
+        self._disabled = frozenset(disabled)
+        unknown = sorted(self._disabled - set(SOURCE_NAMES))
+        if unknown:
+            raise ValueError(f"Unknown source {', '.join(map(repr, unknown))}: choose from {', '.join(SOURCE_NAMES)}")
         self.client = client or HttpClient()
         self.registry = registry or Registry.load()
-        self.disabled = set(disabled)
-        self.sources = [cls(self.client, self.registry) for name, cls in SOURCES.items() if name not in self.disabled]
+        self._sources = [cls(self.client, self.registry) for name, cls in SOURCES.items() if name not in self._disabled]
 
     # -- public API ---------------------------------------------------------------------------
 
     def calendar(self, season: int, tour: Tour) -> list[Edition]:
         """Every tournament of a season, from season-wide requests only (a handful in total)."""
+        _check_tour(tour)
         observations, errors = self._season_observations(season, tour)
         by_subject: dict[str, list[Observation]] = defaultdict(list)
         for obs in observations:
@@ -139,18 +151,22 @@ class Scout:
         return sorted(editions, key=lambda e: (e.starts_at or datetime.max.replace(tzinfo=UTC), e.key))
 
     def edition(self, key: str, season: int, tour: Tour) -> Edition:
-        """One tournament with every detail: draw pages, official feeds and player ids."""
+        """One tournament with every detail: draw pages, official feeds and player ids.
+
+        Raises ``KeyError`` for a key the registry does not have for the tour.
+        """
+        _check_tour(tour)
         tournament = self.registry.get(tour, key)
         if tournament is None:
             raise KeyError(f"Unknown {tour.upper()} tournament {key!r}. Run `ace-scout calendar --tour {tour}` to list them.")
         observations, errors = self._season_observations(season, tour)
         observations = [obs for obs in observations if obs.subject == subject(tour, season, key)]
-        for source in self.sources:
+        for source in self._sources:
             try:
                 observations += source.edition(season, tour, tournament)
             except SourceError as error:
                 errors[source.name] = str(error)
-        if "wikidata" not in self.disabled:
+        if "wikidata" not in self._disabled:
             self._add_official_ids(observations, tour, errors)
         return self._assemble(tournament, season, tour, observations, errors)
 
@@ -159,7 +175,7 @@ class Scout:
     def _season_observations(self, season: int, tour: Tour) -> tuple[list[Observation], dict[str, str]]:
         observations: list[Observation] = []
         errors: dict[str, str] = {}
-        for source in self.sources:
+        for source in self._sources:
             try:
                 observations += source.season(season, tour)
             except SourceError as error:
@@ -243,6 +259,11 @@ class Scout:
         return Fact(value=lifecycle.estimated_end(week, tournament.timezone, weeks), status="provisional", sources=["estimate"])
 
 
+def _check_tour(tour: str) -> None:
+    if tour not in TOURS:
+        raise ValueError(f"Unknown tour {tour!r}: choose from {', '.join(TOURS)}")
+
+
 def _players_in(value: Any) -> list[Player]:
     if isinstance(value, Draw):
         return value.players
@@ -281,7 +302,7 @@ def _checked_stat(fact: Fact, results: Fact, index: PlayerIndex) -> Fact:
     return replace(fact, value=leader)
 
 
-def _settle_matches(observations: list[Observation], index: PlayerIndex) -> list[SettledMatch]:
+def _settle_matches(observations: list[Observation], index: PlayerIndex) -> list[Match]:
     """One match per round and pair of players, with the winner and score settled by consensus."""
     groups: dict[tuple[str, frozenset[str]], dict[str, tuple[MatchReport, tuple[Player, Player], str | None]]] = {}
     for obs in observations:
@@ -318,7 +339,7 @@ def _settle_matches(observations: list[Observation], index: PlayerIndex) -> list
             pair = (pair[1], pair[0])
         times = [(consensus.weight(s, "starts_at"), r.scheduled_at) for s, (r, _, _) in by_source.items() if r.scheduled_at]
         settled.append(
-            SettledMatch(
+            Match(
                 round=round_name,
                 players=pair,
                 winner=pair[0] if winner.value else None,
@@ -337,14 +358,14 @@ def _canonical_draw(draw: Draw | None, index: PlayerIndex) -> Draw | None:
     if draw is None:
         return None
     entries = [Entry(player=_canonical(e.player, index) if e.player else None, seed=e.seed, placeholder=e.placeholder) for e in draw.entries]
-    return Draw(size=draw.size, entries=entries, matches=draw.matches)
+    return Draw(size=draw.size, entries=entries)
 
 
 def _canonical_results(results: Results | None, index: PlayerIndex) -> Results | None:
     if results is None:
         return None
     a, b = results.semifinalists
-    return Results(_canonical(results.champion, index), _canonical(results.runner_up, index), (_canonical(a, index), _canonical(b, index)))
+    return Results(champion=_canonical(results.champion, index), runner_up=_canonical(results.runner_up, index), semifinalists=(_canonical(a, index), _canonical(b, index)))
 
 
 __all__ = ["Edition", "Scout"]

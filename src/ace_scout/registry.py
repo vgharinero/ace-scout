@@ -22,20 +22,26 @@ from importlib import resources
 from pathlib import Path
 
 from .identity import strip_accents
-from .models import TOURS, Tour
+from .models import TOURS, Category, Surface, Tour
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TournamentInfo:
+    """A tournament of the registry: what rarely changes from one season to the next.
+
+    ``key`` is unique within a tour. ``country`` is the country's name, ``country_code`` its IOC
+    code. ``category`` and ``surface`` are the usual ones; each edition settles its own.
+    """
+
     key: str
     name: str
     tour: Tour
     city: str
     country: str
     country_code: str  # IOC
-    timezone: str
-    category: str
-    surface: str
+    timezone: str  # IANA time zone of the venue
+    category: Category
+    surface: Surface
     indoor: bool = False
     ids: dict[str, str] = field(default_factory=dict)  # atp or wta (the tour's id), espn, espn_name, wikipedia (series title), feed
     cities: tuple[str, ...] = ()
@@ -67,6 +73,8 @@ def slug(text: str) -> str:
 
 
 class Registry:
+    """The tournaments ace-scout knows, for both tours."""
+
     def __init__(self, tournaments: list[TournamentInfo]) -> None:
         self.tournaments = tournaments
         self._by_key = {(t.tour, t.key): t for t in tournaments}
@@ -149,8 +157,9 @@ class Registry:
                 return by_name[0]
         return None
 
-    def discover(self, tour: Tour, *, name: str, city: str, country: str, category: str, surface: str | None, indoor: bool, wikipedia: str) -> TournamentInfo:
-        """Keep a tournament the registry does not know, for the rest of the run."""
+    def _discover(self, tour: Tour, *, name: str, city: str, country: str, category: Category, surface: Surface | None, indoor: bool, wikipedia: str) -> TournamentInfo:
+        """Keep a tournament the registry does not know, for the rest of the run (used by the
+        sources that read season calendars)."""
         key = slug(city) if self.get(tour, slug(city)) is None else slug(name)
         found = self.get(tour, key)
         if found:
@@ -180,3 +189,6 @@ def _same_words(wanted: set[str], tournament: TournamentInfo) -> bool:
         if known and (wanted <= known or known <= wanted):
             return True
     return False
+
+
+__all__ = ["Registry", "TournamentInfo"]

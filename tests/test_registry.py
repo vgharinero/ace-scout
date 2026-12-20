@@ -40,7 +40,7 @@ class RegistryTest(unittest.TestCase):
         self.assertEqual(self.registry.find("wta", wikipedia="BNP Paribas Open", city="Indian Wells", category="1000").key, "indian-wells")
 
     def test_discovery(self) -> None:
-        new = self.registry.discover(
+        new = self.registry._discover(
             "atp", name="Riyadh Open", city="Riyadh", country="Saudi Arabia", category="500", surface="Hard", indoor=False, wikipedia="Riyadh Open"
         )
         self.assertFalse(new.registered)

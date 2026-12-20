@@ -57,7 +57,7 @@ def parse_results(matches: list[dict[str, Any]]) -> Results | None:
     decided = _winner_loser(final[0]) if len(final) == 1 else None
     if decided is None or len(semis) != 2 or None in semis:
         return None
-    return Results(decided[0], decided[1], (semis[0][1], semis[1][1]))
+    return Results(champion=decided[0], runner_up=decided[1], semifinalists=(semis[0][1], semis[1][1]))
 
 
 def finished(matches: list[dict[str, Any]]) -> bool:

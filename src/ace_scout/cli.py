@@ -1,4 +1,8 @@
-"""Command line interface: ``ace-scout --help``."""
+"""Command line interface: ``ace-scout --help``.
+
+The commands, their flags and the JSON and CSV formats are stable (see the README, "Stability");
+the tables are for people and can change in any release.
+"""
 
 from __future__ import annotations
 
@@ -15,11 +19,11 @@ from zoneinfo import ZoneInfo
 
 from . import __version__
 from .consensus import weight
-from .http import HttpClient
-from .models import TOURS, Draw, Player, Results, StatLeader, to_jsonable
-from .scout import SOURCES, Edition, Scout
+from .http import HttpClient, default_cache_dir
+from .models import ROUNDS, TOURS, Draw, Player, Results, StatLeader, to_jsonable
+from .scout import SOURCE_NAMES, SOURCES, Edition, Scout
 from .sinks import firestore
-from .sinks.json_sink import calendar_csv, draw_csv, edition_dict, match_dict
+from .sinks.json_sink import calendar_csv, draw_csv, draw_dict, edition_dict, match_dict
 
 STATUS_MARK = {"confirmed": "✓", "provisional": "~", "disputed": "!", "unknown": "?"}
 
@@ -77,7 +81,7 @@ def _emit(data: Any) -> None:
 
 
 def _scout(args: argparse.Namespace) -> Scout:
-    client = HttpClient(cache_dir=None if args.no_cache else (Path(args.cache_dir) if args.cache_dir else HttpClient().cache_dir), offline=args.offline)
+    client = HttpClient(cache_dir=None if args.no_cache else (Path(args.cache_dir) if args.cache_dir else default_cache_dir()), offline=args.offline)
     if args.user_agent:
         client.user_agent = args.user_agent
     return Scout(client=client, disabled=tuple(args.disable or ()))
@@ -135,7 +139,7 @@ def cmd_show(args: argparse.Namespace) -> None:
 def cmd_draw(args: argparse.Namespace) -> None:
     edition = _scout(args).edition(args.key, args.season, args.tour)
     if args.format == "json":
-        return _emit(edition_dict(edition)["draw"] if edition.draw else None)
+        return _emit(draw_dict(edition))
     if args.format == "csv":
         return print(draw_csv(edition), end="")
     if not edition.draw:
@@ -158,7 +162,7 @@ def cmd_draw(args: argparse.Namespace) -> None:
 
 def cmd_matches(args: argparse.Namespace) -> None:
     edition = _scout(args).edition(args.key, args.season, args.tour)
-    matches = [m for m in edition.matches if not args.round or m.round == args.round.upper()]
+    matches = [m for m in edition.matches if not args.round or m.round == args.round]
     if args.format == "json":
         return _emit([match_dict(m) for m in matches])
     if not matches:
@@ -226,14 +230,15 @@ def cmd_sync(args: argparse.Namespace) -> None:
             detailed.add(edition.key)
         editions.append(edition)
 
+    # The report: one entry per tournament written. Ace Masters reads id, season, detailed and
+    # results of the Firestore one to decide what to score.
+    by_key = {e.key: e for e in editions}
     if args.sink == "firestore":
         written = firestore.write(editions, dry_run=args.dry_run)
         report = [
             {
-                "key": w["document"]["code_name"],
+                **_report_entry(by_key[w["document"]["code_name"]], detailed, now),
                 "id": w["document"]["id"],
-                "season": args.season,
-                "detailed": w["document"]["code_name"] in detailed,
                 "players": "players" in w["document"],
                 "results": "results" in w["document"],
             }
@@ -247,12 +252,16 @@ def cmd_sync(args: argparse.Namespace) -> None:
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
         for edition in editions:
-            (out / f"{edition.tour}-{edition.season}-{edition.key}.json").write_text(json.dumps(edition_dict(edition, now), indent=2, ensure_ascii=False))
-        report = [{"key": e.key, "tour": e.tour, "season": args.season, "detailed": e.key in detailed, "phase": e.phase(now)} for e in editions]
+            (out / f"{edition.tour}-{edition.season}-{edition.key}.json").write_text(json.dumps(edition_dict(edition, now=now), indent=2, ensure_ascii=False))
+        report = [_report_entry(e, detailed, now) for e in editions]
         print(f"Wrote {len(editions)} files to {out}", file=sys.stderr)
     _warn_discovered(editions)
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))
+
+
+def _report_entry(edition: Edition, detailed: set[str], now: datetime) -> dict[str, Any]:
+    return {"key": edition.key, "tour": edition.tour, "season": edition.season, "detailed": edition.key in detailed, "phase": edition.phase(now)}
 
 
 def _summary(value: Any) -> str:
@@ -281,7 +290,7 @@ def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--season", type=int, default=datetime.now(UTC).year, help="season (default: current year)")
     common.add_argument("--tour", choices=TOURS, required=True, help="tour: atp or wta")
-    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (wikipedia, espn, slams, tennisabstract, wtatennis, wikidata); repeatable")
+    common.add_argument("--disable", action="append", choices=SOURCE_NAMES, metavar="SOURCE", help=f"skip a source ({', '.join(SOURCE_NAMES)}); repeatable")
     common.add_argument("--user-agent", help="User-Agent to send, e.g. with your own contact (default: $ACE_SCOUT_USER_AGENT or ace-scout's)")
     common.add_argument("--offline", action="store_true", help="only use cached responses")
     common.add_argument("--no-cache", action="store_true", help="do not read or write the response cache")
@@ -304,7 +313,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("matches", parents=[common], help="main draw matches of a tournament: times, winners and scores")
     p.add_argument("key")
-    p.add_argument("--round", help="only one round: R128, R64, R32, R16, QF, SF or F")
+    p.add_argument("--round", type=str.upper, choices=ROUNDS, metavar="ROUND", help="only one round: R128, R64, R32, R16, QF, SF or F")
     p.add_argument("--format", choices=["table", "json"], default="table")
     p.set_defaults(func=cmd_matches)
 
