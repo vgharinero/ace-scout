@@ -109,7 +109,7 @@ def _edition(args: argparse.Namespace) -> Edition:
     scout = _scout(args)
     try:
         return scout.edition(args.key, args.season, args.tour)
-    except KeyError as error:
+    except KeyError:
         if scout.registry.get(args.tour, args.key) is not None:
             raise  # not an unknown key: a bug, worth its traceback
         _fail(f"unknown {args.tour.upper()} tournament {args.key!r}: `ace-scout calendar --tour {args.tour} --season {args.season}` lists them")
