@@ -4,6 +4,21 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- The WTA's scores API (`wtatennis`) as a source for WTA tournaments: results with WTA player ids, and each match's aces and double faults. `most_aces` and `most_double_faults` now cover the WTA: they are read once the final is over (one request per main draw singles match, cached for good) and reported only when every match played has its statistics.
+- The 2027 season in the registries: the Philippine Women's Open (Manila, WTA 250) joins the WTA tour.
+
+### Changed
+
+- Registries for 2027: the Canadian Open alternates (the ATP in Toronto, the WTA in Montreal), the WTA Finals move to Charlotte, indoors, and ESPN gives Båstad a new event id. Names follow Wikipedia's 2027 schedule, which drops several sponsors (Vienna Open, Stuttgart Open, Paris Masters, Shanghai Masters, Canadian Open). Keys do not change.
+- `scripts/build_registry.py` takes the WTA ids from the wtatennis.com pages that Wikipedia's WTA schedule cites, reads ESPN's future events, which have no draws yet, and knows the 2027 host cities.
+
+### Fixed
+
+- WTA ids: three were stale (Abu Dhabi, Ostrava, Memphis) and twelve tournaments had none, Indian Wells and Miami among them.
+- ESPN's WTA 125 events are skipped: the January WTA 125 in Manila was taken for the Philippine Women's Open.
+
 ## [0.6.0] - 2026-12-20
 
 ### Added

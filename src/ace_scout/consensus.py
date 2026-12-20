@@ -41,9 +41,11 @@ WEIGHTS: dict[str, dict[str, float]] = {
     "espn": {"name": 0.5, "first_day": 1.0, "starts_at": 1.0, "ends_at": 0.8, "draw": 0.9, "results": 0.9, "round_losers": 0.9, "matches": 0.9, "event_start": 1.0},
     "usopen": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "matches": 1.0, "starts_at": 1.0},
     "wimbledon": {"draw": 1.0, "results": 1.0, "round_losers": 1.0, "matches": 1.0, "starts_at": 1.0},
-    # The only open source of tournament statistics: the authority for them, under the checks of
-    # its source module and of Scout (finished tournament, whole table, results that agree)
+    # The sources of tournament statistics, one per tour: the authority for them, under the checks
+    # of their source modules and of Scout (finished tournament, every match, results that agree)
     "tennisabstract": {"results": 0.8, "round_losers": 0.8, "matches": 0.8, "most_aces": 1.0, "most_double_faults": 1.0},
+    # The WTA's own results and match statistics, for WTA tournaments
+    "wtatennis": {"results": 1.0, "most_aces": 1.0, "most_double_faults": 1.0},
 }
 
 

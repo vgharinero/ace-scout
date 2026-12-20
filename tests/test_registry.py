@@ -74,3 +74,12 @@ class SeasonInProgressTest(unittest.TestCase):
         data["events"].append({**brisbane, "id": "999-2026", "groupings": []})  # same event, listed again empty
         found = [o for o in Espn(FixtureClient(), Registry.load()).parse(data, 2026, "atp") if o.subject == "atp/2026/brisbane" and o.field == "draw"]
         self.assertEqual(len(found), 1)
+
+    def test_espn_skips_wta_125_events(self) -> None:
+        data = load("espn_scoreboard_2026.json")
+        brisbane = next(e for e in data["events"] if e["id"] == "970-2026")
+        # A WTA 125 event in the city of a tour-level one, as ESPN names it
+        data["events"].append({**brisbane, "id": "1055-2026", "name": "125 Philippine Women's Open", "venue": {"displayName": "Manila, Philippines"}})
+        subjects = {o.subject for o in Espn(FixtureClient(), Registry.load()).parse(data, 2026, "wta")}
+        self.assertIn("wta/2026/brisbane", subjects)
+        self.assertNotIn("wta/2026/manila", subjects)

@@ -281,7 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--season", type=int, default=datetime.now(UTC).year, help="season (default: current year)")
     common.add_argument("--tour", choices=TOURS, required=True, help="tour: atp or wta")
-    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (wikipedia, espn, slams, tennisabstract, wikidata); repeatable")
+    common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (wikipedia, espn, slams, tennisabstract, wtatennis, wikidata); repeatable")
     common.add_argument("--user-agent", help="User-Agent to send, e.g. with your own contact (default: $ACE_SCOUT_USER_AGENT or ace-scout's)")
     common.add_argument("--offline", action="store_true", help="only use cached responses")
     common.add_argument("--no-cache", action="store_true", help="do not read or write the response cache")

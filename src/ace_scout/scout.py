@@ -18,9 +18,10 @@ from .sources.slams import GrandSlamFeeds
 from .sources.tennisabstract import TennisAbstract
 from .sources.wikidata import official_ids
 from .sources.wikipedia import Wikipedia
+from .sources.wtatennis import WtaTennis
 
 # Wikipedia goes first: its season table is where tournaments missing from the registry are discovered
-SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds, "tennisabstract": TennisAbstract}
+SOURCES: dict[str, type[Source]] = {"wikipedia": Wikipedia, "espn": Espn, "slams": GrandSlamFeeds, "tennisabstract": TennisAbstract, "wtatennis": WtaTennis}
 FIELDS = ("name", "category", "surface", "indoor", "city", "country", "timezone", "qualifying_size", "draw", "results")
 STAT_FIELDS = ("most_aces", "most_double_faults")
 ROUND_FIELDS = tuple(f"losers_{name}" for name in ROUNDS)
@@ -270,7 +271,7 @@ def _canonical(player: Player, index: PlayerIndex) -> Player:
 
 
 def _checked_stat(fact: Fact, results: Fact, index: PlayerIndex) -> Fact:
-    """A statistic counts only for the tournament the other sources finished: the page it comes
+    """A statistic counts only for the tournament the other sources finished: the source it comes
     from must also back the confirmed results, or the statistic stays provisional."""
     if fact.value is None:
         return fact

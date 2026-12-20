@@ -136,7 +136,8 @@ Tournaments come from a [registry](src/ace_scout/data/), one file per tour, that
 | [Wikidata](https://www.wikidata.org/) Query Service | Official ATP and WTA ids of the players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites |
 | [Tennis Abstract](https://www.tennisabstract.com/) | ATP only. Every main-draw match played in a tournament, with the winner and the score; each player's aces and double faults | results, rounds, matches 0.8 · statistics 1.0 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
-| Built-in registry | City, country, time zone and each source's ids for 60 ATP and 54 WTA tournaments | category, surface 0.6 | MIT, this project |
+| [WTA](https://www.wtatennis.com/) scores API | WTA only. Results with WTA player ids, and each match's aces and double faults | results, statistics 1.0 | Undocumented public API |
+| Built-in registry | City, country, time zone and each source's ids for 60 ATP and 55 WTA tournaments | category, surface 0.6 | MIT, this project |
 
 > [!NOTE]
 > ESPN's API is public but undocumented. ace-scout reads facts from it (who plays, when, who won) for personal and non-commercial use. If that does not fit your project, run with `--disable espn`: the calendar and the draws still come from Wikipedia.
@@ -147,7 +148,7 @@ Tournaments come from a [registry](src/ace_scout/data/), one file per tour, that
 > [!TIP]
 > Running ace-scout on a schedule? Put your own contact in the User-Agent with `--user-agent` or `ACE_SCOUT_USER_AGENT`, as the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks. Keep it honest: never pass ace-scout off as a web browser.
 
-Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. Match statistics are scarce: ESPN publishes none for tennis, the Grand Slam statistics feeds refuse automated clients and atptour.com's robots.txt disallows its match stats pages. Tennis Abstract's tournament totals are the one open source left, so it is the authority for them. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
+Not used: sites whose robots.txt or bot protection says no (atptour.com among them), paid APIs and betting sites. Match statistics are scarce: ESPN publishes none for tennis, the Grand Slam statistics feeds refuse automated clients and atptour.com's robots.txt disallows its match stats pages. That leaves one open source per tour, the authority for its tour: Tennis Abstract's tournament totals for the ATP, and the WTA's own match statistics for the WTA. Data derived from Wikipedia is CC BY-SA: if you republish it, credit Wikipedia and share alike.
 
 ## Tournament lifecycle
 
@@ -175,7 +176,7 @@ Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR
 
 Wrong data is the most useful bug report: [open a data issue](https://github.com/vgharinero/ace-scout/issues/new?template=data_issue.yml) with the tournament, the field and a link to the right value. To add a source, fix the registry or run the tests, see [CONTRIBUTING.md](CONTRIBUTING.md). Tests run offline against real responses saved in `tests/fixtures`.
 
-**Roadmap:** more sources (TheSportsDB, Tennis Abstract Elo forecasts, more official draw feeds), aces and double faults for the WTA, doubles and qualifying draws.
+**Roadmap:** more sources (TheSportsDB, Tennis Abstract Elo forecasts, more official draw feeds), a second source of ATP statistics, doubles and qualifying draws.
 
 ## History
 

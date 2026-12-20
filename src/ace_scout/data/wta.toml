@@ -80,7 +80,7 @@ timezone = "Asia/Dubai"
 category = "500"
 surface = "Hard"
 [abu-dhabi.ids]
-wta = "2028"
+wta = "2088"
 espn = "930"
 espn_name = "Mubadala Abu Dhabi Open presented by Abu Dhabi Sports Council"
 wikipedia = "Abu Dhabi Open"
@@ -95,7 +95,7 @@ category = "250"
 surface = "Hard"
 indoor = true
 [ostrava.ids]
-wta = "2025"
+wta = "1154"
 espn = "1053"
 espn_name = "Ostrava Open"
 wikipedia = "Ostrava Open"
@@ -116,7 +116,7 @@ espn_name = "Transylvania Open powered by Kaufland"
 wikipedia = "Transylvania Open"
 
 [doha]
-name = "Qatar TotalEnergies Open"
+name = "Qatar Doha Bank Open"
 city = "Doha"
 country = "Qatar"
 country_code = "QAT"
@@ -127,7 +127,7 @@ surface = "Hard"
 wta = "1003"
 espn = "256"
 espn_name = "Qatar Ladies Open"
-wikipedia = "Qatar TotalEnergies Open"
+wikipedia = "Qatar Doha Bank Open"
 
 [dubai]
 name = "Dubai Tennis Championships"
@@ -180,6 +180,7 @@ timezone = "America/Los_Angeles"
 category = "1000"
 surface = "Hard"
 [indian-wells.ids]
+wta = "609"
 espn = "411"
 espn_name = "BNP Paribas Open"
 wikipedia = "BNP Paribas Open"
@@ -193,12 +194,13 @@ timezone = "America/New_York"
 category = "1000"
 surface = "Hard"
 [miami.ids]
+wta = "902"
 espn = "713"
 espn_name = "Miami Open presented by Itau"
 wikipedia = "Miami Open"
 
 [charleston]
-name = "Credit One Charleston Open"
+name = "Charleston Open"
 city = "Charleston"
 country = "United States"
 country_code = "USA"
@@ -209,7 +211,7 @@ surface = "Clay"
 wta = "804"
 espn = "228"
 espn_name = "Credit One Charleston Open"
-wikipedia = "Credit One Charleston Open"
+wikipedia = "Charleston Open"
 
 [bogota]
 name = "Copa Colsanitas"
@@ -235,6 +237,7 @@ category = "500"
 surface = "Clay"
 indoor = true
 [linz.ids]
+wta = "528"
 espn = "199"
 espn_name = "Upper Austria Ladies Linz"
 wikipedia = "Upper Austria Ladies Linz"
@@ -249,6 +252,7 @@ category = "500"
 surface = "Clay"
 indoor = true
 [stuttgart.ids]
+wta = "1051"
 espn = "254"
 espn_name = "Porsche Tennis Grand Prix"
 wikipedia = "Porsche Tennis Grand Prix"
@@ -319,6 +323,7 @@ timezone = "Africa/Casablanca"
 category = "250"
 surface = "Clay"
 [rabat.ids]
+wta = "1005"
 espn = "231"
 espn_name = "Grand Prix Son Altesse Royale  La Princesse Lalla Meryem"
 wikipedia = "Grand Prix SAR La Princesse Lalla Meryem"
@@ -360,6 +365,7 @@ timezone = "Europe/Amsterdam"
 category = "250"
 surface = "Grass"
 [s-hertogenbosch.ids]
+wta = "822"
 espn = "415"
 espn_name = "Libéma Open"
 wikipedia = "Libéma Open"
@@ -450,7 +456,7 @@ espn_name = "Unicredit Iasi Open"
 wikipedia = "Iași Open"
 
 [athens]
-name = "Athens Open"
+name = "Vanda Pharmaceuticals Athens Open"
 city = "Athens"
 country = "Greece"
 country_code = "GRE"
@@ -458,12 +464,13 @@ timezone = "Europe/Athens"
 category = "250"
 surface = "Hard"
 [athens.ids]
+wta = "1175"
 espn = "1069"
 espn_name = "Vanda Pharmaceuticals Athens Open"
-wikipedia = "Athens Open"
+wikipedia = "Vanda Pharmaceuticals Athens Open"
 
 [hamburg]
-name = "Hamburg Open"
+name = "Hamburg European Open"
 city = "Hamburg"
 country = "Germany"
 country_code = "GER"
@@ -474,7 +481,7 @@ surface = "Clay"
 wta = "2042"
 espn = "1002"
 espn_name = "MSC Hamburg Ladies Open"
-wikipedia = "Hamburg Open"
+wikipedia = "Hamburg European Open"
 
 [prague]
 name = "Prague Open"
@@ -491,7 +498,7 @@ espn_name = "Livesport Prague Open"
 wikipedia = "Prague Open"
 
 [washington]
-name = "Mubadala Citi DC Open"
+name = "Washington Open"
 city = "Washington"
 country = "United States"
 country_code = "USA"
@@ -499,9 +506,10 @@ timezone = "America/New_York"
 category = "500"
 surface = "Hard"
 [washington.ids]
+wta = "1045"
 espn = "888"
 espn_name = "Mubadala Citi DC Open"
-wikipedia = "Mubadala Citi DC Open"
+wikipedia = "Washington Open"
 
 [memphis]
 name = "Memphis Classic"
@@ -512,15 +520,15 @@ timezone = "America/Chicago"
 category = "250"
 surface = "Hard"
 [memphis.ids]
-wta = "1012"
+wta = "1167"
 espn = "1067"
 espn_name = "The Memphis Classic"
 wikipedia = "Memphis Classic"
 
 [canada]
-name = "National Bank Open"
-city = "Toronto"
-cities = ["Toronto", "Montreal"]
+name = "Canadian Open"
+city = "Montreal"
+cities = ["Montreal", "Toronto"]
 country = "Canada"
 country_code = "CAN"
 timezone = "America/Toronto"
@@ -530,7 +538,7 @@ surface = "Hard"
 wta = "806"
 espn = "421"
 espn_name = "Omnium Banque Nationale présenté par Rogers"
-wikipedia = "National Bank Open"
+wikipedia = "Canadian Open (tennis)"
 
 [cincinnati]
 name = "Cincinnati Open"
@@ -613,6 +621,7 @@ category = "500"
 surface = "Hard"
 indoor = true
 [singapore.ids]
+wta = "1152"
 espn = "1009"
 espn_name = "Singapore Tennis Open"
 wikipedia = "Singapore Tennis Open"
@@ -668,6 +677,7 @@ timezone = "Asia/Shanghai"
 category = "500"
 surface = "Hard"
 [ningbo.ids]
+wta = "2092"
 espn = "963"
 espn_name = "Ningbo Open"
 wikipedia = "Ningbo Open"
@@ -687,7 +697,7 @@ espn_name = "Kinoshita Group Japan Open"
 wikipedia = "Japan Women's Open"
 
 [tokyo]
-name = "Toray Pan Pacific Open"
+name = "Pan Pacific Open"
 city = "Tokyo"
 country = "Japan"
 country_code = "JPN"
@@ -698,7 +708,7 @@ surface = "Hard"
 wta = "1056"
 espn = "264"
 espn_name = "Toray Pan Pacific Open Tennis"
-wikipedia = "Toray Pan Pacific Open"
+wikipedia = "Pan Pacific Open"
 
 [guangzhou]
 name = "Guangzhou Open"
@@ -714,6 +724,20 @@ espn = "232"
 espn_name = "Guangzhou Open"
 wikipedia = "Guangzhou Open"
 
+[manila]
+name = "Philippine Women's Open"
+city = "Manila"
+country = "Philippines"
+country_code = "PHI"
+timezone = "Asia/Manila"
+category = "250"
+surface = "Hard"
+[manila.ids]
+wta = "1183"
+espn = "1089"
+espn_name = "Philippine Women's Open"
+wikipedia = "Philippine Women's Open"
+
 [hong-kong]
 name = "Hong Kong Tennis Open"
 city = "Hong Kong"
@@ -723,6 +747,7 @@ timezone = "Asia/Hong_Kong"
 category = "250"
 surface = "Hard"
 [hong-kong.ids]
+wta = "1074"
 espn = "380"
 espn_name = "Prudential Hong Kong Tennis Open"
 wikipedia = "Hong Kong Tennis Open"
@@ -742,12 +767,13 @@ wikipedia = "Chennai Open"
 
 [wta-finals]
 name = "WTA Finals"
-city = "Indian Wells"
+city = "Charlotte"
 country = "United States"
 country_code = "USA"
-timezone = "America/Los_Angeles"
+timezone = "America/New_York"
 category = "WC"
 surface = "Hard"
+indoor = true
 [wta-finals.ids]
 wta = "808"
 espn = "382"

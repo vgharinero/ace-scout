@@ -31,7 +31,8 @@ class ScoutTest(unittest.TestCase):
         editions = {e.key: e for e in self.scout.calendar(2026, "wta")}
         self.assertEqual(set(editions), {"brisbane", "auckland", "us-open", "wta-finals"})
         finals = editions["wta-finals"]
-        self.assertEqual((finals.tour, finals["category"], finals.tournament.timezone), ("wta", "WC", "America/Los_Angeles"))
+        # The registry holds the 2027 host, Charlotte
+        self.assertEqual((finals.tour, finals["category"], finals.tournament.timezone), ("wta", "WC", "America/New_York"))
         self.assertEqual(finals.results.champion.name, "Mirra Andreeva")
         self.assertIn("espn", finals.errors)
 
@@ -142,6 +143,12 @@ class SinksTest(unittest.TestCase):
         # Without the other sources the results are not confirmed, so neither are the statistics
         alone = Scout(client=FixtureClient(), disabled=("wikipedia", "espn")).edition("brisbane", 2026, "atp")
         self.assertEqual(alone.facts["most_aces"].status, "provisional")
+
+    def test_wta_statistics(self) -> None:
+        edition = Scout(client=FixtureClient()).edition("brisbane", 2026, "wta")
+        self.assertIn("wtatennis", edition.facts["results"].sources)
+        self.assertEqual((edition.facts["most_aces"].status, edition.most_aces.player.name, edition.most_aces.value), ("confirmed", "Elena Rybakina", 28))
+        self.assertEqual(edition.most_aces.player.key, "wta:324166")
 
     def test_unconfirmed_first_round_losers_are_not_published(self) -> None:
         edition = Scout(client=FixtureClient(), disabled=("wikipedia", "tennisabstract")).edition("brisbane", 2026, "atp")

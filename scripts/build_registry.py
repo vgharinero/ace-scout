@@ -1,7 +1,8 @@
 """Bootstrap a tour's registry, src/ace_scout/data/{atp,wta}.toml, from a reference season.
 
-Joins ESPN's events, Wikipedia's season schedule and Wikidata's ATP or WTA tournament ids,
-then writes a registry that is reviewed by hand. Run it again when the calendar changes:
+Joins ESPN's events, Wikipedia's season schedule and the tour's tournament ids (Wikidata's,
+and for the WTA the wtatennis.com pages the schedule cites), then writes a registry that is
+reviewed by hand. Run it again when the calendar changes:
 
     python scripts/build_registry.py --tour atp --season 2026 > src/ace_scout/data/atp.toml
 """
@@ -47,6 +48,7 @@ CITIES = {
     "Miami Gardens": ("America/New_York", "USA", "United States"),
     "Houston": ("America/Chicago", "USA", "United States"),
     "Marrakesh": ("Africa/Casablanca", "MAR", "Morocco"),
+    "Marrakech": ("Africa/Casablanca", "MAR", "Morocco"),
     "Bucharest": ("Europe/Bucharest", "ROU", "Romania"),
     "Roquebrune-Cap-Martin": ("Europe/Monaco", "MON", "Monaco"),
     "Barcelona": ("Europe/Madrid", "ESP", "Spain"),
@@ -122,10 +124,15 @@ CITIES = {
     "Guangzhou": ("Asia/Shanghai", "CHN", "China"),
     "Chennai": ("Asia/Kolkata", "IND", "India"),
     "New York": ("America/New_York", "USA", "United States"),
+    "Miami": ("America/New_York", "USA", "United States"),
+    "Wimbledon": ("Europe/London", "GBR", "United Kingdom"),
+    "Cincinnati": ("America/New_York", "USA", "United States"),
+    "Manila": ("Asia/Manila", "PHI", "Philippines"),
+    "Charlotte": ("America/New_York", "USA", "United States"),
 }
 
 # Display names Ace Masters showed for the host cities, where Wikipedia uses the venue's municipality
-DISPLAY_CITY = {"Miami Gardens": "Miami", "Mason": "Cincinnati", "Nanterre": "Paris", "Roquebrune-Cap-Martin": "Monte Carlo", "Hong Kong SAR": "Hong Kong", "New York City": "New York", "Santa Ponsa": "Mallorca", "Washington, D.C.": "Washington", "Washington DC": "Washington", "Rosmalen": "'s-Hertogenbosch"}
+DISPLAY_CITY = {"Miami Gardens": "Miami", "Mason": "Cincinnati", "Nanterre": "Paris", "Roquebrune-Cap-Martin": "Monte Carlo", "Hong Kong SAR": "Hong Kong", "New York City": "New York", "Santa Ponsa": "Mallorca", "Washington, D.C.": "Washington", "Washington DC": "Washington", "Rosmalen": "'s-Hertogenbosch", "Marrakech": "Marrakesh", "Wimbledon": "London"}
 ALTERNATING = {"Montreal": ("Montreal", "Toronto"), "Toronto": ("Toronto", "Montreal")}
 # Short keys, close to the code names the ATP uses. Everything else is keyed by its city.
 KEYS = {
@@ -134,11 +141,13 @@ KEYS = {
     "Wimbledon Championships": "wimbledon",
     "US Open (tennis)": "us-open",
     "Rolex Paris Masters": "paris-masters",
+    "Paris Masters": "paris-masters",
     "Queen's Club Championships": "queens",
     "ATP Finals": "atp-finals",
     "WTA Finals": "wta-finals",
     "Next Gen ATP Finals": "next-gen-finals",
     "National Bank Open": "canada",
+    "Canadian Open (tennis)": "canada",
     "Monte-Carlo Masters": "monte-carlo",
 }
 SLAM_FEEDS = {"US Open": "usopen", "Wimbledon Championships": "wimbledon"}
@@ -185,6 +194,27 @@ def tour_ids_by_series(client: HttpClient, prop: str) -> dict[str, str]:
     return found
 
 
+# The WTA season pages cite each tournament's page on wtatennis.com, whose URL holds its WTA id
+SITE_URL = {"wta": re.compile(r"wtatennis\.com/tournaments/(\d+)/")}
+
+
+def cited_ids(wikitext: str, editions: list[str], tour: str) -> dict[str, str]:
+    """Edition article -> the tour's tournament id, from the tour's URL cited in its schedule cell."""
+    found: dict[str, str] = {}
+    if tour not in SITE_URL:
+        return found
+    for edition in editions:
+        start = wikitext.find(f"[[{edition}|")
+        if start < 0:
+            start = wikitext.find(f"[[{edition}]]")
+        if start < 0:
+            continue
+        cell = wikitext[start : wikitext.find("\n|", start)]
+        if url := SITE_URL[tour].search(cell):
+            found[edition] = url.group(1)
+    return found
+
+
 # Tour ids the joins above miss: Wikidata has them under older series names, or they come
 # from the tournament URLs on atptour.com
 MANUAL_IDS = {
@@ -205,10 +235,14 @@ def main() -> None:
     tour = args.tour
 
     client = HttpClient()
-    rows = parse_season(client.get_json(API_URL, api_params(f"{args.season} {tour.upper()} Tour"), api_policy=API_POLICY)["parse"]["wikitext"], args.season)
+    wikitext = client.get_json(API_URL, api_params(f"{args.season} {tour.upper()} Tour"), api_policy=API_POLICY)["parse"]["wikitext"]
+    rows = parse_season(wikitext, args.season)
     events = client.get_json(BASE_URL.format(tour=tour), {"dates": args.season, "limit": SEASON_LIMIT})["events"]
-    events = [e for e in events if any(g["grouping"]["displayName"] == SINGLES[tour] for g in e.get("groupings", []))]
+    # Events of the tour's singles, and future events, which ESPN lists without draws
+    events = [e for e in events if not e.get("groupings") or any(g["grouping"]["displayName"] == SINGLES[tour] for g in e["groupings"])]
+    events = [e for e in events if not re.search(r"\b125\b", e["name"])]  # WTA 125 events, below tour level
 
+    cited = cited_ids(wikitext, [r["edition"] for r in rows], tour)
     ids = {unquote(k): v for k, v in tour_ids(client, [r["edition"] for r in rows], TOURNAMENT_ID[tour]).items()}
     by_series = tour_ids_by_series(client, TOURNAMENT_ID[tour])
     used: set[str] = set()
@@ -251,7 +285,8 @@ def main() -> None:
         if row["indoor"]:
             out.append("indoor = true")
         out.append(f"[{key}.ids]")
-        tour_id = ids.get(row["edition"]) or by_series.get(series) or MANUAL_IDS[tour].get(key)
+        # The cited URL first: Wikidata has a few stale WTA ids
+        tour_id = cited.get(row["edition"]) or ids.get(row["edition"]) or by_series.get(series) or MANUAL_IDS[tour].get(key)
         if tour_id:
             out.append(f'{tour} = "{tour_id}"')
         else:
