@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
     subgraph sources
-        W[Wikipedia] & E[ESPN] & S[Grand Slam feeds]
+        W[Wikipedia] & E[ESPN] & S[Grand Slam feeds] & T[Tennis Abstract] & WT[WTA]
     end
     R[(registry)] --> O
     sources -- observations --> O[observations]
@@ -43,7 +43,7 @@ For draws, the winning group returns its most complete member: a draw with the q
 
 Matches are settled one by one. Each source reports the matches whose two players it knows; after identity, a match is its round plus its pair of players. The sources that report it vote on the winner and, among those that agree on the winner, on the score (always written from the winner's side, `7-6(4)` with the loser's tie-break points). The start time comes from the source with the highest weight for start times. Two players meet once per tournament, so a pair filed under two rounds keeps the round with the most support: a source that misfiles a match does not create a second one.
 
-Tournament statistics (`most_aces`, `most_double_faults`) have a single open source, Tennis Abstract (ATP tournaments only), which is therefore the authority for them. Three checks stand in for a second source: the source reports a leader only for a finished tournament whose statistics table covers every row of its results table (round robin matches and walkovers included, two players per match) and only when one player leads alone; and `Scout` keeps the value `confirmed` only if the same page also backs the confirmed results, otherwise it is `provisional`.
+Tournament statistics (`most_aces`, `most_double_faults`) have one open source per tour, which is therefore the authority for them: Tennis Abstract for the ATP, and the WTA's scores API (`wtatennis`) for the WTA. Three checks stand in for a second source. A source reports a leader only for a finished tournament whose totals cover every match: Tennis Abstract's statistics table must cover every row of its results table (round robin matches and walkovers included, two players per match), and the WTA must give the statistics of every match played (walkovers are not). It reports one only when one player leads alone. And `Scout` keeps the value `confirmed` only if the same source also backs the confirmed results, otherwise it is `provisional`.
 
 ## Identity
 

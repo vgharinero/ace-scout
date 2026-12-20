@@ -271,7 +271,7 @@ def _canonical(player: Player, index: PlayerIndex) -> Player:
 
 
 def _checked_stat(fact: Fact, results: Fact, index: PlayerIndex) -> Fact:
-    """A statistic counts only for the tournament the other sources finished: the page it comes
+    """A statistic counts only for the tournament the other sources finished: the source it comes
     from must also back the confirmed results, or the statistic stays provisional."""
     if fact.value is None:
         return fact

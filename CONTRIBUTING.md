@@ -27,6 +27,8 @@ $ python scripts/build_registry.py --tour wta --season 2027 > src/ace_scout/data
 $ git diff src/ace_scout/data/
 ```
 
+Early in a season the sources are incomplete: Wikidata has no items for the new editions, ESPN lists future events without venues, and a tournament whose venue is not announced has no row in the schedule. Then write the output to a temporary file instead, compare, and carry over only the real changes (new tournaments, new ids, new hosts, categories, surfaces), keeping the ids the new output lacks and the fixes made by hand.
+
 ## Add a source
 
 Read [docs/architecture.md](docs/architecture.md#adding-a-source). In short: a `Source` subclass that reports observations and decides nothing, weights per field in `consensus.WEIGHTS`, a saved response and its tests. Sources must be public and free, read with an honest User-Agent, respect robots.txt unless the operator publishes an API policy for bots, and never bypass bot protection.
