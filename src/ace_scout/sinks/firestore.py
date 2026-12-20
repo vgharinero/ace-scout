@@ -2,6 +2,8 @@
 
     tournaments/{season}/tour/{tournamentId}
 
+Ace Masters is an ATP game, so the sink only writes ATP tournaments.
+
 Writes follow the game's rules:
 
 * the calendar fields are always written (name, place, category, dates),
@@ -46,6 +48,8 @@ def _player(player: Player) -> dict[str, str]:
 
 def ace_masters_document(edition: Edition) -> dict[str, Any] | None:
     """The Ace Masters document for an edition, or None if the game does not use it."""
+    if edition.tour != "atp":
+        return None
     category = edition["category"]
     if category not in PLAYABLE or edition.starts_at is None or edition.ends_at is None:
         return None
@@ -91,6 +95,8 @@ def ace_masters_document(edition: Edition) -> dict[str, Any] | None:
 
 def write(editions: list[Edition], dry_run: bool = False) -> list[dict[str, Any]]:
     """Merge the documents into Firestore. Returns what was (or would be) written."""
+    if any(e.tour != "atp" for e in editions):
+        raise ValueError("Ace Masters is an ATP game: the Firestore sink only writes ATP tournaments")
     documents = [(e, doc) for e in editions if (doc := ace_masters_document(e)) is not None]
     written = [{"path": f"tournaments/{e.season}/tour/{doc['id']}", "document": doc} for e, doc in documents]
     if dry_run or not documents:

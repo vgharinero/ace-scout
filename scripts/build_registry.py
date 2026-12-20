@@ -1,9 +1,9 @@
-"""Bootstrap src/ace_scout/data/tournaments.toml from a reference season.
+"""Bootstrap a tour's registry, src/ace_scout/data/{atp,wta}.toml, from a reference season.
 
-Joins ESPN's events, Wikipedia's season schedule and Wikidata's ATP tournament ids, then
-writes a registry that is reviewed by hand. Run it again when the calendar changes:
+Joins ESPN's events, Wikipedia's season schedule and Wikidata's ATP or WTA tournament ids,
+then writes a registry that is reviewed by hand. Run it again when the calendar changes:
 
-    python scripts/build_registry.py --season 2026 > src/ace_scout/data/tournaments.toml
+    python scripts/build_registry.py --tour atp --season 2026 > src/ace_scout/data/atp.toml
 """
 
 from __future__ import annotations
@@ -19,10 +19,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from ace_scout.http import HttpClient  # noqa: E402
 from ace_scout.registry import slug, words  # noqa: E402
-from ace_scout.sources.espn import BASE_URL, parse_time  # noqa: E402
+from ace_scout.sources.espn import BASE_URL, SEASON_LIMIT, SINGLES, parse_time  # noqa: E402
 from ace_scout.sources.wikipedia import API_POLICY, API_URL, api_params, parse_season  # noqa: E402
 
 WDQS_POLICY = "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy"
+# Wikidata properties of the tours' tournament ids
+TOURNAMENT_ID = {"atp": "P3456", "wta": "P3469"}
 
 # IANA timezone and IOC code of every host city. Keyed by the city Wikipedia uses.
 CITIES = {
@@ -86,11 +88,45 @@ CITIES = {
     "Stockholm": ("Europe/Stockholm", "SWE", "Sweden"),
     "Turin": ("Europe/Rome", "ITA", "Italy"),
     "Reggio Calabria": ("Europe/Rome", "ITA", "Italy"),
+    # WTA host cities, spelled as the WTA season pages spell them
+    "Hong Kong": ("Asia/Hong_Kong", "HKG", "Hong Kong"),
+    "Hobart": ("Australia/Hobart", "AUS", "Australia"),
+    "Abu Dhabi": ("Asia/Dubai", "UAE", "United Arab Emirates"),
+    "Ostrava": ("Europe/Prague", "CZE", "Czech Republic"),
+    "Cluj-Napoca": ("Europe/Bucharest", "ROU", "Romania"),
+    "Mérida": ("America/Merida", "MEX", "Mexico"),
+    "Austin": ("America/Chicago", "USA", "United States"),
+    "Charleston": ("America/New_York", "USA", "United States"),
+    "Bogotá": ("America/Bogota", "COL", "Colombia"),
+    "Linz": ("Europe/Vienna", "AUT", "Austria"),
+    "Rouen": ("Europe/Paris", "FRA", "France"),
+    "Strasbourg": ("Europe/Paris", "FRA", "France"),
+    "Rabat": ("Africa/Casablanca", "MAR", "Morocco"),
+    "Rosmalen": ("Europe/Amsterdam", "NED", "Netherlands"),
+    "Berlin": ("Europe/Berlin", "GER", "Germany"),
+    "Nottingham": ("Europe/London", "GBR", "United Kingdom"),
+    "Bad Homburg": ("Europe/Berlin", "GER", "Germany"),
+    "Iași": ("Europe/Bucharest", "ROU", "Romania"),
+    "Athens": ("Europe/Athens", "GRE", "Greece"),
+    "Prague": ("Europe/Prague", "CZE", "Czech Republic"),
+    "Washington DC": ("America/New_York", "USA", "United States"),
+    "Memphis": ("America/Chicago", "USA", "United States"),
+    "Monterrey": ("America/Monterrey", "MEX", "Mexico"),
+    "Guadalajara": ("America/Mexico_City", "MEX", "Mexico"),
+    "São Paulo": ("America/Sao_Paulo", "BRA", "Brazil"),
+    "Singapore": ("Asia/Singapore", "SGP", "Singapore"),
+    "Seoul": ("Asia/Seoul", "KOR", "South Korea"),
+    "Wuhan": ("Asia/Shanghai", "CHN", "China"),
+    "Ningbo": ("Asia/Shanghai", "CHN", "China"),
+    "Osaka": ("Asia/Tokyo", "JPN", "Japan"),
+    "Guangzhou": ("Asia/Shanghai", "CHN", "China"),
+    "Chennai": ("Asia/Kolkata", "IND", "India"),
+    "New York": ("America/New_York", "USA", "United States"),
 }
 
 # Display names Ace Masters showed for the host cities, where Wikipedia uses the venue's municipality
-DISPLAY_CITY = {"Miami Gardens": "Miami", "Mason": "Cincinnati", "Nanterre": "Paris", "Roquebrune-Cap-Martin": "Monte Carlo", "Hong Kong SAR": "Hong Kong", "New York City": "New York", "Santa Ponsa": "Mallorca", "Washington, D.C.": "Washington"}
-ALTERNATING = {"Montreal": ("Montreal", "Toronto")}
+DISPLAY_CITY = {"Miami Gardens": "Miami", "Mason": "Cincinnati", "Nanterre": "Paris", "Roquebrune-Cap-Martin": "Monte Carlo", "Hong Kong SAR": "Hong Kong", "New York City": "New York", "Santa Ponsa": "Mallorca", "Washington, D.C.": "Washington", "Washington DC": "Washington", "Rosmalen": "'s-Hertogenbosch"}
+ALTERNATING = {"Montreal": ("Montreal", "Toronto"), "Toronto": ("Toronto", "Montreal")}
 # Short keys, close to the code names the ATP uses. Everything else is keyed by its city.
 KEYS = {
     "Australian Open": "australian-open",
@@ -100,6 +136,7 @@ KEYS = {
     "Rolex Paris Masters": "paris-masters",
     "Queen's Club Championships": "queens",
     "ATP Finals": "atp-finals",
+    "WTA Finals": "wta-finals",
     "Next Gen ATP Finals": "next-gen-finals",
     "National Bank Open": "canada",
     "Monte-Carlo Masters": "monte-carlo",
@@ -111,64 +148,69 @@ def series_title(edition: str) -> str:
     return re.sub(r"^\d{4}\s+", "", edition)
 
 
-def atp_ids(client: HttpClient, editions: list[str]) -> dict[str, str]:
-    """Edition article -> ATP tournament id, through the edition's series in Wikidata (P179 -> P3456)."""
+def tour_ids(client: HttpClient, editions: list[str], prop: str) -> dict[str, str]:
+    """Edition article -> the tour's tournament id, through the edition's series in Wikidata (P179 -> prop)."""
     values = " ".join(f"<https://en.wikipedia.org/wiki/{e.replace(' ', '_')}>" for e in editions)
     query = f"""
-    SELECT ?article ?atp WHERE {{
+    SELECT ?article ?id WHERE {{
       VALUES ?article {{ {values} }}
       ?article schema:about ?edition .
-      {{ ?edition wdt:P31|wdt:P179 ?series . ?series wdt:P3456 ?atp . }}
-      UNION {{ ?edition wdt:P527 ?part . ?part wdt:P31|wdt:P179 ?series . ?series wdt:P3456 ?atp . }}
+      {{ ?edition wdt:P31|wdt:P179 ?series . ?series wdt:{prop} ?id . }}
+      UNION {{ ?edition wdt:P527 ?part . ?part wdt:P31|wdt:P179 ?series . ?series wdt:{prop} ?id . }}
     }}"""
     data = client.get_json("https://query.wikidata.org/sparql", {"query": query, "format": "json"}, ttl=7 * 86400, api_policy=WDQS_POLICY)
     found = {}
     for row in data["results"]["bindings"]:
         title = row["article"]["value"].rsplit("/wiki/", 1)[1].replace("_", " ")
-        atp = row["atp"]["value"].rsplit("/", 1)[-1]  # some entries look like "brisbane/339"
-        if atp.isdigit():
-            found.setdefault(title, atp)
+        tour_id = row["id"]["value"].rsplit("/", 1)[-1]  # some entries look like "brisbane/339"
+        if tour_id.isdigit():
+            found.setdefault(title, tour_id)
     return found
 
 
-def atp_ids_by_series(client: HttpClient) -> dict[str, str]:
-    """Series article -> ATP tournament id, for every series item that has one."""
-    query = """
-    SELECT ?article ?atp WHERE {
-      ?series wdt:P3456 ?atp . FILTER NOT EXISTS { ?series wdt:P576 ?dissolved }
+def tour_ids_by_series(client: HttpClient, prop: str) -> dict[str, str]:
+    """Series article -> the tour's tournament id, for every series item that has one."""
+    query = f"""
+    SELECT ?article ?id WHERE {{
+      ?series wdt:{prop} ?id . FILTER NOT EXISTS {{ ?series wdt:P576 ?dissolved }}
       ?article schema:about ?series ; schema:isPartOf <https://en.wikipedia.org/> .
-    }"""
+    }}"""
     data = client.get_json("https://query.wikidata.org/sparql", {"query": query, "format": "json"}, ttl=7 * 86400, api_policy=WDQS_POLICY)
     found = {}
     for row in data["results"]["bindings"]:
         title = unquote(row["article"]["value"].rsplit("/wiki/", 1)[1]).replace("_", " ")
-        atp = row["atp"]["value"].rsplit("/", 1)[-1]
-        if atp.isdigit():
-            found.setdefault(title, atp)
+        tour_id = row["id"]["value"].rsplit("/", 1)[-1]
+        if tour_id.isdigit():
+            found.setdefault(title, tour_id)
     return found
 
 
-# ATP ids the joins above miss: Wikidata has them under older series names, or they come
+# Tour ids the joins above miss: Wikidata has them under older series names, or they come
 # from the tournament URLs on atptour.com
-MANUAL_ATP_IDS = {
-    "indian-wells": "404", "acapulco": "807", "queens": "311", "tokyo": "329", "los-cabos": "7480", "estoril": "7290",
-    "doha": "451", "miami": "403", "barcelona": "425", "stuttgart": "321", "s-hertogenbosch": "440", "gstaad": "314",
-    "umag": "439", "kitzbuhel": "319", "washington": "418", "lyon": "7694",
+MANUAL_IDS = {
+    "atp": {
+        "indian-wells": "404", "acapulco": "807", "queens": "311", "tokyo": "329", "los-cabos": "7480", "estoril": "7290",
+        "doha": "451", "miami": "403", "barcelona": "425", "stuttgart": "321", "s-hertogenbosch": "440", "gstaad": "314",
+        "umag": "439", "kitzbuhel": "319", "washington": "418", "lyon": "7694",
+    },
+    "wta": {},
 }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--tour", choices=["atp", "wta"], required=True)
     parser.add_argument("--season", type=int, default=2026)
     args = parser.parse_args()
+    tour = args.tour
 
     client = HttpClient()
-    rows = parse_season(client.get_json(API_URL, api_params(f"{args.season} ATP Tour"), api_policy=API_POLICY)["parse"]["wikitext"], args.season)
-    events = client.get_json(BASE_URL.format(tour="atp"), {"dates": args.season})["events"]
-    events = [e for e in events if any(g["grouping"]["displayName"] == "Men's Singles" for g in e.get("groupings", []))]
+    rows = parse_season(client.get_json(API_URL, api_params(f"{args.season} {tour.upper()} Tour"), api_policy=API_POLICY)["parse"]["wikitext"], args.season)
+    events = client.get_json(BASE_URL.format(tour=tour), {"dates": args.season, "limit": SEASON_LIMIT})["events"]
+    events = [e for e in events if any(g["grouping"]["displayName"] == SINGLES[tour] for g in e.get("groupings", []))]
 
-    ids = {unquote(k): v for k, v in atp_ids(client, [r["edition"] for r in rows]).items()}
-    by_series = atp_ids_by_series(client)
+    ids = {unquote(k): v for k, v in tour_ids(client, [r["edition"] for r in rows], TOURNAMENT_ID[tour]).items()}
+    by_series = tour_ids_by_series(client, TOURNAMENT_ID[tour])
     used: set[str] = set()
     out: list[str] = []
 
@@ -177,7 +219,7 @@ def main() -> None:
         candidates = []
         for event in events:
             start = parse_time(event["date"]).date()
-            if event["id"] in used or not (week - timedelta(days=12) <= start <= week + timedelta(days=3)):
+            if event["id"] in used or not (week - timedelta(days=12) <= start <= week + timedelta(days=5)):
                 continue
             venue = event.get("venue", {}).get("displayName", "")
             ours = row["name"] + " " + row["city"] + " " + DISPLAY_CITY.get(row["city"], "") + " " + " ".join(ALTERNATING.get(row["city"], ()))
@@ -209,11 +251,11 @@ def main() -> None:
         if row["indoor"]:
             out.append("indoor = true")
         out.append(f"[{key}.ids]")
-        atp = ids.get(row["edition"]) or by_series.get(series) or MANUAL_ATP_IDS.get(key)
-        if atp:
-            out.append(f'atp = "{atp}"')
+        tour_id = ids.get(row["edition"]) or by_series.get(series) or MANUAL_IDS[tour].get(key)
+        if tour_id:
+            out.append(f'{tour} = "{tour_id}"')
         else:
-            print(f"# WARNING: no ATP id for {series}", file=sys.stderr)
+            print(f"# WARNING: no {tour.upper()} id for {series}", file=sys.stderr)
         if event:
             out.append(f'espn = "{event["id"].split("-")[0]}"')
             out.append(f'espn_name = "{event["name"]}"')
@@ -225,7 +267,7 @@ def main() -> None:
             out.append(f'feed = "{feed}"')
         out.append("")
 
-    print("# Tour-level tournaments. Generated by scripts/build_registry.py, then reviewed by hand.")
+    print(f"# {tour.upper()} tour-level tournaments. Generated by scripts/build_registry.py, then reviewed by hand.")
     print("# Edit freely: a pull request that fixes an id or a timezone is very welcome.\n")
     print("\n".join(out))
 

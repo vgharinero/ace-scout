@@ -3,7 +3,7 @@ import re
 import unittest
 from unittest import mock
 
-from ace_scout.cli import build_parser, paint, use_colour
+from ace_scout.cli import build_parser, main, paint, use_colour
 
 
 class ColourTest(unittest.TestCase):
@@ -25,7 +25,17 @@ class ColourTest(unittest.TestCase):
 class ParserTest(unittest.TestCase):
     def test_commands(self) -> None:
         parser = build_parser()
-        args = parser.parse_args(["show", "wimbledon", "--season", "2026", "--disable", "espn", "--disable", "slams"])
-        self.assertEqual((args.key, args.season, args.disable), ("wimbledon", 2026, ["espn", "slams"]))
-        self.assertEqual(parser.parse_args(["sync", "--sink", "firestore", "--dry-run"]).sink, "firestore")
-        self.assertEqual(parser.parse_args(["matches", "brisbane", "--round", "qf"]).round, "qf")
+        args = parser.parse_args(["show", "wimbledon", "--tour", "wta", "--season", "2026", "--disable", "espn", "--disable", "slams"])
+        self.assertEqual((args.key, args.tour, args.season, args.disable), ("wimbledon", "wta", 2026, ["espn", "slams"]))
+        self.assertEqual(parser.parse_args(["sync", "--tour", "atp", "--sink", "firestore", "--dry-run"]).sink, "firestore")
+        self.assertEqual(parser.parse_args(["matches", "brisbane", "--tour", "atp", "--round", "qf"]).round, "qf")
+        self.assertEqual(parser.parse_args(["sources"]).command, "sources")
+
+    def test_the_tour_is_required(self) -> None:
+        with mock.patch("sys.stderr", io.StringIO()) as stderr, self.assertRaises(SystemExit):
+            build_parser().parse_args(["calendar"])
+        self.assertIn("--tour", stderr.getvalue())
+
+    def test_firestore_refuses_the_wta(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "use --tour atp"):
+            main(["sync", "--tour", "wta", "--sink", "firestore", "--dry-run", "--offline"])

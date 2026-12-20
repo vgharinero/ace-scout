@@ -35,6 +35,7 @@ CATEGORY_LABELS = {
     "grand slam": "GS",
     "atp finals": "WC",
     "wta finals": "WC",
+    "year-end championships": "WC",  # the WTA Finals on the WTA season pages
     "atp 1000": "1000",
     "atp masters 1000": "1000",
     "masters 1000": "1000",
@@ -140,10 +141,20 @@ def parse_players(cell: str) -> list[Player]:
 
 
 def parse_week(cell: str, season: int) -> date | None:
-    match = re.search(r"(\d{1,2})\s+([A-Za-z]{3})", plain(cell))
-    if not match or match.group(2).lower() not in _MONTHS:
+    """The first date of a week cell: "5 Jan" on the ATP pages, "Jan 5" on the WTA ones.
+
+    A two-week event lists both weeks ("Aug 31<br/>Sep 7"), and only the first counts.
+    """
+    text = plain(cell)
+    found = []
+    for pattern, day, month in ((r"(\d{1,2})\s+([A-Za-z]{3})\b", 1, 2), (r"\b([A-Za-z]{3})\s+(\d{1,2})\b", 2, 1)):
+        match = next((m for m in re.finditer(pattern, text) if m.group(month).lower() in _MONTHS), None)
+        if match:
+            found.append((match.start(), int(match.group(day)), _MONTHS[match.group(month).lower()]))
+    if not found:
         return None
-    return date(season, _MONTHS[match.group(2).lower()], int(match.group(1)))
+    _, day, month = min(found)
+    return date(season, month, day)
 
 
 def parse_tournament_cell(cell: str) -> dict[str, Any] | None:
@@ -202,7 +213,8 @@ def parse_season(wikitext: str, season: int) -> list[dict[str, Any]]:
         for index, cell in enumerate(cells):
             maybe_week = parse_week(cell, season) if index == 0 and len(plain(cell)) <= 20 else None
             if maybe_week:
-                week = maybe_week
+                # A season can open in the last days of the previous year (WTA 2026: Dec 29)
+                week = maybe_week.replace(year=season - 1) if week is None and maybe_week.month == 12 else maybe_week
                 continue
             info = parse_tournament_cell(cell)
             if info is None:

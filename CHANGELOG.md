@@ -4,6 +4,23 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- WTA: the tour-level tournaments of the WTA tour in a registry of their own (`data/wta.toml`), with WTA player ids from Wikidata (`wta:320760`). Wikipedia, ESPN, Wikidata and the Grand Slam feeds read both tours; Tennis Abstract, and with it `most_aces` and `most_double_faults`, stays ATP only.
+- `scripts/build_registry.py --tour wta` builds the WTA registry, with Wikidata's WTA tournament ids (P3469).
+
+### Changed
+
+- **Breaking:** the tour is always named. `--tour atp` or `--tour wta` is required by every command but `sources`, and `Scout.calendar(season, tour)` and `Scout.edition(key, season, tour)` have no default tour.
+- **Breaking:** the registry has one file per tour (`data/atp.toml` replaces `data/tournaments.toml`), keys are unique within a tour, `TournamentInfo.tour` replaces `tours` and `Registry.get(tour, key)` takes the tour.
+- **Breaking:** the JSON sink names its files `{tour}-{season}-{key}.json`, and the calendar CSV and the `sync` report have a `tour` column.
+- The Firestore sink writes ATP tournaments only, Ace Masters being an ATP game: `sync --sink firestore --tour wta` stops with an error.
+
+### Fixed
+
+- ESPN's season request asks for every event: it returned the first 100, which cut the WTA season in October.
+- Wikipedia week cells written month first ("Jan 5", on the WTA pages), a two-week event's second week, and a season that opens in late December.
+
 ## [0.5.0] - 2026-12-19
 
 ### Added

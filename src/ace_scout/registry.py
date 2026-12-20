@@ -1,9 +1,11 @@
 """The tournament registry: a curated list of tour-level tournaments.
 
 Sources do not share identifiers: ESPN calls Brisbane ``970``, the ATP ``339`` and Wikipedia
-"Brisbane International". The registry (``data/tournaments.toml``) ties them together, and
-stores the facts that rarely change: city, timezone, and the usual category and surface.
-It is plain TOML so anyone can fix or extend it with a pull request.
+"Brisbane International". The registry ties them together, and stores the facts that rarely
+change: city, timezone, and the usual category and surface. It has one file per tour
+(``data/atp.toml``, ``data/wta.toml``), because the two tours' events in the same city can be
+different tournaments: Stuttgart is an ATP 250 on grass and a WTA 500 on clay. Keys are unique
+within a tour. It is plain TOML so anyone can fix or extend it with a pull request.
 
 Identifiers drift: sponsors rename tournaments, ESPN changes some event ids from one season to
 the next, venues move. Lookups fall back from ids to names to cities. A tournament the sources
@@ -20,14 +22,14 @@ from importlib import resources
 from pathlib import Path
 
 from .identity import strip_accents
-from .models import Tour
+from .models import TOURS, Tour
 
 
 @dataclass(frozen=True)
 class TournamentInfo:
     key: str
     name: str
-    tours: tuple[str, ...]
+    tour: Tour
     city: str
     country: str
     country_code: str  # IOC
@@ -35,9 +37,9 @@ class TournamentInfo:
     category: str
     surface: str
     indoor: bool = False
-    ids: dict[str, str] = field(default_factory=dict)  # atp, espn, espn_name, wikipedia (series title), feed
+    ids: dict[str, str] = field(default_factory=dict)  # atp or wta (the tour's id), espn, espn_name, wikipedia (series title), feed
     cities: tuple[str, ...] = ()
-    registered: bool = True  # False: discovered from the sources, missing from tournaments.toml
+    registered: bool = True  # False: discovered from the sources, missing from the registry
 
     @property
     def all_cities(self) -> tuple[str, ...]:
@@ -67,40 +69,43 @@ def slug(text: str) -> str:
 class Registry:
     def __init__(self, tournaments: list[TournamentInfo]) -> None:
         self.tournaments = tournaments
-        self._by_key = {t.key: t for t in tournaments}
+        self._by_key = {(t.tour, t.key): t for t in tournaments}
 
     @classmethod
-    def load(cls, path: Path | None = None) -> Registry:
-        if path is None:
-            text = resources.files("ace_scout.data").joinpath("tournaments.toml").read_text(encoding="utf-8")
-        else:
-            text = path.read_text(encoding="utf-8")
-        data = tomllib.loads(text)
+    def load(cls, paths: dict[Tour, Path] | None = None) -> Registry:
+        """The registry shipped with ace-scout, or the files given, one per tour."""
         tournaments = []
-        for key, item in data.items():
-            tournaments.append(
-                TournamentInfo(
-                    key=key,
-                    name=item["name"],
-                    tours=tuple(item.get("tours", ["atp"])),
-                    city=item["city"],
-                    cities=tuple(item.get("cities", ())),
-                    country=item["country"],
-                    country_code=item["country_code"],
-                    timezone=item["timezone"],
-                    category=item["category"],
-                    surface=item["surface"],
-                    indoor=item.get("indoor", False),
-                    ids={k: str(v) for k, v in item.get("ids", {}).items()},
+        for tour in TOURS:
+            if paths is None:
+                text = resources.files("ace_scout.data").joinpath(f"{tour}.toml").read_text(encoding="utf-8")
+            elif tour in paths:
+                text = paths[tour].read_text(encoding="utf-8")
+            else:
+                continue
+            for key, item in tomllib.loads(text).items():
+                tournaments.append(
+                    TournamentInfo(
+                        key=key,
+                        name=item["name"],
+                        tour=tour,
+                        city=item["city"],
+                        cities=tuple(item.get("cities", ())),
+                        country=item["country"],
+                        country_code=item["country_code"],
+                        timezone=item["timezone"],
+                        category=item["category"],
+                        surface=item["surface"],
+                        indoor=item.get("indoor", False),
+                        ids={k: str(v) for k, v in item.get("ids", {}).items()},
+                    )
                 )
-            )
         return cls(tournaments)
 
-    def get(self, key: str) -> TournamentInfo | None:
-        return self._by_key.get(key)
+    def get(self, tour: Tour, key: str) -> TournamentInfo | None:
+        return self._by_key.get((tour, key))
 
     def for_tour(self, tour: Tour) -> list[TournamentInfo]:
-        return [t for t in self.tournaments if tour in t.tours]
+        return [t for t in self.tournaments if t.tour == tour]
 
     @property
     def discovered(self) -> list[TournamentInfo]:
@@ -146,14 +151,14 @@ class Registry:
 
     def discover(self, tour: Tour, *, name: str, city: str, country: str, category: str, surface: str | None, indoor: bool, wikipedia: str) -> TournamentInfo:
         """Keep a tournament the registry does not know, for the rest of the run."""
-        key = slug(city) if self.get(slug(city)) is None else slug(name)
-        found = self.get(key)
+        key = slug(city) if self.get(tour, slug(city)) is None else slug(name)
+        found = self.get(tour, key)
         if found:
             return found
         tournament = TournamentInfo(
             key=key,
             name=name,
-            tours=(tour,),
+            tour=tour,
             city=city,
             country=country,
             country_code="",
@@ -165,7 +170,7 @@ class Registry:
             registered=False,
         )
         self.tournaments.append(tournament)
-        self._by_key[key] = tournament
+        self._by_key[(tour, key)] = tournament
         return tournament
 
 

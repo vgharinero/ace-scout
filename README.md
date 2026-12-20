@@ -13,14 +13,15 @@
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-3fb950)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff7a1a)](LICENSE)
 
-<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/show.svg" alt="ace-scout show wimbledon: every field of Wimbledon 2026 with its status, the sources that agree and the one that was unavailable" width="100%">
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/show.svg" alt="ace-scout show wimbledon --tour atp: every field of Wimbledon 2026 with its status, the sources that agree and the one that was unavailable" width="100%">
 
 </div>
 
 No single free source gets tennis data right all the time. A draw page is edited late, a feed lists the wrong seed, an API spells a name without its accents, a site stops answering. **ace-scout asks several sources the same question, compares their answers field by field, and tells you what it settled on, how sure it is, and who agreed.**
 
+- **ATP and WTA.** The tour-level events of both tours, each with its own registry. Every command and every call names its tour: `--tour atp` or `--tour wta`.
 - **Multi-source, with voting.** Every value is an observation from a source, weighted per source and per field. Each field comes out `confirmed`, `provisional`, `disputed` or `unknown`, and `explain` shows why.
-- **One identity per player.** "Jiri Lehecka" on ESPN, "Jiří Lehečka" on Wikipedia and the ATP's `L0BV` are the same player. Names are matched across accents, word order and middle names, then anchored to the official ATP id through Wikidata.
+- **One identity per player.** "Jiri Lehecka" on ESPN, "Jiří Lehečka" on Wikipedia and the ATP's `L0BV` are the same player. Names are matched across accents, word order and middle names, then anchored to the official ATP or WTA id through Wikidata.
 - **Built around the tournament lifecycle.** `scheduled` → `voting` (the draw is out) → `live` (the first main-draw match started) → `completed` (results confirmed). That's what a prediction game, a newsletter or a bot needs to know.
 - **No dependencies.** Standard library only, Python 3.11+. Responses are cached on disk, requests are rate limited per host, and a failing source is remembered instead of retried on every run.
 - **Polite by design.** Official APIs where they exist, an honest User-Agent, robots.txt honoured, bot protection never bypassed.
@@ -37,46 +38,46 @@ Or `pip install ace-scout`. To write to Firestore, add the extra: `pip install "
 
 ### A whole season, from two requests
 
-<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/calendar.svg" alt="ace-scout calendar --season 2027: every ATP tournament of 2027 with start date, category, surface and phase" width="100%">
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/calendar.svg" alt="ace-scout calendar --tour atp --season 2027: every ATP tournament of 2027 with start date, category, surface and phase" width="100%">
 
 Start times are local to each tournament. Add `--format csv` or `--format json` to feed a spreadsheet or another program.
 
 ### A tournament before its draw is out
 
-<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/upcoming.svg" alt="ace-scout show brisbane --season 2027: category and surface confirmed, no draw yet, and the voting close estimated and marked provisional" width="100%">
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/upcoming.svg" alt="ace-scout show brisbane --tour atp --season 2027: category and surface confirmed, no draw yet, and the voting close estimated and marked provisional" width="100%">
 
 Until the order of play is published, the start of the main draw is estimated conservatively (local midnight of the first main-draw day) and marked `provisional`. When ESPN publishes the real time, it becomes `confirmed`.
 
 ### Why a value won
 
-<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/explain.svg" alt="ace-scout explain brisbane results: ESPN and Wikipedia agree on the champion, runner-up and semifinalists, each with its weight and source link" width="100%">
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/explain.svg" alt="ace-scout explain brisbane results --tour atp: ESPN and Wikipedia agree on the champion, runner-up and semifinalists, each with its weight and source link" width="100%">
 
 Every observation links back to the page it came from.
 
 ### The draw, with official ids
 
-<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/draw.svg" alt="ace-scout draw atp-finals: the eight players of the 2026 ATP Finals with seeds, countries and ATP ids" width="100%">
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/draw.svg" alt="ace-scout draw wta-finals --tour wta: the nine players of the 2026 WTA Finals, the alternate included, with seeds, countries and WTA ids" width="100%">
 
 `--format csv` and `--format json` give one row per draw slot, byes and qualifier slots included. Once rounds are played, an `out` column says where each player went out.
 
 ### Every match, with times and scores
 
-<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/matches.svg" alt="ace-scout matches brisbane --round sf: both semifinals of Brisbane 2026 with local start time, winner, score and the three sources that agree" width="100%">
+<img src="https://raw.githubusercontent.com/vgharinero/ace-scout/main/docs/assets/matches.svg" alt="ace-scout matches brisbane --tour atp --round sf: both semifinals of Brisbane 2026 with local start time, winner, score and the three sources that agree" width="100%">
 
 Each match is settled on its own: the sources that report it vote on the winner and the score, and the start time comes from the one that publishes the order of play. Upcoming matches show `vs` and their time.
 
 ### Keep a database up to date
 
 ```console
-$ ace-scout sync --season 2027 --out data/ --report report.json
+$ ace-scout sync --tour atp --season 2027 --out data/ --report report.json
 Wrote 60 files to data
 
-$ ace-scout sync --sink firestore --dry-run --season 2026
+$ ace-scout sync --tour atp --sink firestore --dry-run --season 2026
 Would write 59 documents (0 with players, 59 with results)
 [ { "path": "tournaments/2026/tour/339", "document": { "name": "Brisbane International", … } }, … ]
 ```
 
-`sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml).
+Files are named by tour, season and key (`atp-2027-brisbane.json`), so both tours can share a directory. `sync` gives the full multi-source treatment to tournaments around today (starting within 10 days or finished in the last 7) and calendar-level data to the rest. Run it on a schedule: see [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml).
 
 | Command | What it does |
 | --- | --- |
@@ -88,7 +89,7 @@ Would write 59 documents (0 with players, 59 with results)
 | `ace-scout sources` | What is read, and under which license |
 | `ace-scout sync` | Write a season to JSON files or to Firestore |
 
-Common options: `--season`, `--disable SOURCE` (repeatable), `--offline` (cached responses only), `--no-cache`, `--cache-dir`, `--user-agent`. Colours turn off with `NO_COLOR=1`.
+Every command but `sources` needs `--tour atp` or `--tour wta`. Common options: `--season`, `--disable SOURCE` (repeatable), `--offline` (cached responses only), `--no-cache`, `--cache-dir`, `--user-agent`. Colours turn off with `NO_COLOR=1`.
 
 ## Library
 
@@ -97,10 +98,10 @@ from ace_scout import Scout
 
 scout = Scout()                         # Scout(disabled=("espn",)) to skip a source
 
-for edition in scout.calendar(2027):
+for edition in scout.calendar(2027, "atp"):  # or "wta"
     print(edition.key, edition["category"], edition.starts_at, edition.phase())
 
-us_open = scout.edition("us-open", 2026)
+us_open = scout.edition("us-open", 2026, "atp")
 us_open.facts["draw"].status            # 'confirmed'
 us_open.facts["draw"].sources           # ['espn', 'wikipedia']
 us_open.results.champion.key            # 'atp:Z355'
@@ -121,10 +122,10 @@ Each field of an `Edition` is a `Fact` with `value`, `status`, `sources` and `di
 
 1. **Sources report, they never decide.** Each one turns what it reads into observations: "ESPN says the Brisbane draw has these 32 players", with a link.
 2. **Consensus.** Observations of a field are grouped by equivalence (two draws match when 90% of their players do) and each group scores the weights of its sources. The best group wins. It is `confirmed` with two sources, or one that is the authority for that field; `provisional` with a single weaker source; `disputed` when the losing side has at least half the winning weight.
-3. **Identity.** Players from every source are merged and keyed by official ATP id (`atp:S0AG`), or by name when no id is known yet.
+3. **Identity.** Players from every source are merged and keyed by official ATP or WTA id (`atp:S0AG`, `wta:320760`), or by name when no id is known yet.
 4. **Lifecycle.** The draw state and the start of the main draw give each edition its phase.
 
-Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that ties each source's identifiers together. Identifiers drift (sponsors come and go, ESPN renumbers events, the Paris Masters moves to Nanterre in 2027), so lookups fall back from ids to names to cities. A tour-level tournament the registry does not know shows up marked `*` instead of being dropped. More in [docs/architecture.md](docs/architecture.md).
+Tournaments come from a [registry](src/ace_scout/data/), one file per tour, that ties each source's identifiers together. Identifiers drift (sponsors come and go, ESPN renumbers events, the Paris Masters moves to Nanterre in 2027), so lookups fall back from ids to names to cities. A tour-level tournament the registry does not know shows up marked `*` instead of being dropped. More in [docs/architecture.md](docs/architecture.md).
 
 ## Sources
 
@@ -134,8 +135,8 @@ Tournaments come from a [registry](src/ace_scout/data/tournaments.toml) that tie
 | [ESPN](https://www.espn.com/tennis/) scoreboard API | The whole season in one request: draws, UTC match times, results | start time 1.0 · draw 0.9 · results, rounds, matches 0.9 | Undocumented public API |
 | [Wikidata](https://www.wikidata.org/) Query Service | Official ATP and WTA ids of the players linked from Wikipedia | identity | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Grand Slam feeds (US Open, Wimbledon) | Official draws with official player ids | 1.0 | Public JSON of the official sites |
-| [Tennis Abstract](https://www.tennisabstract.com/) | Every main-draw match played in a tournament, with the winner and the score; each player's aces and double faults | results, rounds, matches 0.8 · statistics 1.0 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
-| Built-in registry | City, country, time zone and each source's ids for 60 tournaments | category, surface 0.6 | MIT, this project |
+| [Tennis Abstract](https://www.tennisabstract.com/) | ATP only. Every main-draw match played in a tournament, with the winner and the score; each player's aces and double faults | results, rounds, matches 0.8 · statistics 1.0 | Facts only; its data comes from Jeff Sackmann's projects ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) |
+| Built-in registry | City, country, time zone and each source's ids for 60 ATP and 54 WTA tournaments | category, surface 0.6 | MIT, this project |
 
 > [!NOTE]
 > ESPN's API is public but undocumented. ace-scout reads facts from it (who plays, when, who won) for personal and non-commercial use. If that does not fit your project, run with `--disable espn`: the calendar and the draws still come from Wikipedia.
@@ -161,7 +162,7 @@ Voting closes with the **first main-draw match**, not the start of the event: Wi
 
 ## Built for Ace Masters
 
-ace-scout started as the data pipeline of [Ace Masters](https://github.com/vgharinero/ace-masters), a prediction game for friends: before each tournament you pick the champion, the finalist and the semifinalists, plus two extra picks, the player with the most aces and the one with the most double faults. The points depend on the category, and achievements keep count of things like how often your picks fall in the first round. The Firestore sink writes the game's schema and follows the lifecycle above:
+ace-scout started as the data pipeline of [Ace Masters](https://github.com/vgharinero/ace-masters), a prediction game for friends: before each tournament you pick the champion, the finalist and the semifinalists, plus two extra picks, the player with the most aces and the one with the most double faults. The points depend on the category, and achievements keep count of things like how often your picks fall in the first round. The game is played on the ATP tour, so the Firestore sink writes the game's schema for ATP tournaments only (`--tour atp`) and follows the lifecycle above:
 
 - **Calendar fields** are written always.
 - **`players`** is written once the draw is confirmed, which opens voting in the app.
@@ -174,7 +175,7 @@ Writes are merged, so fields the app owns are never touched. `FIRESTORE_EMULATOR
 
 Wrong data is the most useful bug report: [open a data issue](https://github.com/vgharinero/ace-scout/issues/new?template=data_issue.yml) with the tournament, the field and a link to the right value. To add a source, fix the registry or run the tests, see [CONTRIBUTING.md](CONTRIBUTING.md). Tests run offline against real responses saved in `tests/fixtures`.
 
-**Roadmap:** WTA (the model and the sources handle it, the registry does not yet), more sources (TheSportsDB, Tennis Abstract Elo forecasts, more official draw feeds), doubles and qualifying draws.
+**Roadmap:** more sources (TheSportsDB, Tennis Abstract Elo forecasts, more official draw feeds), aces and double faults for the WTA, doubles and qualifying draws.
 
 ## History
 

@@ -22,6 +22,9 @@ from .base import Source, SourceInfo, draw_round_losers, match_observation, pars
 
 BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/tennis/{tour}/scoreboard"
 SINGLES = {"atp": "Men's Singles", "wta": "Women's Singles"}
+# The season request returns 100 events unless asked for more, and the WTA season has more
+# (WTA 125 events included): without it the calendar would stop in October
+SEASON_LIMIT = 1000
 # ESPN uses a few non-IOC country codes
 _COUNTRY_FIXES = {"SER": "SRB", "ROM": "ROU", "TPO": "TPE"}
 _SEED_NOTE = re.compile(r"\((\d+|WC|Q|LL|PR|SE|ALT)\)\s+([^()]+?)\s+\(([A-Z]{3})\)")
@@ -198,12 +201,12 @@ class Espn(Source):
     )
 
     def season(self, season: int, tour: Tour) -> list[Observation]:
-        data = self.client.get_json(BASE_URL.format(tour=tour), {"dates": season}, ttl=6 * 3600)
+        data = self.client.get_json(BASE_URL.format(tour=tour), {"dates": season, "limit": SEASON_LIMIT}, ttl=6 * 3600)
         return self.parse(data, season, tour)
 
     def edition(self, season: int, tour: Tour, tournament: TournamentInfo) -> list[Observation]:
         # A date inside the event returns it with fresher data than the season-wide request
-        season_events = self.client.get_json(BASE_URL.format(tour=tour), {"dates": season}, ttl=6 * 3600)
+        season_events = self.client.get_json(BASE_URL.format(tour=tour), {"dates": season, "limit": SEASON_LIMIT}, ttl=6 * 3600)
         mine = [obs for obs in self.parse(season_events, season, tour) if obs.subject.endswith(f"/{tournament.key}")]
         start = next((obs.value for obs in mine if obs.field == "event_start"), None)
         end = next((obs.value for obs in mine if obs.field == "ends_at"), None)

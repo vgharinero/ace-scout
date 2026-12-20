@@ -4,7 +4,7 @@ Thanks for helping. The most valuable contributions are, in order: reports of wr
 
 ## Report wrong data
 
-[Open a data issue](https://github.com/vgharinero/ace-scout/issues/new?template=data_issue.yml) with the tournament, the field, the output of `ace-scout explain KEY FIELD --season YEAR`, and a link to the right value.
+[Open a data issue](https://github.com/vgharinero/ace-scout/issues/new?template=data_issue.yml) with the tournament, the field, the output of `ace-scout explain KEY FIELD --tour TOUR --season YEAR`, and a link to the right value.
 
 ## Set up
 
@@ -19,11 +19,12 @@ Tests never touch the network: they run against real responses saved in `tests/f
 
 ## Fix the registry
 
-[`src/ace_scout/data/tournaments.toml`](src/ace_scout/data/tournaments.toml) ties each source's identifiers to a tournament. A wrong time zone, a missing id or a tournament marked `*` by the CLI are fixed there by hand. Once a season, regenerate it and review the diff:
+[`src/ace_scout/data/atp.toml`](src/ace_scout/data/atp.toml) and [`wta.toml`](src/ace_scout/data/wta.toml) tie each source's identifiers to a tournament of each tour. A wrong time zone, a missing id or a tournament marked `*` by the CLI are fixed there by hand. Once a season, regenerate them and review the diff:
 
 ```console
-$ python scripts/build_registry.py --season 2027 > src/ace_scout/data/tournaments.toml
-$ git diff src/ace_scout/data/tournaments.toml
+$ python scripts/build_registry.py --tour atp --season 2027 > src/ace_scout/data/atp.toml
+$ python scripts/build_registry.py --tour wta --season 2027 > src/ace_scout/data/wta.toml
+$ git diff src/ace_scout/data/
 ```
 
 ## Add a source

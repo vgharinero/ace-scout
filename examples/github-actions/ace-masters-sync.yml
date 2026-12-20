@@ -31,8 +31,8 @@ jobs:
           path: ~/.cache/ace-scout
           key: ace-scout-${{ github.run_id }}
           restore-keys: ace-scout-
-      - run: pip install "ace-scout[firestore]"
-      - run: ace-scout sync --sink firestore --report report.json
+      - run: pip install "ace-scout[firestore]~=0.6.0"
+      - run: ace-scout sync --tour atp --sink firestore --report report.json
 
       - uses: actions/setup-node@v4
         with:

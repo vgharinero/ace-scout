@@ -7,7 +7,7 @@ from ace_scout.sources.slams import parse_feed
 from ace_scout.models import Draw, Entry, Match, Player
 from ace_scout.sources.base import draw_round_losers, parse_score, round_losers
 from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from, stat_leaders
-from ace_scout.sources.wikipedia import parse_bracket, parse_draw_page, parse_season
+from ace_scout.sources.wikipedia import parse_bracket, parse_draw_page, parse_season, parse_week
 
 from .helpers import FIXTURES, FixtureClient, load
 
@@ -21,6 +21,25 @@ class WikipediaTest(unittest.TestCase):
         self.assertEqual(brisbane["singles_page"], "2026 Brisbane International – Men's singles")
         self.assertEqual(brisbane["results"].champion.name, "Daniil Medvedev")
         self.assertEqual(rows["2026 Australian Open"]["category"], "GS")
+
+    def test_week_cells(self) -> None:
+        # Day first on the ATP pages, month first on the WTA ones; a two-week event counts from its first
+        self.assertEqual(parse_week("5 Jan", 2026), date(2026, 1, 5))
+        self.assertEqual(parse_week("Jan 5", 2026), date(2026, 1, 5))
+        self.assertEqual(parse_week("Aug 31<br/>Sep 7", 2026), date(2026, 8, 31))
+        self.assertEqual(parse_week("31 Aug<br />7 Sep", 2026), date(2026, 8, 31))
+        self.assertIsNone(parse_week("WTA 250", 2026))
+
+    def test_wta_season_table(self) -> None:
+        rows = {r["edition"]: r for r in parse_season(load("wikipedia_2026_wta_tour.json")["parse"]["wikitext"], 2026)}
+        # The season opens in the last days of 2025
+        self.assertEqual(rows["2026 Brisbane International"]["week"], date(2025, 12, 29))
+        self.assertEqual(rows["2026 ASB Classic"]["week"], date(2025, 12, 29))
+        self.assertEqual(rows["2026 US Open (tennis)"]["week"], date(2026, 8, 31))
+        finals = rows["2026 WTA Finals"]
+        self.assertEqual((finals["category"], finals["week"], finals["city"]), ("WC", date(2026, 11, 9), "Indian Wells"))
+        self.assertEqual(finals["results"].champion.name, "Mirra Andreeva")
+        self.assertEqual(rows["2026 Brisbane International"]["singles_page"], "2026 Brisbane International – Women's singles")
 
     def test_draw_page_ignores_qualifying(self) -> None:
         draw, results = parse_draw_page(load("wikipedia_2026_brisbane_ms.json")["parse"]["wikitext"])
@@ -92,8 +111,8 @@ class GrandSlamFeedTest(unittest.TestCase):
 class TennisAbstractTest(unittest.TestCase):
     def test_page_id(self) -> None:
         registry = Registry.load()
-        self.assertEqual(page_id(2026, registry.get("brisbane")), "2026-0339/2026-brisbane")
-        self.assertTrue(page_id(2026, registry.get("australian-open")).startswith("2026-580/"))
+        self.assertEqual(page_id(2026, registry.get("atp", "brisbane")), "2026-0339/2026-brisbane")
+        self.assertTrue(page_id(2026, registry.get("atp", "australian-open")).startswith("2026-580/"))
 
     def test_results_table(self) -> None:
         size, matches, players = parse_tourney((FIXTURES / "tennisabstract_2026_brisbane.html").read_text())

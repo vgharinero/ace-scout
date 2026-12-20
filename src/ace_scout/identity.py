@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .models import Player
+from .models import TOURS, Player
 
 def strip_accents(text: str) -> str:
     text = text.replace("ø", "o").replace("Ø", "O").replace("đ", "d").replace("Đ", "D").replace("ł", "l")
@@ -77,8 +77,10 @@ def short_name(full_name: str) -> str:
 
 
 def canonical_key(player: Player) -> str:
-    if player.ids.get("atp"):
-        return f"atp:{player.ids['atp'].upper()}"
+    """``atp:S0AG`` or ``wta:320760`` from the official id, else a key from the name."""
+    for tour in TOURS:
+        if player.ids.get(tour):
+            return f"{tour}:{player.ids[tour].upper()}"
     return f"name:{name_key(player.name).replace(' ', '-')}"
 
 
