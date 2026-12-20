@@ -37,14 +37,26 @@ def name_tokens(name: str) -> list[str]:
     return re.sub(r"[^a-z\s]", "", name).split()
 
 
+# German umlauts are written without their dots ("Muller") or spelled out ("Mueller")
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue"})
+
+
 def same_name(a: str, b: str) -> bool:
     """Whether two spellings refer to the same player.
 
     Same surname plus same first initial ("C. Wong" / "Coleman Wong"), or one name contained in
     the other ("Coleman Wong" / "Chak Lam Coleman Wong"), or a second family name dropped
     ("Daniel Merida Aguilar" / "Daniel Merida"), or the same names in another order
-    ("Shang Juncheng" / "Juncheng Shang").
+    ("Shang Juncheng" / "Juncheng Shang"). Umlauts match both "u" and "ue" ("Schwärzler" /
+    "Schwaerzler").
     """
+    if _same_name(a, b):
+        return True
+    spelled_a, spelled_b = a.translate(_UMLAUTS), b.translate(_UMLAUTS)
+    return (spelled_a, spelled_b) != (a, b) and _same_name(spelled_a, spelled_b)
+
+
+def _same_name(a: str, b: str) -> bool:
     left, right = name_tokens(a), name_tokens(b)
     if not left or not right:
         return False

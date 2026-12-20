@@ -46,8 +46,9 @@ Everything else (modules, helpers, the registry's content, consensus weights) is
 
 ## Releasing
 
-1. Move the "Unreleased" entries of `CHANGELOG.md` under the new version and date.
-2. Bump `__version__` in `src/ace_scout/__init__.py`.
-3. Commit, then tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
+1. In a pull request named "Release X.Y.Z": move the "Unreleased" entries of `CHANGELOG.md` under the new version and date, with its compare link at the end of the file, bump `__version__` in `src/ace_scout/__init__.py`, and, for a final release, the version that [the GitHub Actions example](examples/github-actions/ace-masters-sync.yml) installs.
+2. Once it is merged, tag `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 The [release workflow](.github/workflows/release.yml) checks that the tag matches the version, builds, publishes to PyPI through trusted publishing and creates the GitHub release with the changelog entry.
+
+A pre-release (`1.0.0rc1`, tag `v1.0.0rc1`) goes the same way. pip installs it only when asked for it (`pip install "ace-scout==1.0.0rc1"`), and its GitHub release is marked as a pre-release.

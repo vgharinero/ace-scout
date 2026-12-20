@@ -120,13 +120,15 @@ def _client() -> Any:
         import firebase_admin
         from firebase_admin import credentials, firestore
     except ImportError as error:  # pragma: no cover
-        raise SystemExit('The Firestore sink needs the extra: pip install "ace-scout[firestore]"') from error
+        raise SystemExit('ace-scout: error: the Firestore sink needs the extra: pip install "ace-scout[firestore]"') from error
 
     if not firebase_admin._apps:
         project = os.environ.get("FIREBASE_PROJECT_ID")
         if os.environ.get("FIRESTORE_EMULATOR_HOST"):
             firebase_admin.initialize_app(options={"projectId": project or "demo-ace-masters"})
         elif os.environ.get("FIREBASE_ADMIN_PRIVATE_KEY"):
+            if not os.environ.get("FIREBASE_ADMIN_CLIENT_EMAIL"):
+                raise SystemExit("ace-scout: error: FIREBASE_ADMIN_PRIVATE_KEY is set, but not FIREBASE_ADMIN_CLIENT_EMAIL")
             firebase_admin.initialize_app(
                 credentials.Certificate(
                     {

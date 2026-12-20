@@ -65,7 +65,7 @@ Rules for any source: public and free, an honest User-Agent, robots.txt honoured
 
 ## Tournaments the registry does not know
 
-Wikipedia's season table is read first. A row whose category is tour-level and that matches no registry entry by id, name or city is *discovered*: the registry keeps it for the run with `registered=False` and a timezone of UTC+14, the earliest on Earth, so that estimated voting closes can only be early. The other sources then match it by name and city like any other tournament. The CLI marks discovered tournaments with `*`; the fix is a registry entry.
+Wikipedia's season table is read first. A row whose category is tour-level and that matches no registry entry by id, name or city is *discovered*: the registry keeps it for the run with `registered=False` and a timezone of UTC+14, the earliest on Earth, so that estimated voting closes can only be early. The other sources then match it by name and city like any other tournament, and `Scout.edition` reads the season calendars before it looks the key up, so a discovered tournament has its details too. The CLI marks discovered tournaments with `*`; the fix is a registry entry.
 
 ## Doubles
 

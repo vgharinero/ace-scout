@@ -457,13 +457,16 @@ class Wikipedia(Source):
         """Candidate titles of the singles draw page, best first.
 
         The season table links the draw page once it exists. Until then, or when the table is
-        not filled in yet, the title follows the usual naming of the edition page.
+        not filled in yet, the title follows the usual naming of the edition page. The Next Gen
+        ATP Finals are a singles event with no page of their own for it: the draw is on the
+        edition page.
         """
         if row and row.get("singles_page"):
             return [row["singles_page"]]
         edition = row["edition"] if row else f"{season} {tournament.ids.get('wikipedia') or tournament.name}"
         event = "Men's singles" if tour == "atp" else "Women's singles"
-        return [f"{edition} – {event}", f"{edition} – Singles"]
+        pages = [f"{edition} – {event}", f"{edition} – Singles"]
+        return [*pages, edition] if tournament.category == "NG" else pages
 
     def _match(self, tour: Tour, row: dict[str, Any]) -> TournamentInfo | None:
         edition = re.sub(r"^\d{4}\s+", "", row["edition"])

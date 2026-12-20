@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ace-scout"
 dynamic = ["version"]
-description = "Tennis calendar, draws and results from free public sources (Wikipedia, ESPN, Wikidata, Grand Slam feeds), reconciled by consensus. CLI and library, no dependencies."
+description = "ATP and WTA tennis calendar, draws and results from free public sources (Wikipedia, ESPN, Wikidata, Grand Slam feeds, Tennis Abstract, the WTA), reconciled by consensus. CLI and library, no dependencies."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

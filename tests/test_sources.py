@@ -7,7 +7,7 @@ from ace_scout.sources.slams import parse_feed
 from ace_scout.models import Draw, Entry, Player
 from ace_scout.sources.base import BracketMatch, draw_round_losers, parse_score, round_losers
 from ace_scout.sources.tennisabstract import page_id, parse_tourney, results_from, stat_leaders
-from ace_scout.sources.wikipedia import parse_bracket, parse_draw_page, parse_season, parse_week
+from ace_scout.sources.wikipedia import Wikipedia, parse_bracket, parse_draw_page, parse_season, parse_week
 from ace_scout.sources.wtatennis import WtaTennis, main_singles, parse_results, stat_leaders as wta_stat_leaders
 
 from .helpers import FIXTURES, FixtureClient, load
@@ -74,6 +74,15 @@ class WikipediaTest(unittest.TestCase):
         self.assertEqual(len(draw.players), 8)
         self.assertEqual({e.seed for e in draw.entries}, {str(n) for n in range(1, 9)})
         self.assertEqual((results.champion.name, results.runner_up.name), ("Carlos Alcaraz", "Alexander Zverev"))
+
+    def test_next_gen_finals_draw_is_on_the_edition_page(self) -> None:
+        registry = Registry.load()
+        observations = Wikipedia(FixtureClient(), registry).edition(2026, "atp", registry.get("atp", "next-gen-finals"))
+        found = {o.field: o for o in observations}
+        self.assertEqual(found["draw"].url, "https://en.wikipedia.org/wiki/2026_Next_Gen_ATP_Finals")
+        self.assertEqual(len(found["draw"].value.players), 8)
+        self.assertEqual(found["results"].value.champion.name, "Martín Landaluce")
+        self.assertEqual({m.round for m in found["matches"].value}, {"SF", "F"})
 
 
 class EspnTest(unittest.TestCase):
