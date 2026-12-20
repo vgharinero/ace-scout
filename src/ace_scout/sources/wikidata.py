@@ -16,7 +16,7 @@ POLICY = "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User
 PROPERTIES = {"atp": "P536", "wta": "P597"}
 
 
-def official_ids(client: HttpClient, articles: list[str], tour: str = "atp", batch: int = 60) -> dict[str, str]:
+def official_ids(client: HttpClient, articles: list[str], tour: str, batch: int = 60) -> dict[str, str]:
     """English Wikipedia article title -> official player id."""
     found: dict[str, str] = {}
     unique = sorted(set(articles))

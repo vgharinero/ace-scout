@@ -28,6 +28,17 @@ class RegistryTest(unittest.TestCase):
         self.assertEqual(self.registry.find("atp", name="ATP Finals", category="WC").key, "atp-finals")
         self.assertIsNone(self.registry.find("atp", name="Some New Open"))
 
+    def test_tours_apart(self) -> None:
+        # Same city, different tournaments: the ATP 250 on grass and the WTA 500 on clay
+        atp, wta = self.registry.get("atp", "stuttgart"), self.registry.get("wta", "stuttgart")
+        self.assertEqual((atp.tour, atp.category, atp.surface), ("atp", "250", "Grass"))
+        self.assertEqual((wta.tour, wta.category, wta.surface), ("wta", "500", "Clay"))
+        self.assertEqual(self.registry.find("wta", espn="254"), wta)
+        self.assertIsNone(self.registry.find("atp", espn="254"))
+        self.assertIsNone(self.registry.get("wta", "atp-finals"))
+        self.assertEqual(self.registry.find("wta", name="WTA Finals", city="Indian Wells", category="WC").key, "wta-finals")
+        self.assertEqual(self.registry.find("wta", wikipedia="BNP Paribas Open", city="Indian Wells", category="1000").key, "indian-wells")
+
     def test_discovery(self) -> None:
         new = self.registry.discover(
             "atp", name="Riyadh Open", city="Riyadh", country="Saudi Arabia", category="500", surface="Hard", indoor=False, wikipedia="Riyadh Open"
@@ -46,7 +57,7 @@ class SeasonInProgressTest(unittest.TestCase):
         brisbane = next(r for r in rows if r["edition"] == "2027 Brisbane International")
         self.assertEqual((brisbane["category"], brisbane["surface"], brisbane["draw_size"]), ("250", "Hard", 32))
         self.assertIsNone(brisbane["singles_page"])
-        tournament = wikipedia.registry.get("brisbane")
+        tournament = wikipedia.registry.get("atp", "brisbane")
         self.assertEqual(wikipedia._draw_pages(2027, "atp", tournament, brisbane)[0], "2027 Brisbane International – Men's singles")
 
     def test_unknown_tournament_is_discovered(self) -> None:

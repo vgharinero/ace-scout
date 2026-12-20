@@ -23,11 +23,14 @@ class FixtureClient:
         self.requests.append((url, params))
         params = params or {}
         if "site.api.espn.com" in url:
+            if "/wta/" in url:
+                raise SourceError(f"offline: {url}")
             return load(f"espn_scoreboard_{params['dates']}.json")
         if "wikipedia.org" in url:
             page = {
                 "2026 ATP Tour": "wikipedia_2026_atp_tour.json",
                 "2027 ATP Tour": "wikipedia_2027_atp_tour.json",
+                "2026 WTA Tour": "wikipedia_2026_wta_tour.json",
                 "2026 Brisbane International – Men's singles": "wikipedia_2026_brisbane_ms.json",
                 "2026 BNP Paribas Open – Men's singles": "wikipedia_2026_indian_wells_ms.json",
                 "2026 ATP Finals – Singles": "wikipedia_2026_atp_finals_singles.json",

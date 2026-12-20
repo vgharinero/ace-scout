@@ -98,11 +98,11 @@ def edition_dict(edition: Edition, now: datetime | None = None, with_draw: bool 
 def calendar_csv(editions: list[Edition]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
-    writer.writerow(["season", "key", "name", "category", "surface", "indoor", "city", "country", "starts_at", "ends_at", "phase", "champion", "runner_up"])
+    writer.writerow(["tour", "season", "key", "name", "category", "surface", "indoor", "city", "country", "starts_at", "ends_at", "phase", "champion", "runner_up"])
     for e in editions:
         r = e.results
         writer.writerow([
-            e.season, e.key, e["name"] or e.tournament.name, e["category"], e["surface"], e["indoor"], e.tournament.city,
+            e.tour, e.season, e.key, e["name"] or e.tournament.name, e["category"], e["surface"], e["indoor"], e.tournament.city,
             e.tournament.country_code, to_jsonable(e.starts_at), to_jsonable(e.ends_at), e.phase(),
             r.champion.name if r else "", r.runner_up.name if r else "",
         ])

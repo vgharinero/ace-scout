@@ -106,7 +106,7 @@ class Scout:
     """Entry point of the library.
 
     >>> scout = Scout()
-    >>> for edition in scout.calendar(2026):
+    >>> for edition in scout.calendar(2026, "atp"):
     ...     print(edition.key, edition["category"], edition.phase())
     """
 
@@ -123,7 +123,7 @@ class Scout:
 
     # -- public API ---------------------------------------------------------------------------
 
-    def calendar(self, season: int, tour: Tour = "atp") -> list[Edition]:
+    def calendar(self, season: int, tour: Tour) -> list[Edition]:
         """Every tournament of a season, from season-wide requests only (a handful in total)."""
         observations, errors = self._season_observations(season, tour)
         by_subject: dict[str, list[Observation]] = defaultdict(list)
@@ -137,11 +137,11 @@ class Scout:
                 editions.append(self._assemble(tournament, season, tour, found, errors))
         return sorted(editions, key=lambda e: (e.starts_at or datetime.max.replace(tzinfo=UTC), e.key))
 
-    def edition(self, key: str, season: int, tour: Tour = "atp") -> Edition:
+    def edition(self, key: str, season: int, tour: Tour) -> Edition:
         """One tournament with every detail: draw pages, official feeds and player ids."""
-        tournament = self.registry.get(key)
+        tournament = self.registry.get(tour, key)
         if tournament is None:
-            raise KeyError(f"Unknown tournament {key!r}. Run `ace-scout calendar` to list them.")
+            raise KeyError(f"Unknown {tour.upper()} tournament {key!r}. Run `ace-scout calendar --tour {tour}` to list them.")
         observations, errors = self._season_observations(season, tour)
         observations = [obs for obs in observations if obs.subject == subject(tour, season, key)]
         for source in self.sources:

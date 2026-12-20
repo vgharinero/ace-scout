@@ -17,13 +17,13 @@ flowchart LR
 | Module | Role |
 | --- | --- |
 | `http.py` | The only door to the network: rate limit per host, retries with backoff, disk cache, robots.txt, blocks reported as `SourceBlocked` |
-| `registry.py`, `data/tournaments.toml` | The tournaments of a tour with stable keys, city, time zone and the ids each source uses for them |
+| `registry.py`, `data/atp.toml`, `data/wta.toml` | The tournaments of each tour with stable keys, city, time zone and the ids each source uses for them. Keys are unique within a tour: `stuttgart` is a different tournament on each |
 | `sources/` | One module per source. A source **reports observations and decides nothing** |
 | `consensus.py` | Weights per source and field, equivalence, statuses |
-| `identity.py` | Player matching across sources and canonical keys (`atp:S0AG`, else `name:j-sinner`) |
+| `identity.py` | Player matching across sources and canonical keys (`atp:S0AG`, `wta:320760`, else `name:j-sinner`) |
 | `lifecycle.py` | Draw state and tournament phase |
 | `scout.py` | The `Scout` facade: asks the sources, resolves, assembles `Edition`s |
-| `sinks/` | Output formats. The Firestore sink writes the Ace Masters schema |
+| `sinks/` | Output formats. The Firestore sink writes the Ace Masters schema, ATP only |
 
 ## Observations and facts
 
@@ -43,11 +43,11 @@ For draws, the winning group returns its most complete member: a draw with the q
 
 Matches are settled one by one. Each source reports the matches whose two players it knows; after identity, a match is its round plus its pair of players. The sources that report it vote on the winner and, among those that agree on the winner, on the score (always written from the winner's side, `7-6(4)` with the loser's tie-break points). The start time comes from the source with the highest weight for start times. Two players meet once per tournament, so a pair filed under two rounds keeps the round with the most support: a source that misfiles a match does not create a second one.
 
-Tournament statistics (`most_aces`, `most_double_faults`) have a single open source, Tennis Abstract, which is therefore the authority for them. Three checks stand in for a second source: the source reports a leader only for a finished tournament whose statistics table covers every row of its results table (round robin matches and walkovers included, two players per match) and only when one player leads alone; and `Scout` keeps the value `confirmed` only if the same page also backs the confirmed results, otherwise it is `provisional`.
+Tournament statistics (`most_aces`, `most_double_faults`) have a single open source, Tennis Abstract (ATP tournaments only), which is therefore the authority for them. Three checks stand in for a second source: the source reports a leader only for a finished tournament whose statistics table covers every row of its results table (round robin matches and walkovers included, two players per match) and only when one player leads alone; and `Scout` keeps the value `confirmed` only if the same page also backs the confirmed results, otherwise it is `provisional`.
 
 ## Identity
 
-Sources disagree on names: accents, middle names, family name first, hyphens. `same_name` compares names token by token, without accents, allowing missing middle names and initials, a dropped second family name ("Daniel Merida Aguilar" and "Daniel Merida"), a different order, and joined tokens ("SoonWoo" and "Soon-woo"). `PlayerIndex` merges the players of every observation of an edition, using the country to keep namesakes apart, and keeps every id it has seen. Official ATP ids come from the Grand Slam feeds or from Wikidata, through the Wikipedia article each draw links to.
+Sources disagree on names: accents, middle names, family name first, hyphens. `same_name` compares names token by token, without accents, allowing missing middle names and initials, a dropped second family name ("Daniel Merida Aguilar" and "Daniel Merida"), a different order, and joined tokens ("SoonWoo" and "Soon-woo"). `PlayerIndex` merges the players of every observation of an edition, using the country to keep namesakes apart, and keeps every id it has seen. Official ATP and WTA ids come from the Grand Slam feeds or from Wikidata, through the Wikipedia article each draw links to.
 
 ## Adding a source
 

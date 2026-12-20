@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Any, Literal
 
 Tour = Literal["atp", "wta"]
+TOURS: tuple[Tour, ...] = ("atp", "wta")
 
 # Tournament categories, using the codes Ace Masters already used:
 # 250 / 500 / 1000 (Masters), GS (Grand Slam), WC (ATP or WTA Finals), OS (Olympics),

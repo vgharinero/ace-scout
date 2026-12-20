@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 from . import __version__
 from .consensus import weight
 from .http import HttpClient
-from .models import Draw, Player, Results, StatLeader, to_jsonable
+from .models import TOURS, Draw, Player, Results, StatLeader, to_jsonable
 from .scout import SOURCES, Edition, Scout
 from .sinks import firestore
 from .sinks.json_sink import calendar_csv, draw_csv, edition_dict, match_dict
@@ -210,6 +210,8 @@ def cmd_sources(args: argparse.Namespace) -> None:
 
 
 def cmd_sync(args: argparse.Namespace) -> None:
+    if args.sink == "firestore" and args.tour != "atp":
+        raise SystemExit("ace-scout: the Firestore sink writes the schema of Ace Masters, an ATP game: use --tour atp")
     scout = _scout(args)
     now = datetime.now(UTC)
     calendar = scout.calendar(args.season, args.tour)
@@ -245,8 +247,8 @@ def cmd_sync(args: argparse.Namespace) -> None:
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
         for edition in editions:
-            (out / f"{edition.season}-{edition.key}.json").write_text(json.dumps(edition_dict(edition, now), indent=2, ensure_ascii=False))
-        report = [{"key": e.key, "season": args.season, "detailed": e.key in detailed, "phase": e.phase(now)} for e in editions]
+            (out / f"{edition.tour}-{edition.season}-{edition.key}.json").write_text(json.dumps(edition_dict(edition, now), indent=2, ensure_ascii=False))
+        report = [{"key": e.key, "tour": e.tour, "season": args.season, "detailed": e.key in detailed, "phase": e.phase(now)} for e in editions]
         print(f"Wrote {len(editions)} files to {out}", file=sys.stderr)
     _warn_discovered(editions)
     if args.report:
@@ -278,7 +280,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"ace-scout {__version__}")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--season", type=int, default=datetime.now(UTC).year, help="season (default: current year)")
-    common.add_argument("--tour", choices=["atp"], default="atp", help="tour (WTA support is on the roadmap)")
+    common.add_argument("--tour", choices=TOURS, required=True, help="tour: atp or wta")
     common.add_argument("--disable", action="append", metavar="SOURCE", help="skip a source (wikipedia, espn, slams, tennisabstract, wikidata); repeatable")
     common.add_argument("--user-agent", help="User-Agent to send, e.g. with your own contact (default: $ACE_SCOUT_USER_AGENT or ace-scout's)")
     common.add_argument("--offline", action="store_true", help="only use cached responses")

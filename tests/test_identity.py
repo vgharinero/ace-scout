@@ -45,3 +45,4 @@ class PlayerIndexTest(unittest.TestCase):
 
     def test_key_without_official_id(self) -> None:
         self.assertEqual(canonical_key(player("Novak Djokovic")), "name:n-djokovic")
+        self.assertEqual(canonical_key(player("Aryna Sabalenka", wta="320760")), "wta:320760")
