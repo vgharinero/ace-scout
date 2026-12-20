@@ -4,6 +4,8 @@ All notable changes to ace-scout are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
 ### Added
 
 - WTA: the tour-level tournaments of the WTA tour in a registry of their own (`data/wta.toml`), with WTA player ids from Wikidata (`wta:320760`). Wikipedia, ESPN, Wikidata and the Grand Slam feeds read both tours; Tennis Abstract, and with it `most_aces` and `most_double_faults`, stays ATP only.
@@ -93,7 +95,8 @@ First public release: a rewrite of the Ace Masters crawler as a multi-source agg
 - Sinks: JSON files, CSV, and Firestore in the Ace Masters schema.
 - HTTP client with disk cache, per-host rate limit, robots.txt, remembered failures and a configurable User-Agent.
 
-[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/vgharinero/ace-scout/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/vgharinero/ace-scout/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/vgharinero/ace-scout/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/vgharinero/ace-scout/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/vgharinero/ace-scout/compare/v0.2.0...v0.3.0
